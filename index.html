@@ -144,6 +144,30 @@ body.playing .bgfx{opacity:1}
 .rank b{font-size:48px;color:var(--gold);margin:0 4px}
 .mv{font-size:16px;font-weight:800;margin-left:6px}
 .mv.up{color:#8ff0b0}.mv.dn{color:#ffb0bf}
+.srtitle{text-align:center;font-size:21px;font-weight:800;margin:14px 0 10px;animation:pop .5s}
+.srlist{display:flex;flex-direction:column;gap:7px}
+.srow{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:10px 12px;font-weight:800;animation:rise .45s both}
+.srow .rk{width:34px;text-align:center;font-size:20px}
+.srow .nm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .nm i{flex:0 0 12px;height:12px;border-radius:50%}
+.srow .nm em{font-style:normal;font-size:11px;background:var(--gold);color:#3a2600;border-radius:99px;padding:2px 7px;margin-left:4px}
+.srow .pt{font-variant-numeric:tabular-nums;font-size:18px}.srow .pt small{font-size:11px;opacity:.7;margin-left:2px}
+.srow .mv{width:38px;text-align:right;font-size:13px;margin:0}
+.srow.t1{background:linear-gradient(90deg,#ffc83d55,#ffffff14)}.srow.t2{background:linear-gradient(90deg,#cfd6e655,#ffffff14)}.srow.t3{background:linear-gradient(90deg,#e39a6255,#ffffff14)}
+.srow.me{outline:3px solid var(--gold)}
+.srgap{text-align:center;opacity:.6;line-height:1}
+.rvh{font-size:18px;font-weight:800;margin:26px 0 10px;text-align:left}
+.rvq{background:#fff;color:var(--ink);border-radius:18px;padding:14px 15px;margin-bottom:12px;text-align:left}
+.rvq .no{font-weight:800;color:#5b4bd6;font-size:13px}
+.rvq .qt{font-weight:700;line-height:1.55;margin:4px 0 8px;white-space:pre-wrap}
+.rvq img{max-width:100%;border-radius:10px;margin-bottom:8px}
+.rvq ul{list-style:none;margin:0;padding:0}
+.rvq li{padding:6px 9px;border-radius:10px;margin:3px 0;background:#f2f1f8;font-size:14px}
+.rvq li.c{background:#dcfce7;font-weight:800}
+.rvq li.c::after{content:' ✔ 正解';color:#15803d}
+.rvq .my{font-size:13px;margin-top:8px;color:#444}
+.rvq .my b.ok{color:#15803d}.rvq .my b.ng{color:#be123c}
+.rvq .ex{background:#fffbe9;border-left:5px solid var(--gold);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px;line-height:1.6;white-space:pre-wrap}
 .hint{text-align:center;opacity:.75;margin-top:14px}
 .pairnote{background:#e4e9ff;color:var(--B);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;margin-bottom:14px;text-align:center}
 .tbtn{display:block;margin:28px auto 0;background:#ffffff14;border:2px solid #ffffff33;color:#fff;border-radius:99px;padding:10px 22px;font-size:15px;font-weight:800}
@@ -296,8 +320,9 @@ body.playing .bgfx{opacity:1}
 .live .av{opacity:.28;filter:grayscale(1);transition:opacity .3s,filter .3s}
 .live .av.done{opacity:1;filter:none;animation:pop .45s}
 .live .av.done::after{content:'✓';font-size:.45em;color:#8ff0b0;font-weight:800;margin-top:-2px}
-.livebar{display:flex;align-items:center;gap:1vw;font-weight:800;font-size:clamp(16px,1.6vw,28px);margin-bottom:.8vh}
-.livebar b{color:var(--gold);font-size:1.4em;font-variant-numeric:tabular-nums}
+.livebar{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3vh 1vw;font-weight:800;font-size:clamp(22px,2.4vw,46px);margin-bottom:1vh;background:#ffffff14;border-radius:18px;padding:.6vh 1.6vw;align-self:flex-start}
+.livebar b{color:var(--gold);font-size:1.9em;line-height:1;font-variant-numeric:tabular-nums}
+.livebar .of{font-size:1.3em}
 .livebar .all{color:#8ff0b0;animation:pop .4s}
 .live .gcard{opacity:.55;transition:opacity .3s}
 .live .gcard.done{opacity:1;box-shadow:0 0 0 3px var(--ok)}
@@ -306,7 +331,7 @@ body.playing .bgfx{opacity:1}
 .live .gcard.mm{opacity:1;box-shadow:0 0 0 3px var(--ng)}
 .gcard.mm .st{color:#ffb0bf}
 
-.ropts{display:flex;flex-direction:column;gap:1vh;margin-top:1.4vh;perspective:800px}
+.ropts{display:flex;flex-direction:column;gap:1vh;margin-top:1.2vh;perspective:800px;flex:0 1 auto;min-height:0;overflow:hidden}
 .ro{display:grid;grid-template-columns:7vw 1fr 34vw 5vw;align-items:center;gap:1vw;background:#ffffff12;border-radius:16px;padding:.9vh 1vw;animation:rise .4s both;transition:opacity .4s,background .4s}
 .ro.cor{background:#22c55e33;outline:3px solid var(--ok);animation:flip .6s}
 .ro.wr{opacity:.5}
@@ -319,12 +344,21 @@ body.playing .bgfx{opacity:1}
 .bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:800;font-size:clamp(12px,1.1vw,19px);text-shadow:0 1px 3px #000a}
 .cmark{font-size:5vh;color:var(--ok);text-align:center}
 .rates{display:flex;gap:1.6vw;margin-top:auto;padding-top:1.2vh;flex-wrap:wrap}
-.texp{margin-top:1.4vh;background:#fffbe9;color:var(--ink);border-radius:18px;padding:1.4vh 1.6vw;border-left:8px solid var(--gold);font-size:clamp(16px,1.55vw,30px);line-height:1.55;white-space:pre-wrap;overflow:auto;min-height:0;flex:0 1 auto;opacity:0}
+.revbot{display:flex;gap:1.2vw;margin-top:1.2vh;flex:0 0 auto;max-height:38vh;min-height:0}
+.tans{flex:0 0 auto;max-width:40%;background:#14532d;border:3px solid var(--ok);border-radius:18px;padding:1.2vh 1.6vw;opacity:0;overflow:auto}
+.tans.show{opacity:1;animation:pop .5s}
+.tans .h{font-size:clamp(14px,1.2vw,22px);font-weight:800;color:#8ff0b0}
+.tans .cs{display:flex;gap:.6vw;flex-wrap:wrap;margin:.6vh 0}
+.tans .cs span{border-radius:12px;padding:.5vh 1vw;font-weight:800;font-size:clamp(20px,2.1vw,40px)}
+.tans .tx{font-weight:800;font-size:clamp(16px,1.6vw,30px);line-height:1.4}
+.texp{flex:1 1 auto;background:#fffbe9;color:var(--ink);border-radius:18px;padding:1.4vh 1.6vw;border-left:8px solid var(--gold);font-size:clamp(16px,1.55vw,30px);line-height:1.55;white-space:pre-wrap;overflow:auto;min-height:0;opacity:0}
 .texp.show{animation:rise .6s both}
 .texp b{color:#7a5200;margin-right:.6em}
 .tm.hasexp .ro{padding:.5vh 1vw}
 .tm.hasexp .ropts{gap:.6vh}
 .tm.hasexp .bar{height:2.2vh}
+.tool.back{background:#ffffff26}
+.tool.back:hover{background:#ffffff40}
 .rates div{background:#ffffff14;border-radius:16px;padding:1vh 1.4vw;font-size:clamp(16px,1.5vw,28px);font-weight:700}
 .rates b{color:var(--gold);font-size:1.4em}
 
@@ -741,10 +775,10 @@ async function Student(){
   let me = lsGet('quiz_me',!Store.fb) || {};
   let pid=null, st=null, pl={}, gr={}, q={}, ans={}, res={}, view='', sel=[], sending=false;
   let subs=[], ansSub=null, ansQi=-1;
-  const sentKey = () => `${R}:${st.qi}:${st.phase}`;
+  const sentKey = () => `${R}:${st.qi}:${st.phase}:${st.startAt||0}`;   // 出題ごとに別キー（前の回答を持ち越さない）
   let sent = lsGet('quiz_sent',!Store.fb) || {};
   const myG = () => (pl[pid]||{}).g || '';
-  let PAIR = false;
+  let PAIR = false, TITLE = '';
 
   function askRoom(msg){
     app.innerHTML=`<div class="s-wrap"><div class="s-logo logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div>
@@ -761,7 +795,7 @@ async function Student(){
     if(!/^\d{4}$/.test(R)) return askRoom();
     const meta = await Store.get(`rooms/${R}/meta`);
     if(!meta) return askRoom('ルームが見つかりません');
-    PAIR = !!meta.pair;
+    PAIR = !!meta.pair; TITLE = meta.title||'';
     if(me.R===R && me.sid && me.nick && !!me.pair===PAIR) return enter();
     renderJoin();
   }
@@ -802,7 +836,7 @@ async function Student(){
   }
   function watchQ(){
     if(!st || st.qi<0 || st.qi===ansQi) return;
-    ansQi=st.qi; if(ansSub) ansSub.forEach(u=>u());
+    ansQi=st.qi; ans={}; if(ansSub) ansSub.forEach(u=>u());   // 前の問題の回答記録を持ち越さない
     const qi=st.qi;
     ansSub=[ Store.on(`rooms/${R}/q/${qi}`, v=>{ q[qi]=v; render(); }),
              Store.on(`rooms/${R}/ans/${qi}`, v=>{ ans=v||{}; render(true); }) ];
@@ -824,7 +858,7 @@ async function Student(){
     else if(st.phase==='reveal'||st.phase==='rank') v='res:'+sentKey()+':'+(res[st.qi]?1:0);
     else v='wait';
     if(v!==view){ view=v;
-      if(v==='wait') renderWait(); else if(v==='groups') renderGroups(); else if(v.startsWith('q:')) renderQ(); else if(v.startsWith('final')) renderFinal(); else renderRes();
+      if(v==='wait') renderWait(); else if(v==='groups') renderGroups(); else if(v.startsWith('q:')) renderQ(); else if(v.startsWith('final')) renderFinal(); else if(st.phase==='rank') renderRankS(); else renderRes();
     } else if(v==='wait' && soft) renderWait();
     else if(v==='groups') paintGroups();
     else if(v.startsWith('q:')) paint();
@@ -885,7 +919,7 @@ async function Student(){
 
   function renderQ(){
     const ph=st.phase, Q=curQ();
-    sel=(sent[sentKey()]||{}).ch ? sent[sentKey()].ch.slice() : [];
+    sel=[];   // 出題のたびに未選択から
     app.innerHTML=`<div class="s-wrap">
       <div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span>
         <span class="pill ${ph}">${ph==='indiv'?'👤 ひとりで':'👥 グループで'}</span>${Q.pt?`<span class="pill pt">${ptName(Q.pt)} ${Q.pt}点</span>`:''}</div>
@@ -1005,8 +1039,68 @@ async function Student(){
           <div class="j">${md==='i'?'この問題は個人のみ':groupLine(gg)}</div></div>`:''}
       </div>
       <div class="rank">${useG?'グループ順位':(PAIR?'ペアの順位':'あなたの順位')}<b>${rk?rk.rank:'-'}</b>位 / ${useG?r.nG:(r.nP||'-')+'人'}${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</div>
-      <div class="hint">${st.phase==='rank'?'📺 スクリーンでランキング発表中！':(st.qi+1>=st.total?'最終結果を待ってね':'次のラウンドを待ってね')}</div></div>`;
+      <div class="hint">このあとランキング発表！</div></div>`;
     if(ok && navigator.vibrate) navigator.vibrate([40,60,40]);
+  }
+  function renderRankS(){
+    const r=res[st.qi]; if(!r) return renderRes();
+    const useG=r.needG!==false, src=useG?(r.G||{}):(r.P||{}), mine=useG?myG():pid;
+    const ids=Object.keys(src).sort((a,b)=>src[a].rank-src[b].rank||src[b].T-src[a].T), top=ids.slice(0,10);
+    const who=useG?'あなたのグループ':(PAIR?'あなたのペア':'あなた');
+    const row=(k,i)=>{ const x=src[k], mv=x.prev?x.prev-x.rank:0;
+      return `<div class="srow ${k===mine?'me':''} ${x.rank<=3?'t'+x.rank:''}" style="animation-delay:${i*.06}s"><span class="rk">${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:x.rank}</span>
+        <span class="nm">${useG?`<i style="background:${GCOL[(x.c||0)%GCOL.length]}"></i>${esc(x.name)}`:`${esc(x.av)} ${esc(x.n)}`}${k===mine?`<em>${who}</em>`:''}</span>
+        <span class="pt">${x.T}<small>点</small></span><span class="mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span></div>`; };
+    app.innerHTML=`<div class="s-wrap"><div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span></div>
+      <div class="srtitle">🏁 ROUND ${st.qi+1} 終了時点の${useG?'グループ':(PAIR?'ペア':'個人')}ランキング</div>
+      <div class="srlist">${top.map(row).join('')}${!top.includes(mine)&&src[mine]?`<div class="srgap">⋮</div>${row(mine,top.length)}`:''}</div>
+      ${src[mine]?'':`<div class="hint">${useG?'グループに未所属のため順位はありません':'この回の順位はありません'}</div>`}
+      <div class="hint">${st.qi+1>=st.total?'最終結果を待ってね':'次のラウンドを待ってね'}</div></div>`;
+  }
+
+  // 全問終了後：問題・正解・解説の復習とダウンロード
+  async function loadReview(){
+    const [qq, rr]=await Promise.all([Store.get(`rooms/${R}/q`), Store.get(`rooms/${R}/res`)]);
+    const out=[];
+    for(let i=0;i<(st.total||0);i++){ const Q=(qq||{})[i], X=(rr||{})[i]; if(Q&&X) out.push({i,Q,X}); }
+    return out;
+  }
+  function reviewItems(items){
+    const g=myG();
+    return items.map(({i,Q,X})=>{
+      const P=(X.P||{})[pid]||{}, G=(X.G||{})[g]||{}, md=X.mode||'ig', useG=X.needG!==false;
+      const chs=c=>c?String(c).split(',').filter(Boolean).join('・'):'';
+      const mine=[];
+      if(md!=='g') mine.push(`${PAIR?'ペア':'あなた'}の回答：${P.ch?`${chs(P.ch)} <b class="${P.ok===1?'ok':'ng'}">${P.ok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'}`);
+      if(md!=='i' && useG) mine.push(`グループの回答：${G.mm?'<b class="ng">⚠ 不一致</b>':G.ch?`${chs(G.ch)} <b class="${G.ok===1?'ok':'ng'}">${G.ok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'}`);
+      return `<div class="rvq"><div class="no">第${i+1}問${Q.pt?`（${esc(ptName(Q.pt))} ${Q.pt}点）`:''}</div><div class="qt">${esc(Q.text)}</div>${Q.img?`<img src="${Q.img}" alt="">`:''}
+        <ul>${(Q.opts||[]).map(o=>`<li class="${(X.ans||[]).includes(o.k)?'c':''}">${o.k}. ${esc(o.t)}</li>`).join('')}</ul>
+        <div class="my">${mine.join('<br>')}</div>${X.exp?`<div class="ex"><b>💡 解説</b><br>${esc(X.exp)}</div>`:''}</div>`; }).join('');
+  }
+  function reviewFile(items){
+    const d=new Date(), ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const css=`body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;background:#f4f3fb;color:#1f1b3a;margin:0;padding:16px;max-width:720px;margin:0 auto}
+      h1{font-size:20px;margin:6px 0 2px}.sub{color:#666;font-size:13px;margin-bottom:14px}
+      .rvq{background:#fff;border-radius:14px;padding:14px 15px;margin-bottom:12px;box-shadow:0 2px 8px #0001;break-inside:avoid}
+      .no{font-weight:800;color:#5b4bd6;font-size:13px}.qt{font-weight:700;line-height:1.55;margin:4px 0 8px;white-space:pre-wrap}
+      img{max-width:100%;border-radius:10px;margin-bottom:8px}ul{list-style:none;margin:0;padding:0}
+      li{padding:6px 9px;border-radius:10px;margin:3px 0;background:#f2f1f8;font-size:14px}li.c{background:#dcfce7;font-weight:800}li.c::after{content:' ✔ 正解';color:#15803d}
+      .my{font-size:13px;margin-top:8px;color:#444}b.ok{color:#15803d}b.ng{color:#be123c}
+      .ex{background:#fffbe9;border-left:5px solid #f5b72a;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px;line-height:1.6;white-space:pre-wrap}`;
+    const html=`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(TITLE||'みんなでクイズ')} 復習</title><style>${css}</style></head><body>
+      <h1>📘 ${esc(TITLE||'みんなでクイズ')}（復習用）</h1><div class="sub">${ds} ・ ${esc(me.nick||'')} ${me.sid?'・ '+esc(me.sid):''}</div>${reviewItems(items)}</body></html>`;
+    const name=`クイズ復習_${(TITLE||'みんなでクイズ').replace(/[\\/:*?"<>|\s]+/g,'_')}_${ds}.html`;
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})); a.download=name;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
+  }
+  async function paintReview(){
+    const box=$('#rv'); if(!box) return;
+    let items; try{ items=await loadReview(); }catch(e){ box.innerHTML='<div class="hint">問題を読み込めませんでした</div>'; return; }
+    if(!$('#rv')) return;
+    box.innerHTML=`<button class="big" id="rvdl" style="margin-top:22px">📥 問題・正解・解説をダウンロード</button>
+      <div class="hint" style="font-size:13px">スマホに保存して、あとで見返せます</div>
+      <div class="rvh">📘 ふりかえり（全${items.length}問）</div>${reviewItems(items)}`;
+    $('#rvdl').onclick=()=>reviewFile(items);
   }
   function renderFinal(){
     const r=res[st.qi]; if(!r) return renderRes();
@@ -1015,7 +1109,9 @@ async function Student(){
       <div class="score-grid" style="margin-top:20px;${useG?'':'grid-template-columns:1fr'}">
         <div class="sc"><div class="l">${esc(me.av)} ${PAIR?'ペア':'あなた'}の合計</div><div class="v">${m?m.T:0}<small>点</small></div></div>
         ${useG?`<div class="sc"><div class="l">👥 ${esc(gname())}</div><div class="v">${gg?gg.T:0}<small>点</small></div></div>`:''}</div>
-      <div class="rank">${useG?`グループ最終順位<b>${gg?gg.rank:'-'}</b>位 / ${r.nG}`:`最終順位<b>${m?m.rank:'-'}</b>位 / ${r.nP||'-'}人`}</div></div>`;
+      <div class="rank">${useG?`グループ最終順位<b>${gg?gg.rank:'-'}</b>位 / ${r.nG}`:`最終順位<b>${m?m.rank:'-'}</b>位 / ${r.nP||'-'}人`}</div>
+      <div id="rv"><div class="hint">ふりかえりを読み込み中…</div></div></div>`;
+    paintReview();
   }
 
   // タイマー・カウントダウン
@@ -1311,6 +1407,7 @@ async function Teacher(){
       <header class="th"><div class="logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div><span class="room">ROOM ${R}</span><div class="info" id="info"></div></header>
       <main class="tm" id="main"></main>
       <footer class="tf">
+        <button class="tool back" id="bBack" title="前のランキング画面に戻ります（この問題の回答は無効）">◀ 戻る</button>
         <button class="tool" id="bSnd">${SND.on?'🔊 音あり':'🔇 音なし'}</button>
         <button class="tool" id="bExt">＋15秒</button>
         <button class="tool" id="bExt60">＋1分</button>
@@ -1343,6 +1440,7 @@ async function Teacher(){
       $('#bExt').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bExt60').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bClose').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
+      $('#bBack').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       document.body.classList.toggle('playing', st.phase==='indiv'||st.phase==='group');
       const v=[st.phase, st.qi, (st.phase==='reveal'||st.phase==='rank'||st.phase==='final')&&res[st.qi]?1:0].join(':');
       if(v!==view){ view=v;
@@ -1399,7 +1497,7 @@ async function Teacher(){
       if(st.phase==='indiv'){
         const I=ans.i||{}, ids=Object.keys(pl), done=ids.filter(k=>I[k]).length;
         allDone = ids.length>0 && done>=ids.length;
-        bar.innerHTML=`回答者数 <b>${done}</b> / ${ids.length} ${unit} ${allDone?'<span class="all">🎉 全員回答！</span>':''}`;
+        bar.innerHTML=`回答者数 <b>${done}</b><span class="of">/ ${ids.length}</span> ${unit} ${allDone?'<span class="all">🎉 全員回答！</span>':''}`;
         const prev=new Set([...live.querySelectorAll('.av.done')].map(e=>e.dataset.p));
         live.innerHTML=ids.map(k=>`<span class="av ${I[k]?'done':''}" data-p="${k}" style="${I[k]&&prev.has(k)?'animation:none':''}">${esc(pl[k].av)}<small>${esc(pl[k].n)}</small></span>`).join('');
         if(ids.length && done>prev.size) SND.pop();
@@ -1410,7 +1508,7 @@ async function Teacher(){
         const done=gs.filter(g=>stat(g).agree).length;
         const mem=gs.flatMap(g=>membersOf(g)), ansd=mem.filter(k=>G[k]).length;
         allDone = mem.length>0 && ansd>=mem.length;
-        bar.innerHTML=`回答者数 <b>${ansd}</b> / ${mem.length} ${unit} ・ 全員一致 <b>${done}</b> / ${gs.length} グループ ${allDone?'<span class="all">🎉 全員回答！</span>':''}`;
+        bar.innerHTML=`回答者数 <b>${ansd}</b><span class="of">/ ${mem.length}</span> ${unit} <span style="font-size:.6em;opacity:.85">・ 全員一致 ${done} / ${gs.length} グループ</span> ${allDone?'<span class="all">🎉 全員回答！</span>':''}`;
         live.innerHTML=gs.map(g=>{ const x=stat(g);
           return `<div class="gcard ${x.agree?'done':x.all?'mm':''}" style="border-color:${gcol(g)}"><div class="gn">${esc(gr[g].name)}</div>
           <div class="ms">${x.ms.map(k=>`<span class="av" style="animation:none;${G[k]?'opacity:1;filter:none':''}">${esc(pl[k].av)}</span>`).join('')}</div>
@@ -1432,11 +1530,15 @@ async function Teacher(){
           ${hasG?`<div>👥 グループ正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}組)</small></div>`:''}
           ${S.mG?`<div>⚠ 不一致 <b>${S.mG}</b> 組</div>`:''}</div>`;
       main.classList.toggle('hasexp', !!r.exp);
-      if(r.exp) main.querySelector('.ropts').insertAdjacentHTML('afterend', `<div class="texp" id="texp"><b>💡 解説</b>${esc(r.exp)}</div>`);
+      const ko=optsOf(q);
+      main.querySelector('.ropts').insertAdjacentHTML('afterend', `<div class="revbot"><div class="tans" id="tans"><div class="h">✔ 正解</div>
+        <div class="cs">${r.ans.map(k=>`<span style="background:${COL[k]}">${SHP[k]} ${k}</span>`).join('')}</div>
+        <div class="tx">${r.ans.map(k=>esc((ko.find(o=>o.k===k)||{}).t||'')).join(' ／ ')}</div></div>
+        ${r.exp?`<div class="texp" id="texp"><b>💡 解説</b>${esc(r.exp)}</div>`:''}</div>`);
       SND.drum(14);
       setTimeout(()=>main.querySelectorAll('.bar i').forEach(e=>e.style.width=e.dataset.w+'%'),300);
-      setTimeout(()=>{ main.querySelectorAll('.ro').forEach(e=>{ const c=r.ans.includes(e.dataset.k); e.classList.add(c?'cor':'wr'); if(c) e.querySelector('.cmark').textContent='✔'; }); SND.fanfare(); },1500);
-      setTimeout(()=>{ const x=$('#texp'); if(x) x.classList.add('show'); },2600);
+      setTimeout(()=>{ main.querySelectorAll('.ro').forEach(e=>{ const c=r.ans.includes(e.dataset.k); e.classList.add(c?'cor':'wr'); if(c) e.querySelector('.cmark').textContent='✔'; }); SND.fanfare(); const a=$('#tans'); if(a) a.classList.add('show'); },1500);
+      setTimeout(()=>{ const x=$('#texp'); if(x) x.classList.add('show'); },2100);
     }
 
     function renderRank(){
@@ -1599,6 +1701,18 @@ async function Teacher(){
     $('#bClose').onclick=async()=>{ if(!answering()) return;
       const now=Store.now(), key=st.phase==='indiv'?'ie':'ge', e=Math.min(st.endAt, now);
       await Store.update(`rooms/${R}`, {'st/endAt':e, [`tm/${st.qi}/${key}`]:e}); toast('回答を締め切りました'); };
+    // ◀ 戻る：この問題の回答をすべて無効にして、前のランキング画面へ
+    $('#bBack').onclick=async()=>{ if(!answering() || busy) return;
+      const qi=st.qi, toRank=qi>0 && res[qi-1];
+      if(!confirm(`${toRank?`ROUND ${qi} のランキング画面`:(needG?'グループ登録の画面':'参加受付の画面')}に戻ります。\nこの問題で受け付けた回答はすべて無効になります。よろしいですか？`)) return;
+      busy=true; next.disabled=true;
+      try{
+        const nst = toRank ? {...st, phase:'rank', qi:qi-1, startAt:0, endAt:0, limit:0, cd:false} : {phase:needG?'groups':'lobby', qi:-1, total:QS.length, needG};
+        await Store.update(`rooms/${R}`, {[`ans/${qi}`]:null, [`tm/${qi}`]:null, [`q/${qi}`]:null, st:nst});
+        allDone=false; SND.stopBgm(); countdownOverlay(-9999); toast('前の画面に戻りました（この問題の回答は無効）');
+      }catch(e){ toast('エラー：'+(e.message||e)); }
+      busy=false; next.disabled=false;
+    };
     $('#bCsv').onclick=()=>{ csv('indiv'); if(needG) setTimeout(()=>csv('group'),500); setTimeout(()=>csv('log'),1000); };
     $('#bEnd').onclick=()=>{
       if(st.phase!=='final' && !confirm('エディタに戻ります。授業は「授業に戻る」から再開できます。')) return;
