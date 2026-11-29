@@ -385,8 +385,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
  *    教員：このページのURLの末尾に ?teacher を付けて開く
  *    学生：教員画面のQRコードから参加（アカウント不要）
  * ===================================================================== */
-const FIREBASE_CONFIG = null;
-const TEACHER_KEY = 'change-this-key';
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCTtuLy6cAfAnGMuN-gnqBd2-vYEH8sZuw",
+  authDomain: "minna-quiz-c6d10.firebaseapp.com",
+  databaseURL: "https://minna-quiz-c6d10-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "minna-quiz-c6d10",
+  storageBucket: "minna-quiz-c6d10.firebasestorage.app",
+  messagingSenderId: "101456488950",
+  appId: "1:101456488950:web:abe1c539ae9d3df5ec3fd7"
+};
+const TEACHER_KEY = 'mq-ef02961b28d3';
 
 /* ---------- 共通 ---------- */
 const $ = s => document.querySelector(s);
