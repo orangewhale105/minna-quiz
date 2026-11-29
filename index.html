@@ -357,8 +357,24 @@ body.playing .bgfx{opacity:1}
 .tm.hasexp .ro{padding:.5vh 1vw}
 .tm.hasexp .ropts{gap:.6vh}
 .tm.hasexp .bar{height:2.2vh}
-.tool.back{background:#ffffff26}
-.tool.back:hover{background:#ffffff40}
+.rv2{flex:1;display:flex;flex-direction:column;gap:1.6vh;min-height:0;margin-top:1.6vh}
+.rvans{background:#fff;color:var(--ink);border-radius:24px;padding:2vh 2.4vw;display:flex;align-items:center;flex-wrap:wrap;gap:1vh 2vw;opacity:0;flex:0 0 auto;box-shadow:0 0 0 5px var(--ok)}
+.rvans.show{opacity:1;animation:pop .55s}
+.rvans .lb{font-size:clamp(22px,2.3vw,44px);font-weight:800}
+.rvans .cs{display:flex;gap:.8vw}
+.rvans .cs span{color:#fff;border-radius:14px;padding:.6vh 1.4vw;font-weight:800;font-size:clamp(26px,3vw,58px)}
+.rvans .tx{font-weight:800;font-size:clamp(24px,2.7vw,52px);line-height:1.3}
+.rvexp{background:#fffbe9;color:var(--ink);border-radius:24px;padding:2vh 2.4vw;border-left:12px solid var(--gold);font-size:clamp(20px,2.2vw,42px);line-height:1.6;white-space:pre-wrap;overflow:auto;min-height:0;flex:0 1 auto;opacity:0}
+.rvexp.show{opacity:1;animation:rise .6s}
+.rvexp b{display:block;color:#7a5200;margin-bottom:.6vh}
+.rvfoot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:1.4vw;flex-wrap:wrap}
+.rvfoot .rates{margin-top:0;padding-top:0}
+.rvdist{display:flex;gap:.6vw;flex-wrap:wrap}
+.rvdist span{display:flex;align-items:center;gap:.5vw;background:#ffffff14;border-radius:12px;padding:.6vh .9vw;font-weight:800;font-size:clamp(13px,1.15vw,20px);opacity:.75}
+.rvdist span.c{opacity:1;outline:3px solid var(--ok)}
+.rvdist i{font-style:normal;border-radius:8px;padding:.2vh .6vw}
+.nextbtn.backbtn{margin-left:0;background:#e2dcff;color:#2a2160;box-shadow:0 6px 0 #9d93d6}
+
 .rates div{background:#ffffff14;border-radius:16px;padding:1vh 1.4vw;font-size:clamp(16px,1.5vw,28px);font-weight:700}
 .rates b{color:var(--gold);font-size:1.4em}
 
@@ -1407,7 +1423,7 @@ async function Teacher(){
       <header class="th"><div class="logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div><span class="room">ROOM ${R}</span><div class="info" id="info"></div></header>
       <main class="tm" id="main"></main>
       <footer class="tf">
-        <button class="tool back" id="bBack" title="前のランキング画面に戻ります（この問題の回答は無効）">◀ 戻る</button>
+        <button class="nextbtn backbtn" id="bBack" title="この問題を取り消して前の画面に戻ります（回答は無効）">◀ 戻る</button>
         <button class="tool" id="bSnd">${SND.on?'🔊 音あり':'🔇 音なし'}</button>
         <button class="tool" id="bExt">＋15秒</button>
         <button class="tool" id="bExt60">＋1分</button>
@@ -1517,28 +1533,28 @@ async function Teacher(){
       }
     }
 
+    // 答え合わせ：学生のスマホと同じ「正解＋解説」をプロジェクターに大きく表示
     function renderReveal(){
       const r=res[st.qi], q=QS[st.qi];
       if(!r){ main.innerHTML='<div class="ptitle">集計中…</div>'; return; }
-      const S=r.S, md=r.mode||'ig', hasI=md!=='g', hasG=md!=='i';
+      const S=r.S, md=r.mode||'ig', hasI=md!=='g', hasG=md!=='i', ko=optsOf(q);
       main.innerHTML=`<div class="qhead"><span class="qno">ROUND ${st.qi+1}<small> / ${QS.length}</small></span><span class="tpt">${ptName(ptOf(q))} ${ptOf(q)}点</span><span class="phase rev">答え合わせ</span></div>
         ${qBlock(true)}
-        <div class="ropts">${optsOf(q).map((o,i)=>{ const pi=pct(S.dI[o.k]||0,S.nI), pg=pct(S.dG[o.k]||0,S.nG);
-          return `<div class="ro" data-k="${o.k}" style="animation-delay:${i*.08}s"><div class="rtile" style="background:${COL[o.k]}">${SHP[o.k]} ${o.k}</div><div class="rt">${esc(o.t)}</div>
-          <div class="bars">${hasI?`<div class="bar i"><i data-w="${pi}"></i><span>👤 ${pi}%</span></div>`:''}${hasG?`<div class="bar g"><i data-w="${pg}"></i><span>👥 ${pg}%</span></div>`:''}</div><div class="cmark"></div></div>`; }).join('')}</div>
-        <div class="rates">${hasI?`<div>👤 ひとり正解率 <b>${pct(S.cI,S.nI)}%</b> <small>(${S.nI}人)</small></div>`:''}
-          ${hasG?`<div>👥 グループ正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}組)</small></div>`:''}
-          ${S.mG?`<div>⚠ 不一致 <b>${S.mG}</b> 組</div>`:''}</div>`;
-      main.classList.toggle('hasexp', !!r.exp);
-      const ko=optsOf(q);
-      main.querySelector('.ropts').insertAdjacentHTML('afterend', `<div class="revbot"><div class="tans" id="tans"><div class="h">✔ 正解</div>
-        <div class="cs">${r.ans.map(k=>`<span style="background:${COL[k]}">${SHP[k]} ${k}</span>`).join('')}</div>
-        <div class="tx">${r.ans.map(k=>esc((ko.find(o=>o.k===k)||{}).t||'')).join(' ／ ')}</div></div>
-        ${r.exp?`<div class="texp" id="texp"><b>💡 解説</b>${esc(r.exp)}</div>`:''}</div>`);
-      SND.drum(14);
-      setTimeout(()=>main.querySelectorAll('.bar i').forEach(e=>e.style.width=e.dataset.w+'%'),300);
-      setTimeout(()=>{ main.querySelectorAll('.ro').forEach(e=>{ const c=r.ans.includes(e.dataset.k); e.classList.add(c?'cor':'wr'); if(c) e.querySelector('.cmark').textContent='✔'; }); SND.fanfare(); const a=$('#tans'); if(a) a.classList.add('show'); },1500);
-      setTimeout(()=>{ const x=$('#texp'); if(x) x.classList.add('show'); },2100);
+        <div class="rv2">
+          <div class="rvans" id="rvans"><div class="lb">正解は</div>
+            <div class="cs">${r.ans.map(k=>`<span style="background:${COL[k]}">${SHP[k]} ${k}</span>`).join('')}</div>
+            <div class="tx">${r.ans.map(k=>esc((ko.find(o=>o.k===k)||{}).t||'')).join(' ／ ')}</div></div>
+          ${r.exp?`<div class="rvexp" id="rvexp"><b>💡 解説</b>${esc(r.exp)}</div>`:''}
+          <div class="rvfoot">
+            <div class="rvdist">${ko.map(o=>{ const c=r.ans.includes(o.k);
+              return `<span class="${c?'c':''}"><i style="background:${COL[o.k]}">${SHP[o.k]}${o.k}</i>${hasI?`👤${pct(S.dI[o.k]||0,S.nI)}%`:''}${hasG?` 👥${pct(S.dG[o.k]||0,S.nG)}%`:''}</span>`; }).join('')}</div>
+            <div class="rates">${hasI?`<div>👤 ひとり正解率 <b>${pct(S.cI,S.nI)}%</b> <small>(${S.nI}人)</small></div>`:''}
+              ${hasG?`<div>👥 グループ正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}組)</small></div>`:''}
+              ${S.mG?`<div>⚠ 不一致 <b>${S.mG}</b> 組</div>`:''}</div></div>
+        </div>`;
+      SND.drum(10);
+      setTimeout(()=>{ const a=$('#rvans'); if(a) a.classList.add('show'); SND.fanfare(); },900);
+      setTimeout(()=>{ const x=$('#rvexp'); if(x) x.classList.add('show'); },1400);
     }
 
     function renderRank(){
@@ -1704,12 +1720,11 @@ async function Teacher(){
     // ◀ 戻る：この問題の回答をすべて無効にして、前のランキング画面へ
     $('#bBack').onclick=async()=>{ if(!answering() || busy) return;
       const qi=st.qi, toRank=qi>0 && res[qi-1];
-      if(!confirm(`${toRank?`ROUND ${qi} のランキング画面`:(needG?'グループ登録の画面':'参加受付の画面')}に戻ります。\nこの問題で受け付けた回答はすべて無効になります。よろしいですか？`)) return;
       busy=true; next.disabled=true;
       try{
         const nst = toRank ? {...st, phase:'rank', qi:qi-1, startAt:0, endAt:0, limit:0, cd:false} : {phase:needG?'groups':'lobby', qi:-1, total:QS.length, needG};
         await Store.update(`rooms/${R}`, {[`ans/${qi}`]:null, [`tm/${qi}`]:null, [`q/${qi}`]:null, st:nst});
-        allDone=false; SND.stopBgm(); countdownOverlay(-9999); toast('前の画面に戻りました（この問題の回答は無効）');
+        allDone=false; SND.stopBgm(); countdownOverlay(-9999); toast('問題を取り消しました（回答は無効）');
       }catch(e){ toast('エラー：'+(e.message||e)); }
       busy=false; next.disabled=false;
     };
