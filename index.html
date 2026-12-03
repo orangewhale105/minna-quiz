@@ -209,13 +209,13 @@ body.playing .bgfx{opacity:1}
 .hsec{font-weight:800;margin:14px 0 4px;font-size:16px}
 .hwrap{max-height:420px;overflow:auto;border-radius:10px}
 .anbar{background:linear-gradient(135deg,#ffc83d,#ffb02e);color:#3a2600;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.anbar .t{flex:1;min-width:240px;font-weight:800;font-size:17px}
-.anbar .t small{display:block;font-weight:600;font-size:12px;opacity:.8;margin-top:2px}
+.anbar .anttl{flex:1;min-width:240px;font-weight:800;font-size:17px}
+.anbar .anttl small{display:block;font-weight:600;font-size:12px;opacity:.8;margin-top:2px}
 .anbar button{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;background:#3a2690;color:#fff}
 .anbar button:disabled{opacity:.5}
-.anbar .sel{font-size:12px;font-weight:700;background:#ffffff80;border-radius:99px;padding:4px 10px}
-.anck{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}
-.anck input{width:18px;height:18px;accent-color:#3a2690}
+.anbar .ansel{font-size:12px;font-weight:700;background:#ffffff80;border-radius:99px;padding:4px 10px}
+.anck{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#3a2690;cursor:pointer;background:#ede9fe;border-radius:10px;padding:6px 10px;user-select:none}
+.anck input{width:22px;height:22px;margin:0;accent-color:#3a2690;cursor:pointer}
 .clsin{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:14px;width:170px;font-family:inherit;color:var(--ink)}
 .clsin:focus{outline:2px solid #c7bfff;font-size:14px}
 .rbar{display:inline-block;height:10px;border-radius:6px;background:var(--ok);vertical-align:middle;margin-right:6px}
@@ -1681,9 +1681,9 @@ async function Teacher(){
     const rs=runsOf(id), lecTxt=r=>r.pair?'全問 ペア':(LECS.find(x=>x[0]===(r.lec||''))||LECS[0])[1];
     main.innerHTML=`<div class="hist"><button class="back" id="hback">← 問題の編集に戻る</button>
       <h2>📊 実施履歴：${esc(sets[id].title||'無題')}（${rs.length}回）</h2>
-      ${rs.length?`<div class="anbar"><div class="t">📈 結果分析<small>チェックした実施回をまとめて分析します（同じ学籍番号は回をまたいで集計）</small></div>
-        <span class="sel" id="ansel"></span><button id="anX">⬇ Excel（分析表）</button><button id="anP">⬇ PowerPoint（報告スライド）</button></div>`:'<div class="hcard">まだ実施されていません。</div>'}
-      ${rs.map(r=>`<div class="hcard"><div class="hrun"><label class="anck" title="分析の対象にする"><input type="checkbox" data-a="${r.id}" ${r.done?'checked':''}>分析</label><span class="dt">${fmtDT(r.at)}</span>
+      ${rs.length?`<div class="anbar"><div class="anttl">📈 結果分析<small>チェックした実施回をまとめて分析します（同じ学籍番号は回をまたいで集計）</small></div>
+        <span class="ansel" id="ansel"></span><button id="anX">⬇ Excel（分析表）</button><button id="anP">⬇ PowerPoint（報告スライド）</button></div>`:'<div class="hcard">まだ実施されていません。</div>'}
+      ${rs.map(r=>`<div class="hcard"><div class="hrun"><label class="anck" title="分析の対象にする"><input type="checkbox" data-a="${r.id}" ${r.done?'checked':''}>分析に含める</label><span class="dt">${fmtDT(r.at)}</span>
         <input class="clsin" data-cls="${r.id}" value="${esc(r.cls||'')}" placeholder="クラス名（例：PT1年）" maxlength="30">
         <span class="meta"><span class="tag" style="background:${r.fin?'#dcfce7':'#fef3c7'};color:${r.fin?'#166534':'#92400e'}">${r.fin?'完了':'途中まで'}</span>
           ${r.done}/${r.total}問 ・ 参加 ${r.pair?`${r.nP}組（${r.nH||r.nP}人）`:`${r.nP}人`} ・ ${esc(lecTxt(r))} ・ ルーム ${esc(r.R)}</span>
