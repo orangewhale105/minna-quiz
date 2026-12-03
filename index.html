@@ -208,6 +208,16 @@ body.playing .bgfx{opacity:1}
 .htab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hsec{font-weight:800;margin:14px 0 4px;font-size:16px}
 .hwrap{max-height:420px;overflow:auto;border-radius:10px}
+.anbar{background:linear-gradient(135deg,#ffc83d,#ffb02e);color:#3a2600;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.anbar .t{flex:1;min-width:240px;font-weight:800;font-size:17px}
+.anbar .t small{display:block;font-weight:600;font-size:12px;opacity:.8;margin-top:2px}
+.anbar button{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;background:#3a2690;color:#fff}
+.anbar button:disabled{opacity:.5}
+.anbar .sel{font-size:12px;font-weight:700;background:#ffffff80;border-radius:99px;padding:4px 10px}
+.anck{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}
+.anck input{width:18px;height:18px;accent-color:#3a2690}
+.clsin{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:14px;width:170px;font-family:inherit;color:var(--ink)}
+.clsin:focus{outline:2px solid #c7bfff;font-size:14px}
 .rbar{display:inline-block;height:10px;border-radius:6px;background:var(--ok);vertical-align:middle;margin-right:6px}
 .side-btn{width:100%;background:transparent;border:2px dashed #ffffff44;color:#fff;border-radius:12px;padding:10px;font-weight:700;font-size:14px;margin-top:4px}
 .side-sm{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
@@ -665,6 +675,389 @@ function saveRows(kind, all, pair, title, when){
   a.download=`${name}_${title}_${stamp}.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
 const fmtDT = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+/* ================= 結果分析（項目分析・S-P表・信頼性係数） → Excel / PowerPoint ================= */
+const AN_LIBS = { xl:'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', pp:'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js' };
+async function anLib(k){ if(k==='xl' && !window.ExcelJS) await loadScript(AN_LIBS.xl); if(k==='pp' && !window.PptxGenJS) await loadScript(AN_LIBS.pp); }
+const anMean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
+const anSD   = a => { if(a.length<2) return null; const m=anMean(a); return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/a.length); };
+const anMed  = a => { if(!a.length) return null; const b=[...a].sort((x,y)=>x-y), h=b.length>>1; return b.length%2?b[h]:(b[h-1]+b[h])/2; };
+const anCorr = (x,y) => { const n=x.length; if(n<3) return null; const mx=anMean(x), my=anMean(y); let a=0,b=0,c=0;
+  for(let i=0;i<n;i++){ const dx=x[i]-mx, dy=y[i]-my; a+=dx*dy; b+=dx*dx; c+=dy*dy; } return b&&c ? a/Math.sqrt(b*c) : null; };
+const anDiv  = (a,b) => b ? a/b : null;
+const anStamp= t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+const anShort= (t,n=28) => { t=String(t||'').replace(/\s+/g,' ').trim(); return t.length>n ? t.slice(0,n)+'…' : t; };
+
+// S-P表の注意係数（佐藤隆博）  M：行＝学生・列＝設問 の 0/1 行列
+function anCaution(M){
+  const ni = M.length ? M[0].length : 0;
+  const col=Array.from({length:ni},(_,j)=>M.reduce((s,r)=>s+r[j],0)), row=M.map(r=>r.reduce((s,x)=>s+x,0));
+  const cO=[...col].sort((a,b)=>b-a), rO=[...row].sort((a,b)=>b-a), mc=anMean(col)||0, mr=anMean(row)||0;
+  const CS=M.map((r,i)=>{ const k=row[i], den=cO.slice(0,k).reduce((s,x)=>s+x,0)-k*mc; if(den<=1e-9) return null;
+    return 1-(r.reduce((s,x,j)=>s+x*col[j],0)-k*mc)/den; });
+  const CP=col.map((k,j)=>{ const den=rO.slice(0,k).reduce((s,x)=>s+x,0)-k*mr; if(den<=1e-9) return null;
+    return 1-(M.reduce((s,r,i)=>s+r[j]*row[i],0)-k*mr)/den; });
+  return {CS, CP, row, col};
+}
+const anSPS = (cs,rate) => cs==null ? (rate>=.5?'A':'B') : cs<.5 ? (rate>=.5?'A':'B') : (rate>=.5?"A'":"B'");
+const AN_SPS_TXT = {'A':'安定・良好', "A'":'ケアレスミス傾向', 'B':'学習不足', "B'":'学習不足・不安定（要支援）'};
+const AN_SPP_TXT = {'A':'良問（易）', "A'":'一部に異質な反応', 'B':'良問（難）', "B'":'要検討（異質な反応・難）'};
+
+function anCompute(title, runs){
+  const items=[], ikey={}, RUNS=[];
+  runs.forEach(({r,d})=>{
+    const res=d.res||{}, qs=d.qs||[], qn=Object.keys(res).map(Number).sort((a,b)=>a-b);
+    if(!qn.length) return;
+    const last=res[qn[qn.length-1]], needG=r.needG!==false;
+    const its=qn.map(qi=>{ const q=qs[qi]||{}, x=res[qi], ans=x.ans||q.ans||[];
+      const k=String(q.text||'').replace(/\s+/g,'')+'|'+ans.join(',');
+      if(!(k in ikey)){ ikey[k]=items.length; const n=(KINDS.find(z=>z.k===q.kind)||{}).n||(q.opts||[]).filter(t=>String(t||'').trim()).length||5;
+        items.push({no:items.length+1, text:q.text||'', opts:(q.opts||[]).slice(0,n).map((t,j)=>typeof t==='object'&&t?t:{k:KEYS[j],t:String(t||'')}), ans, mode:x.mode||q.mode||'ig', pt:q.pt||10}); }
+      return {qi, ii:ikey[k], x, mode:x.mode||q.mode||'ig', pt:q.pt||10}; });
+    const RN={id:r.id, at:r.at, cls:r.cls||'', pair:!!r.pair, needG, its, studs:[]};
+    RN.label = RN.cls ? `${RN.cls}（${fmtDT(r.at).slice(5)}）` : fmtDT(r.at);
+    Object.keys(last.P||{}).forEach(pid=>{
+      const p0=last.P[pid];
+      const resp=its.map(it=>{ const p=(it.x.P||{})[pid]||{}, g=needG?(it.x.G||{})[p.g||p0.g]||null:null;
+        const iok=it.mode==='g'?null:(p.ok===1?1:0), ians=it.mode!=='g'&&p.ok!=null&&p.ok!==undefined;
+        const gok=it.mode==='i'||!g?null:(g.ok===1?1:0);
+        const self=it.mode==='g'?(gok||0):iok;          // 本人の正誤：個人回答がある設問は個人、グループのみの設問はグループの結果
+        const ch=it.mode==='g'?(g&&!g.mm?(g.ch||''):''):(p.ch||'');
+        return {iok, ians, gok, self, ch, rt:p.rt==null?null:p.rt}; });
+      const sP=its.reduce((s,it)=>s+it.pt,0), sc=resp.reduce((s,x,j)=>s+x.self*its[j].pt,0);
+      RN.studs.push({pid, sid:String(p0.sid||''), sid2:String(p0.sid2||''), n:p0.n||'', g:needG?(((last.G||{})[p0.g]||{}).name||''):'',
+        resp, cnt:resp.reduce((s,x)=>s+x.self,0), sc, sP, rate:sP?sc/sP:0});
+    });
+    if(!RN.studs.length) return;
+    const st=RN.studs, k=its.length, rates=st.map(s=>s.rate), cnts=st.map(s=>s.cnt);
+    const ord=[...st].sort((a,b)=>b.rate-a.rate), m=Math.max(1,Math.round(st.length*.27));
+    if(st.length>=4){ ord.slice(0,m).forEach(s=>s.grp='U'); ord.slice(-m).forEach(s=>s.grp='L'); }
+    const pj=its.map((_,j)=>anMean(st.map(s=>s.resp[j].self))), v=anSD(cnts);
+    const sp=anCaution(st.map(s=>s.resp.map(x=>x.self)));
+    const mu=anMean(rates), sd=anSD(rates);
+    st.forEach((s,i)=>{ s.cs=sp.CS[i]; s.dev=sd?50+10*(s.rate-mu)/sd:50; s.sps=anSPS(s.cs,s.rate); });
+    ord.forEach((s,i)=>{ s.rank=i>0&&ord[i-1].rate===s.rate?ord[i-1].rank:i+1; });
+    RN.cp=sp.CP;
+    const iIt=its.map((it,j)=>j).filter(j=>its[j].mode!=='g'), gIt=its.map((it,j)=>j).filter(j=>its[j].mode!=='i'&&needG);
+    const iN=iIt.length*st.length;
+    let gN=0,gC=0,mm=0; gIt.forEach(j=>Object.values(its[j].x.G||{}).forEach(g=>{ if(!g.m) return; gN++; if(g.ok===1) gC++; if(g.mm) mm++; }));
+    RN.stat={N:st.length, H:st.reduce((s,x)=>s+(x.sid2?2:1),0), k, mean:mu, sd, med:anMed(rates), max:Math.max(...rates), min:Math.min(...rates),
+      kr20: k>1&&v>0 ? k/(k-1)*(1-pj.reduce((s,p)=>s+p*(1-p),0)/(v*v)) : null,
+      ip: iN ? anDiv(st.reduce((s,x)=>s+iIt.reduce((t,j)=>t+(x.resp[j].iok||0),0),0), iN) : null,
+      gp: anDiv(gC,gN), na: iN ? anDiv(st.reduce((s,x)=>s+iIt.filter(j=>!x.resp[j].ians).length,0), iN) : null, mm: anDiv(mm,gN)};
+    RUNS.push(RN);
+  });
+
+  // ---- 設問ごと（選択した全実施回を合算）
+  items.forEach(I=>{ Object.assign(I,{n:0,c:0,iN:0,iC:0,iNA:0,gN:0,gC:0,mm:0,nU:0,cU:0,nL:0,cL:0,rts:[],xs:[],ys:[],cps:[],dist:{},distU:{},distL:{},byRun:{}}); });
+  RUNS.forEach(RN=>RN.its.forEach((it,j)=>{
+    const I=items[it.ii], br=I.byRun[RN.id]={n:0,c:0};
+    RN.studs.forEach(s=>{ const x=s.resp[j], chs=x.ch?String(x.ch).split(',').filter(Boolean):[];
+      I.n++; I.c+=x.self; br.n++; br.c+=x.self;
+      if(s.sP>it.pt){ I.xs.push(x.self); I.ys.push((s.sc-x.self*it.pt)/(s.sP-it.pt)); }
+      if(it.mode!=='g'){ I.iN++; I.iC+=x.iok||0; if(!x.ians) I.iNA++; else if(x.rt!=null) I.rts.push(x.rt); }
+      const tally=d=>{ if(!chs.length) d['未回答']=(d['未回答']||0)+1; chs.forEach(c=>d[c]=(d[c]||0)+1); };
+      tally(I.dist); if(s.grp==='U'){ tally(I.distU); I.nU++; I.cU+=x.self; } if(s.grp==='L'){ tally(I.distL); I.nL++; I.cL+=x.self; } });
+    if(RN.cp[j]!=null) I.cps.push(RN.cp[j]);
+    if(it.mode!=='i' && RN.needG) Object.values(it.x.G||{}).forEach(g=>{ if(!g.m) return; I.gN++; if(g.ok===1) I.gC++; if(g.mm) I.mm++; });
+  }));
+  items.forEach(I=>{
+    I.p=anDiv(I.c,I.n); I.ip=anDiv(I.iC,I.iN); I.na=anDiv(I.iNA,I.iN); I.gp=anDiv(I.gC,I.gN); I.mmr=anDiv(I.mm,I.gN);
+    I.pU=anDiv(I.cU,I.nU); I.pL=anDiv(I.cL,I.nL); I.D=I.pU!=null&&I.pL!=null?I.pU-I.pL:null;
+    I.rpb=anCorr(I.xs,I.ys); I.rt=anMean(I.rts); I.cp=anMean(I.cps);
+    I.gain=I.ip!=null&&I.gp!=null?I.gp-I.ip:null;
+    I.sp=I.p==null?'':(I.cp!=null&&I.cp>=.5?(I.p>=.5?"A'":"B'"):(I.p>=.5?'A':'B'));
+    const keys=(I.opts||[]).map(o=>o.k), wrong=keys.filter(k=>!I.ans.includes(k)), cm=[];
+    if(I.p!=null&&I.p>=.9) cm.push('易しすぎ（ほぼ全員正解）');
+    if(I.p!=null&&I.p<=.3) cm.push('難しい（正答率30%以下）');
+    if(I.D!=null){ if(I.D<0) cm.push('上位群の方が誤答が多い→問題文・正解の見直しを'); else if(I.D<.2) cm.push('識別力が低い'); else if(I.D>=.4) cm.push('識別力の高い良問'); }
+    const top=wrong.map(k=>[k,I.dist[k]||0]).sort((a,b)=>b[1]-a[1])[0];
+    if(top&&top[1]&&I.n&&top[1]/I.n>=.3) cm.push(`誤答 ${top[0]} に${Math.round(top[1]/I.n*100)}%が集中（誤概念の可能性）`);
+    wrong.forEach(k=>{ const r=(I.dist[k]||0)/(I.n||1); if(I.n>=10&&r<.05) cm.push(`誤答 ${k} はほとんど選ばれていない`);
+      if(I.nU&&I.nL&&(I.distU[k]||0)/I.nU>(I.distL[k]||0)/I.nL&&(I.distU[k]||0)>0) cm.push(`誤答 ${k} を上位群が多く選択（要確認）`); });
+    if(I.gain!=null&&I.gain>=.2) cm.push('グループ討議で正答率が大きく向上');
+    if(I.gain!=null&&I.gain<0) cm.push('グループで正答率が低下（多数派の誤答に注意）');
+    if(I.cp!=null&&I.cp>=.5) cm.push('注意係数が高い（予想外の正誤パターン）');
+    I.cm=cm; I.flag=cm.some(c=>/難しい|上位群|識別力が低い|集中|低下|注意係数/.test(c));
+    I.short=`Q${I.no}`;
+  });
+
+  // ---- 学生ごと（学籍番号で実施回をまたいで集計。ペアは2人それぞれに同じ結果）
+  const SM={};
+  RUNS.forEach(RN=>RN.studs.forEach(s=>{
+    const ids=[s.sid,s.sid2].filter(Boolean); if(!ids.length) ids.push('（未入力）'+s.n);
+    ids.forEach(id=>{ const S=SM[id]||(SM[id]={sid:id, names:[], runs:[], it:{}});
+      if(s.n&&!S.names.includes(s.n)) S.names.push(s.n);
+      S.runs.push({RN,s});
+      RN.its.forEach((it,j)=>{ const o=S.it[it.ii]||(S.it[it.ii]={n:0,c:0}); o.n++; o.c+=s.resp[j].self; }); });
+  }));
+  const students=Object.values(SM).sort((a,b)=>String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
+  students.forEach(S=>{ const n=Object.values(S.it).reduce((s,o)=>s+o.n,0), c=Object.values(S.it).reduce((s,o)=>s+o.c,0);
+    S.rate=anDiv(c,n); S.avgRate=anMean(S.runs.map(x=>x.s.rate)); S.dev=anMean(S.runs.map(x=>x.s.dev));
+    const css=S.runs.map(x=>x.s.cs).filter(x=>x!=null); S.cs=anMean(css);
+    const lastRun=S.runs[S.runs.length-1].s; S.sps=lastRun.sps; S.lastRank=lastRun.rank; S.lastN=S.runs[S.runs.length-1].RN.studs.length;
+    S.group=lastRun.g; });
+
+  // ---- 全体
+  const all=RUNS.flatMap(RN=>RN.studs.map(s=>s.rate));
+  const hist=Array.from({length:10},(_,i)=>({lab:`${i*10}〜${i===9?100:i*10+9}%`, n:0}));
+  all.forEach(r=>{ hist[Math.min(9,Math.floor(r*10+1e-9))].n++; });
+  const kr=RUNS.map(R=>R.stat.kr20).filter(x=>x!=null);
+  const T={runs:RUNS.length, rec:all.length, people:students.length, items:items.length, mean:anMean(all), sd:anSD(all), med:anMed(all),
+    max:all.length?Math.max(...all):null, min:all.length?Math.min(...all):null, kr20:anMean(kr),
+    ip:anDiv(items.reduce((s,I)=>s+I.iC,0), items.reduce((s,I)=>s+I.iN,0)), gp:anDiv(items.reduce((s,I)=>s+I.gC,0), items.reduce((s,I)=>s+I.gN,0)),
+    na:anDiv(items.reduce((s,I)=>s+I.iNA,0), items.reduce((s,I)=>s+I.iN,0)), hasG:items.some(I=>I.gN), hasI:items.some(I=>I.iN), hist,
+    from:RUNS.length?RUNS[0].at:null, to:RUNS.length?RUNS[RUNS.length-1].at:null};
+  return {title, items, RUNS, students, T};
+}
+
+/* ---------- Excel 出力 ---------- */
+async function anExcel(A){
+  const wb=new ExcelJS.Workbook(); wb.creator='みんなでクイズ'; wb.created=new Date();
+  const FONT='Yu Gothic', HF={name:FONT,size:10,bold:true,color:{argb:'FFFFFFFF'}}, BF={name:FONT,size:10};
+  const HFILL={type:'pattern',pattern:'solid',fgColor:{argb:'FF3A2690'}}, SUBF={type:'pattern',pattern:'solid',fgColor:{argb:'FFEDE9FE'}};
+  const BRD={top:{style:'thin',color:{argb:'FFD9D6EA'}},bottom:{style:'thin',color:{argb:'FFD9D6EA'}},left:{style:'thin',color:{argb:'FFD9D6EA'}},right:{style:'thin',color:{argb:'FFD9D6EA'}}};
+  const PCT='0%', PCT1='0.0%', DEC='0.00', D1='0.0';
+  const scale=(ws,ref,lo=0,hi=1)=>ws.addConditionalFormatting({ref, rules:[{type:'colorScale',priority:1,cfvo:[{type:'num',value:lo},{type:'num',value:(lo+hi)/2},{type:'num',value:hi}],color:[{argb:'FFF8696B'},{argb:'FFFFEB84'},{argb:'FF63BE7B'}]}]});
+  const colL=n=>{ let s=''; n++; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
+  // 表を書く：heads=[[見出し, 幅, 書式]]
+  function table(ws, r0, heads, rows){
+    const hr=ws.getRow(r0); heads.forEach((h,i)=>{ const c=hr.getCell(i+1); c.value=h[0]; c.font=HF; c.fill=HFILL; c.border=BRD; c.alignment={vertical:'middle',horizontal:'center',wrapText:true}; });
+    hr.height=30;
+    rows.forEach((row,ri)=>{ const R=ws.getRow(r0+1+ri); row.forEach((v,i)=>{ const c=R.getCell(i+1); c.value=v==null||Number.isNaN(v)?null:v; c.font=BF; c.border=BRD;
+      if(heads[i]&&heads[i][2]) c.numFmt=heads[i][2]; c.alignment={vertical:'top',wrapText:!!(heads[i]&&heads[i][3])}; }); });
+    heads.forEach((h,i)=>{ const col=ws.getColumn(i+1); if(h[1]&&(!col.width||col.width<h[1])) col.width=h[1]; });
+    return r0+1+rows.length;
+  }
+  const title=(ws,t,sub)=>{ ws.getCell('A1').value=t; ws.getCell('A1').font={name:FONT,size:15,bold:true,color:{argb:'FF3A2690'}};
+    if(sub){ ws.getCell('A2').value=sub; ws.getCell('A2').font={name:FONT,size:10,color:{argb:'FF666666'}}; } };
+  const {T,items,RUNS,students}=A, period=T.from?(anStamp(T.from)===anStamp(T.to)?fmtDT(T.from):`${fmtDT(T.from)} 〜 ${fmtDT(T.to)}`):'';
+
+  // 1. 概要
+  let ws=wb.addWorksheet('概要');
+  title(ws, `結果分析：${A.title}`, `${period} ／ 実施 ${T.runs}回 ／ のべ ${T.rec}件（学生 ${T.people}人） ／ 設問 ${T.items}問`);
+  let r=4; ws.getCell(`A${r}`).value='■ 全体の指標'; ws.getCell(`A${r}`).font={name:FONT,size:12,bold:true};
+  r=table(ws, r+1, [['指標',26],['値',14],['説明',70,null,true]], [
+    ['平均得点率',T.mean,'配点で重み付けした得点率の平均'],['標準偏差',T.sd,'得点率のばらつき'],['中央値',T.med,''],['最高／最低',`${Math.round((T.max||0)*100)}% ／ ${Math.round((T.min||0)*100)}%`,''],
+    ['個人の正答率',T.ip,'個人で回答した設問の正答率（未回答は誤答扱い）'],['グループの正答率',T.gp,'グループで回答した設問の正答率（不一致は誤答扱い）'],
+    ['未回答率',T.na,'個人回答で時間内に確定しなかった割合'],['信頼性係数 KR-20（平均）',T.kr20,'0.7以上で内的一貫性が高い目安（設問数が少ないと低く出やすい）']]);
+  [6,7,8,10,11,12].forEach(i=>ws.getCell(`B${i}`).numFmt=PCT); ws.getCell('B13').numFmt=DEC;
+  const wsO=ws;
+  ws=wb.addWorksheet('試験別統計',{views:[{state:'frozen',xSplit:2,ySplit:3,showGridLines:false}]});
+  title(ws,'試験（実施回）ごとの統計','KR-20：信頼性係数（0.7以上で内的一貫性が高い目安）');
+  const r0=3;
+  r=table(ws, 3, [['実施日時',18],['クラス名',16],['参加',8],['設問数',8],['平均得点率',11,PCT],['標準偏差',10,PCT1],['中央値',10,PCT],['最高',9,PCT],['最低',9,PCT],['KR-20',9,DEC],['個人正答率',11,PCT],['グループ正答率',12,PCT],['未回答率',10,PCT],['グループ不一致率',13,PCT]],
+    RUNS.map(R=>{ const s=R.stat; return [fmtDT(R.at),R.cls,R.pair?`${s.N}組`:`${s.N}人`,s.k,s.mean,s.sd,s.med,s.max,s.min,s.kr20,s.ip,s.gp,s.na,s.mm]; }));
+  if(RUNS.length) scale(ws,`E${r0+1}:E${r-1}`);
+  ws=wsO; r=15;
+  r+=1; ws.getCell(`A${r}`).value='■ 得点率の分布（のべ）'; ws.getCell(`A${r}`).font={name:FONT,size:12,bold:true};
+  r=table(ws, r+1, [['得点率',26],['人数',14]], T.hist.map(h=>[h.lab,h.n]));
+  r+=1; ws.getCell(`A${r}`).value='■ 指標の見方'; ws.getCell(`A${r}`).font={name:FONT,size:12,bold:true};
+  table(ws, r+1, [['指標',26],['目安',14,null,true],['説明',70,null,true]], [
+    ['正答率（難易度 p）','0.3〜0.9','正解した学生の割合。0.9以上は易しすぎ、0.3以下は難しい'],
+    ['識別指数 D','0.4以上：良好\n0.2未満：低い','上位群（得点上位27%）の正答率 − 下位群（下位27%）の正答率。マイナスは問題か正解の見直しが必要'],
+    ['点双列相関 r','0.2以上','その設問の正誤と、その設問を除いた得点率との相関（項目−残余相関）'],
+    ['注意係数（S-P表）','0.5以上で要注意','佐藤のS-P表による。正誤パターンが全体の傾向からどれだけ外れているか'],
+    ['S-P判定（学生）','A／A′／B／B′','A：安定・良好　A′：ケアレスミス傾向　B：学習不足　B′：学習不足かつ不安定（要支援）'],
+    ['S-P判定（設問）','A／A′／B／B′','A：良問（易）　A′：一部に異質な反応　B：良問（難）　B′：要検討'],
+    ['偏差値','50が平均','各実施回の得点率から算出し、回をまたいで平均'],
+    ['本人の正誤','','個人回答がある設問は個人の正誤、グループのみの設問はグループの正誤（不一致は誤答）で集計']]);
+  ws.views=[{showGridLines:false}];
+
+  // 2. 設問分析
+  ws=wb.addWorksheet('設問分析',{views:[{state:'frozen',xSplit:2,ySplit:3,showGridLines:false}]});
+  title(ws,'設問分析（項目分析）','正答率・識別力・誤答傾向。色：赤＝低い、緑＝高い');
+  const iH=[['No',6],['問題',44,null,true],['回答方式',10],['配点',6],['正解',7],['回答数',8],['正答率 p',9,PCT],['上位群正答率',10,PCT],['下位群正答率',10,PCT],['識別指数 D',9,DEC],['点双列相関 r',9,DEC],
+    ['個人正答率',9,PCT],['未回答率',9,PCT],['グループ正答率',10,PCT],['個人→グループの伸び',11,'+0%;-0%;0%'],['グループ不一致率',10,PCT],['平均回答時間（秒）',10,D1],['注意係数',9,DEC],['S-P判定',8],['所見',52,null,true]];
+  r=table(ws,3,iH,items.map(I=>[I.short,I.text,modeName(I.mode),I.pt,I.ans.join('・'),I.n,I.p,I.pU,I.pL,I.D,I.rpb,I.ip,I.na,I.gp,I.gain,I.mmr,I.rt,I.cp,I.sp?`${I.sp}（${AN_SPP_TXT[I.sp]}）`:'',I.cm.join('\n')]));
+  if(items.length){ scale(ws,`G4:G${r-1}`); scale(ws,`J4:J${r-1}`,0,.6); scale(ws,`K4:K${r-1}`,0,.6); scale(ws,`L4:L${r-1}`); scale(ws,`N4:N${r-1}`); }
+
+  // 3. 選択肢分析
+  ws=wb.addWorksheet('選択肢分析',{views:[{state:'frozen',ySplit:3,showGridLines:false}]});
+  title(ws,'選択肢分析（誤答分析）','上位群・下位群それぞれの選択率。良い誤答選択肢は「下位群が多く選ぶ」');
+  const oRows=[];
+  items.forEach(I=>{ const ks=[...(I.opts||[]).map(o=>o.k),'未回答'];
+    ks.forEach((k,i)=>{ const o=(I.opts||[]).find(x=>x.k===k), ok=I.ans.includes(k);
+      oRows.push([i?'':I.short,i?'':anShort(I.text,40),k,o?o.t:'（未回答・無効）',ok?'◎ 正解':'',anDiv(I.dist[k]||0,I.n),anDiv(I.distU[k]||0,I.nU),anDiv(I.distL[k]||0,I.nL),
+        I.nU&&I.nL?(anDiv(I.distU[k]||0,I.nU)-anDiv(I.distL[k]||0,I.nL)):null]); }); });
+  r=table(ws,3,[['No',6],['問題',34,null,true],['選択肢',7],['内容',30,null,true],['正解',8],['全体の選択率',11,PCT],['上位群',9,PCT],['下位群',9,PCT],['上位−下位',10,'+0%;-0%;0%']],oRows);
+  oRows.forEach((row,i)=>{ if(row[4]) ws.getRow(4+i).eachCell(c=>{ c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDCFCE7'}}; }); });
+
+  // 4. 学生別 設問正答率
+  ws=wb.addWorksheet('学生別 設問正答率',{views:[{state:'frozen',xSplit:2,ySplit:3,showGridLines:false}]});
+  title(ws,'学生別 設問ごとの正答率','学籍番号ごとに選択した全実施回を合算（1回のみなら 100%＝正解／0%＝不正解）。空欄は未出題');
+  const sH=[['学籍番号',12],['ニックネーム',16],['参加回数',8],['全体正答率',10,PCT],['平均得点率',10,PCT],['平均偏差値',9,D1],['注意係数（平均）',10,DEC],['S-P判定（最新回）',30],['最新回の順位',10],
+    ...items.map(I=>[I.short,6,PCT])];
+  r=table(ws,3,sH,students.map(S=>[S.sid,S.names.join('／'),S.runs.length,S.rate,S.avgRate,S.dev,S.cs,`${S.sps}（${AN_SPS_TXT[S.sps]}）`,`${S.lastRank} / ${S.lastN}`,
+    ...items.map((I,ii)=>{ const o=S.it[ii]; return o?o.c/o.n:null; })]));
+  items.forEach((I,ii)=>{ ws.getCell(3,10+ii).note=anShort(I.text,80); });
+  if(students.length){ scale(ws,`D4:D${r-1}`); if(items.length) scale(ws,`J4:${colL(9+items.length-1)}${r-1}`); }
+
+  // 5. クラス別 設問正答率
+  ws=wb.addWorksheet('クラス別 設問正答率',{views:[{state:'frozen',xSplit:3,ySplit:3,showGridLines:false}]});
+  title(ws,'クラス（実施回）別 設問ごとの正答率','クラス名は実施履歴の各回に入力した名前。空欄は未出題');
+  const cRows=RUNS.map(R=>[fmtDT(R.at),R.cls,R.stat.N,R.stat.mean,...items.map(I=>{ const b=I.byRun[R.id]; return b&&b.n?b.c/b.n:null; })]);
+  cRows.push(['全体','',T.rec,T.mean,...items.map(I=>I.p)]);
+  r=table(ws,3,[['実施日時',18],['クラス名',16],['人数',7],['平均得点率',10,PCT],...items.map(I=>[I.short,7,PCT])],cRows);
+  ws.getRow(r-1).eachCell(c=>{ c.font={...BF,bold:true}; c.fill=SUBF; });
+  items.forEach((I,ii)=>{ ws.getCell(3,5+ii).note=anShort(I.text,80); });
+  if(items.length) scale(ws,`E4:${colL(4+items.length-1)}${r-2}`);
+
+  // 6. S-P表（実施回ごと・新しい順に最大8回）
+  RUNS.slice(-8).reverse().forEach(R=>{
+    const d=new Date(R.at), p=n=>String(n).padStart(2,'0');
+    ws=wb.addWorksheet(`S-P表 ${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}`.slice(0,31),{views:[{state:'frozen',xSplit:3,ySplit:4,showGridLines:false}]});
+    title(ws,`S-P表：${R.label}`,'学生を得点順（上から）、設問を正答率順（左から）に並べた正誤表。1＝正解。注意係数0.5以上は要注意');
+    const jo=R.its.map((_,j)=>j).sort((a,b)=>R.studs.reduce((s,x)=>s+x.resp[b].self,0)-R.studs.reduce((s,x)=>s+x.resp[a].self,0));
+    const so=[...R.studs].sort((a,b)=>b.cnt-a.cnt||b.rate-a.rate);
+    const head=[['学籍番号',12],['ニックネーム',14],['正答数',7],...jo.map(j=>[items[R.its[j].ii].short,5]),['得点率',8,PCT],['注意係数',8,DEC],['S-P判定',16]];
+    const rows=so.map(s=>[s.sid+(s.sid2?' / '+s.sid2:''),s.n,s.cnt,...jo.map(j=>s.resp[j].self),s.rate,s.cs,`${s.sps}（${AN_SPS_TXT[s.sps]}）`]);
+    const nr=R.studs.length;
+    rows.push(['正答者数','','',...jo.map(j=>R.studs.reduce((s,x)=>s+x.resp[j].self,0)),null,null,'']);
+    rows.push(['注意係数（設問）','','',...jo.map(j=>R.cp[j]==null?null:Math.round(R.cp[j]*100)/100),null,null,'']);
+    const e=table(ws,4,head,rows);
+    // S曲線（学生の正答数の位置）を太線で示す
+    so.forEach((s,i)=>{ for(let j=0;j<jo.length;j++){ const c=ws.getCell(5+i,4+j); c.alignment={horizontal:'center'};
+      if(c.value===1) c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC7D2FE'}};
+      if(j===s.cnt-1) c.border={...BRD,right:{style:'thick',color:{argb:'FFDC2626'}}}; } });
+    [e-2,e-1].forEach(rr=>ws.getRow(rr).eachCell(c=>{ c.fill=SUBF; c.font={...BF,bold:true}; }));
+    ws.getCell(e+1,1).value='赤い太線＝S曲線（各学生の正答数の位置）。S曲線の左に0が多い／右に1が多い学生ほど注意係数が高くなります。';
+    ws.getCell(e+1,1).font={name:FONT,size:9,color:{argb:'FF666666'}};
+  });
+
+  // 7. 回答データ
+  ws=wb.addWorksheet('回答データ',{views:[{state:'frozen',ySplit:1}]});
+  const raw=[];
+  RUNS.forEach(R=>R.studs.forEach(s=>R.its.forEach((it,j)=>{ const x=s.resp[j]; const I=items[it.ii];
+    raw.push([fmtDT(R.at),R.cls,s.sid,s.sid2,s.n,s.g,I.short,modeName(it.mode),it.pt,I.ans.join(','),it.mode==='g'?'':(x.ch||'未回答'),x.iok,x.gok,x.self,x.rt]); })));
+  table(ws,1,[['実施日時',17],['クラス名',14],['学籍番号',12],['学籍番号（ペア2人目）',12],['ニックネーム',14],['グループ',12],['設問',6],['回答方式',10],['配点',6],['正解',7],['個人の選択',9],['個人正誤',8],['グループ正誤',9],['本人の正誤',9],['回答時間（秒）',10,D1]],raw);
+  ws.autoFilter={from:'A1',to:'O1'};
+
+  wb.worksheets.forEach(w=>{ w.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}; });
+  const buf=await wb.xlsx.writeBuffer();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=`結果分析_${A.title}_${anStamp(T.to||Date.now())}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
+}
+
+/* ---------- PowerPoint 出力 ---------- */
+async function anPptx(A){
+  const P=new PptxGenJS(); P.layout='LAYOUT_WIDE'; P.title=`結果分析：${A.title}`;
+  const F='Yu Gothic', INK='1F1B3A', SUB='6B6890', ACC='3A2690', GOLD='F5B72A', OK='16A34A', NG='DC2626';
+  const {T,items,RUNS,students}=A, pc=x=>x==null?'—':`${Math.round(x*100)}%`, f2=x=>x==null?'—':x.toFixed(2);
+  const period=T.from?(anStamp(T.from)===anStamp(T.to)?fmtDT(T.from):`${fmtDT(T.from)} 〜 ${fmtDT(T.to)}`):'';
+  P.defineSlideMaster({title:'M', background:{color:'FFFFFF'}, objects:[{rect:{x:0,y:0,w:13.33,h:.12,fill:{color:ACC}}},
+    {text:{text:`みんなでクイズ ／ ${A.title}`,options:{x:.4,y:7.05,w:9,h:.3,fontFace:F,fontSize:9,color:SUB}}}], slideNumber:{x:12.4,y:7.05,fontFace:F,fontSize:9,color:SUB}});
+  const S=(t,sub)=>{ const s=P.addSlide({masterName:'M'}); s.addText(t,{x:.4,y:.3,w:12.5,h:.6,fontFace:F,fontSize:26,bold:true,color:INK});
+    if(sub) s.addText(sub,{x:.4,y:.88,w:12.5,h:.35,fontFace:F,fontSize:12,color:SUB}); return s; };
+  const chartBase={catAxisLabelFontFace:F,valAxisLabelFontFace:F,legendFontFace:F,dataLabelFontFace:F,catAxisLabelFontSize:11,valAxisLabelFontSize:10,legendFontSize:11,
+    valAxisMaxVal:100,valAxisMinVal:0,valAxisLabelFormatCode:'0"%"',dataLabelFormatCode:'0"%"',valGridLine:{color:'E5E3F0',size:.5}};
+
+  // 1. 表紙
+  let s=P.addSlide(); s.background={color:'1E1452'};
+  s.addText('結果分析レポート',{x:.8,y:1.6,w:11.7,h:.6,fontFace:F,fontSize:20,color:GOLD,bold:true});
+  s.addText(A.title,{x:.8,y:2.2,w:11.7,h:1.2,fontFace:F,fontSize:40,color:'FFFFFF',bold:true});
+  s.addText(`${period}\n実施 ${T.runs}回 ・ のべ ${T.rec}件（学生 ${T.people}人） ・ 設問 ${T.items}問`,{x:.8,y:3.6,w:11.7,h:1,fontFace:F,fontSize:16,color:'D9D4FF'});
+
+  // 2. 全体の結果
+  s=S('全体の結果', period);
+  const kp=[['平均得点率',pc(T.mean)],['標準偏差',T.sd==null?'—':`${Math.round(T.sd*100)}%`],['個人の正答率',T.hasI?pc(T.ip):'—'],['グループの正答率',T.hasG?pc(T.gp):'—'],['未回答率',T.hasI?pc(T.na):'—'],['信頼性 KR-20',f2(T.kr20)]];
+  kp.forEach((k,i)=>{ const x=.4+(i%3)*4.2, y=1.45+Math.floor(i/3)*1.55;
+    s.addShape(P.ShapeType.roundRect,{x,y,w:3.95,h:1.35,fill:{color:'F3F0FF'},line:{color:'F3F0FF'},rectRadius:.12});
+    s.addText(k[0],{x:x+.2,y:y+.1,w:3.6,h:.4,fontFace:F,fontSize:13,color:SUB});
+    s.addText(k[1],{x:x+.2,y:y+.45,w:3.6,h:.8,fontFace:F,fontSize:34,bold:true,color:ACC}); });
+  if(RUNS.length){ const rows=[['実施日時','クラス','参加','平均得点率','KR-20','個人正答率','グループ正答率'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:ACC}}})),
+      ...RUNS.slice(-6).map(R=>[fmtDT(R.at),R.cls||'',R.pair?`${R.stat.N}組`:`${R.stat.N}人`,pc(R.stat.mean),f2(R.stat.kr20),pc(R.stat.ip),pc(R.stat.gp)])];
+    s.addTable(rows,{x:.4,y:4.7,w:12.5,fontFace:F,fontSize:11,color:INK,border:{type:'solid',color:'E5E3F0',pt:.5},rowH:.3,autoPage:false}); }
+
+  // 3. 得点分布
+  s=S('得点率の分布','のべ人数（実施回ごとの得点率）');
+  s.addChart(P.ChartType.bar,[{name:'人数',labels:T.hist.map(h=>h.lab),values:T.hist.map(h=>h.n)}],{x:.4,y:1.35,w:8.6,h:5.5,chartColors:[ACC],
+    catAxisLabelFontFace:F,valAxisLabelFontFace:F,dataLabelFontFace:F,showValue:true,dataLabelFontSize:11,catAxisLabelFontSize:10,valGridLine:{color:'E5E3F0',size:.5},barGapWidthPct:40});
+  s.addText([{text:'読み取りのポイント\n',options:{bold:true,fontSize:15,color:ACC}},
+    {text:`平均 ${pc(T.mean)} ／ 中央値 ${pc(T.med)}\n`,options:{fontSize:14}},{text:`最高 ${pc(T.max)} ／ 最低 ${pc(T.min)}\n\n`,options:{fontSize:14}},
+    {text:T.mean>=.8?'全体に高得点。難易度を上げる余地があります。':T.mean<=.4?'全体に低得点。前提知識の確認や解説の補強を検討してください。':'難易度は概ね適切な範囲です。',options:{fontSize:13,color:SUB}}],
+    {x:9.3,y:1.5,w:3.7,h:4,fontFace:F,color:INK,valign:'top'});
+
+  // 4. 設問別 正答率
+  const labs=items.map(I=>I.short);
+  s=S('設問別の正答率', T.hasG?'個人の正答率とグループの正答率（グループのみの設問は個人欄なし）':'本人の正答率');
+  const ser=T.hasG?[{name:'個人',labels:labs,values:items.map(I=>I.ip==null?0:Math.round(I.ip*100))},{name:'グループ',labels:labs,values:items.map(I=>I.gp==null?0:Math.round(I.gp*100))}]
+                  :[{name:'正答率',labels:labs,values:items.map(I=>Math.round((I.p||0)*100))}];
+  s.addChart(P.ChartType.bar,ser,{...chartBase,x:.4,y:1.35,w:12.5,h:5.55,chartColors:T.hasG?['5B8DEF',GOLD]:[ACC],showLegend:T.hasG,legendPos:'t',showValue:items.length<=15,dataLabelFontSize:10,barGapWidthPct:50,dataLabelFormatCode:T.hasG?'0"%";-0"%";""':'0"%"'});
+
+  // 5. 設問分析（表）
+  for(let i=0;i<items.length;i+=9){
+    s=S(`設問分析${items.length>9?`（${i/9+1}）`:''}`,'正答率 p：0.3〜0.9が目安 ／ 識別指数 D：0.4以上良好・0.2未満低い ／ 点双列相関 r：0.2以上が目安');
+    const hd=['No','問題','正答率','D','r','S-P','所見'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:ACC}}}));
+    const cell=(v,bad,good)=>({text:v,options:{color:bad?NG:good?OK:INK,bold:!!(bad||good)}});
+    const rows=items.slice(i,i+9).map(I=>[I.short,anShort(I.text,30),cell(pc(I.p),I.p!=null&&(I.p<=.3||I.p>=.9)),cell(f2(I.D),I.D!=null&&I.D<.2,I.D!=null&&I.D>=.4),cell(f2(I.rpb),I.rpb!=null&&I.rpb<.2),I.sp,
+      {text:I.cm.slice(0,2).join('／')||'特に問題なし',options:{fontSize:10,color:I.flag?NG:SUB}}]);
+    s.addTable([hd,...rows],{x:.4,y:1.35,w:12.5,colW:[.6,4.1,.9,.75,.75,.6,4.8],fontFace:F,fontSize:12,color:INK,border:{type:'solid',color:'E5E3F0',pt:.5},rowH:.55,valign:'middle',autoPage:false});
+  }
+
+  // 6. 要注意の設問（誤答分析）
+  const flagged=items.filter(I=>I.flag).sort((a,b)=>(a.p||0)-(b.p||0)).slice(0,6);
+  flagged.forEach(I=>{
+    s=S(`要注意の設問：${I.short}`, `正答率 ${pc(I.p)} ・ 識別指数 ${f2(I.D)} ・ 正解 ${I.ans.join('・')}`);
+    s.addText(I.text,{x:.4,y:1.35,w:12.5,h:.9,fontFace:F,fontSize:16,bold:true,color:INK,valign:'top',fit:'shrink'});
+    const ks=(I.opts||[]).map(o=>o.k), lab=ks.map(k=>`${k}${I.ans.includes(k)?'（正解）':''}`);
+    const ss=[{name:'全体',labels:lab,values:ks.map(k=>Math.round(anDiv(I.dist[k]||0,I.n)*100))}];
+    if(I.nU&&I.nL){ ss.push({name:'上位群',labels:lab,values:ks.map(k=>Math.round(anDiv(I.distU[k]||0,I.nU)*100))}); ss.push({name:'下位群',labels:lab,values:ks.map(k=>Math.round(anDiv(I.distL[k]||0,I.nL)*100))}); }
+    s.addChart(P.ChartType.bar,ss,{...chartBase,x:.4,y:2.35,w:7.4,h:4.6,chartColors:[ACC,OK,NG],showLegend:ss.length>1,legendPos:'t',showValue:true,dataLabelFontSize:10,barGapWidthPct:40});
+    s.addText([{text:'選択肢\n',options:{bold:true,color:ACC,fontSize:13}},...(I.opts||[]).map(o=>({text:`${o.k}. ${anShort(o.t,22)}${I.ans.includes(o.k)?' ✔':''}\n`,options:{fontSize:12,color:I.ans.includes(o.k)?OK:INK,bold:I.ans.includes(o.k)}})),
+      {text:'\n所見\n',options:{bold:true,color:ACC,fontSize:13}},...I.cm.map(c=>({text:`・${c}\n`,options:{fontSize:12,color:INK}}))],{x:8.1,y:2.35,w:4.8,h:4.6,fontFace:F,valign:'top',fit:'shrink'});
+  });
+
+  // 7. 個人→グループ
+  const gi=items.filter(I=>I.ip!=null&&I.gp!=null);
+  if(gi.length){
+    s=S('個人回答 → グループ回答の変化','グループ討議による正答率の伸び（グループ正答率 − 個人正答率）');
+    s.addChart(P.ChartType.bar,[{name:'伸び（ポイント）',labels:gi.map(I=>I.short),values:gi.map(I=>Math.round(I.gain*100))}],{x:.4,y:1.35,w:8.6,h:5.5,chartColors:[GOLD],
+      catAxisLabelFontFace:F,valAxisLabelFontFace:F,dataLabelFontFace:F,showValue:true,dataLabelFontSize:11,valGridLine:{color:'E5E3F0',size:.5},valAxisLabelFormatCode:'0',dataLabelFormatCode:'+0;-0;0'});
+    const avg=anMean(gi.map(I=>I.gain)), down=gi.filter(I=>I.gain<0);
+    s.addText([{text:'まとめ\n',options:{bold:true,fontSize:15,color:ACC}},{text:`平均の伸び：${avg>=0?'+':''}${Math.round(avg*100)}ポイント\n\n`,options:{fontSize:14}},
+      {text:down.length?`グループで下がった設問：${down.map(I=>I.short).join('、')}\n多数派の誤答に引きずられた可能性があります。`:'すべての設問でグループ回答は個人回答以上でした。',options:{fontSize:13,color:SUB}}],{x:9.3,y:1.5,w:3.7,h:4.5,fontFace:F,color:INK,valign:'top'});
+  }
+
+  // 8. クラス比較
+  if(RUNS.length>=2){
+    const rr=RUNS.slice(-6);
+    s=S('クラス（実施回）別の設問正答率', rr.length<RUNS.length?`直近${rr.length}回を表示（全回はExcelの「クラス別 設問正答率」）`:'');
+    const cols=['5B8DEF',GOLD,OK,NG,'9333EA','0EA5E9'];
+    s.addChart(P.ChartType.bar,rr.map(R=>({name:R.label,labels:labs,values:items.map(I=>{ const b=I.byRun[R.id]; return b&&b.n?Math.round(b.c/b.n*100):0; })})),
+      {...chartBase,x:.4,y:1.35,w:12.5,h:5.55,chartColors:cols.slice(0,rr.length),showLegend:true,legendPos:'t',barGapWidthPct:40});
+  }
+
+  // 9. 学生の状況（S-P判定）
+  if(students.length){
+    s=S('学生の状況（S-P表による判定）','最新の実施回での判定。注意係数0.5以上は、得点に対して正誤パターンが不安定な学生');
+    const cnt={'A':0,"A'":0,'B':0,"B'":0}; students.forEach(x=>cnt[x.sps]=(cnt[x.sps]||0)+1);
+    Object.keys(cnt).forEach((k,i)=>{ const x=.4+(i%2)*3.05, y=1.45+Math.floor(i/2)*1.65;
+      s.addShape(P.ShapeType.roundRect,{x,y,w:2.85,h:1.45,fill:{color:k==="B'"?'FDE8EC':'F3F0FF'},line:{color:'FFFFFF'},rectRadius:.12});
+      s.addText([{text:`${k}  `,options:{fontSize:26,bold:true,color:k==="B'"?NG:ACC}},{text:`${cnt[k]}人\n`,options:{fontSize:22,bold:true,color:INK}},{text:AN_SPS_TXT[k],options:{fontSize:11,color:SUB}}],
+        {x:x+.15,y:y+.1,w:2.6,h:1.25,fontFace:F,valign:'middle'}); });
+    const need=students.filter(x=>x.sps==="B'"||(x.rate!=null&&x.rate<.4)).sort((a,b)=>(a.rate||0)-(b.rate||0)).slice(0,12);
+    const hd=['学籍番号','ニックネーム','正答率','注意係数','判定'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:ACC}}}));
+    s.addText('支援を検討したい学生（B′ または 正答率40%未満）',{x:6.7,y:1.35,w:6.2,h:.35,fontFace:F,fontSize:13,bold:true,color:ACC});
+    s.addTable([hd,...(need.length?need.map(x=>[x.sid,anShort(x.names.join('／'),10),pc(x.rate),f2(x.cs),x.sps]):[[{text:'該当なし',options:{colspan:5,color:SUB}}]])],
+      {x:6.7,y:1.75,w:6.2,colW:[1.4,1.9,1,1,.9],fontFace:F,fontSize:11,color:INK,border:{type:'solid',color:'E5E3F0',pt:.5},rowH:.36,autoPage:false});
+  }
+
+  // 10. まとめ
+  s=S('まとめと次回への示唆');
+  const hard=[...items].filter(I=>I.p!=null).sort((a,b)=>a.p-b.p).slice(0,3), lowD=items.filter(I=>I.D!=null&&I.D<.2), neg=items.filter(I=>I.D!=null&&I.D<0), easy=items.filter(I=>I.p!=null&&I.p>=.9);
+  const pts=[];
+  pts.push(`平均得点率は ${pc(T.mean)}（標準偏差 ${T.sd==null?'—':Math.round(T.sd*100)+'%'}）。`);
+  if(hard.length) pts.push(`正答率が低い設問：${hard.map(I=>`${I.short}（${pc(I.p)}）`).join('、')} → 次回の講義で重点的に解説`);
+  if(neg.length) pts.push(`上位群の方が誤答した設問：${neg.map(I=>I.short).join('、')} → 問題文・正解の見直しを推奨`);
+  else if(lowD.length) pts.push(`識別力が低い設問：${lowD.map(I=>I.short).join('、')} → 誤答選択肢の改善を検討`);
+  if(easy.length) pts.push(`ほぼ全員正解の設問：${easy.map(I=>I.short).join('、')} → 導入・確認問題としては有効、評価目的なら難度を上げる`);
+  if(gi.length){ const avg=anMean(gi.map(I=>I.gain)); pts.push(`グループ討議の効果：平均 ${avg>=0?'+':''}${Math.round(avg*100)}ポイント`); }
+  if(T.kr20!=null) pts.push(`信頼性係数 KR-20 は ${f2(T.kr20)}${T.kr20<.5?'（設問数が少ない小テストでは低めに出ます）':''}`);
+  s.addText(pts.map(t=>({text:t,options:{bullet:true,breakLine:true}})),{x:.6,y:1.4,w:12.1,h:5.4,fontFace:F,fontSize:17,color:INK,valign:'top',paraSpaceAfter:12});
+
+  await P.writeFile({fileName:`結果分析_${A.title}_${anStamp(T.to||Date.now())}.pptx`});
+}
 
 /* ---------- データ保存（Firebase または デモ用ローカル） ---------- */
 const Local = {
@@ -1251,8 +1644,10 @@ async function Teacher(){
     const rs=runsOf(id), lecTxt=r=>r.pair?'全問 ペア':(LECS.find(x=>x[0]===(r.lec||''))||LECS[0])[1];
     main.innerHTML=`<div class="hist"><button class="back" id="hback">← 問題の編集に戻る</button>
       <h2>📊 実施履歴：${esc(sets[id].title||'無題')}（${rs.length}回）</h2>
-      ${rs.length?'':'<div class="hcard">まだ実施されていません。</div>'}
-      ${rs.map(r=>`<div class="hcard"><div class="hrun"><span class="dt">${fmtDT(r.at)}</span>
+      ${rs.length?`<div class="anbar"><div class="t">📈 結果分析<small>チェックした実施回をまとめて分析します（同じ学籍番号は回をまたいで集計）</small></div>
+        <span class="sel" id="ansel"></span><button id="anX">⬇ Excel（分析表）</button><button id="anP">⬇ PowerPoint（報告スライド）</button></div>`:'<div class="hcard">まだ実施されていません。</div>'}
+      ${rs.map(r=>`<div class="hcard"><div class="hrun"><label class="anck" title="分析の対象にする"><input type="checkbox" data-a="${r.id}" ${r.done?'checked':''}>分析</label><span class="dt">${fmtDT(r.at)}</span>
+        <input class="clsin" data-cls="${r.id}" value="${esc(r.cls||'')}" placeholder="クラス名（例：PT1年）" maxlength="30">
         <span class="meta"><span class="tag" style="background:${r.fin?'#dcfce7':'#fef3c7'};color:${r.fin?'#166534':'#92400e'}">${r.fin?'完了':'途中まで'}</span>
           ${r.done}/${r.total}問 ・ 参加 ${r.pair?`${r.nP}組（${r.nH||r.nP}人）`:`${r.nP}人`} ・ ${esc(lecTxt(r))} ・ ルーム ${esc(r.R)}</span>
         <button class="main" data-v="${r.id}">結果を見る</button>
@@ -1260,6 +1655,25 @@ async function Teacher(){
         <button class="del" data-d="${r.id}">削除</button></div><div class="hdet" id="det_${r.id}"></div></div>`).join('')}</div>`;
     $('#hback').onclick=()=>{ histView=null; editor(); };
     const getRes=async rid=>(await Store.get(`${BANK}/runres/${rid}`))||{};
+    // クラス名（直接入力・入力確定で保存）
+    main.querySelectorAll('[data-cls]').forEach(inp=>inp.onchange=async()=>{ const v=inp.value.trim(), r=rs.find(x=>x.id===inp.dataset.cls);
+      r.cls=v; if(runlog[id]&&runlog[id][r.id]) runlog[id][r.id].cls=v; await Store.update(`${BANK}/runlog/${id}/${r.id}`, {cls:v}); toast('クラス名を保存しました'); });
+    const anSel=()=>{ const n=main.querySelectorAll('[data-a]:checked').length, e=$('#ansel'); if(e) e.textContent=`${n}回を選択中`;
+      ['#anX','#anP'].forEach(q=>{ const b=$(q); if(b) b.disabled=!n; }); };
+    main.querySelectorAll('[data-a]').forEach(c=>c.onchange=anSel); anSel();
+    const doAn=async(kind,btn)=>{
+      const ids=[...main.querySelectorAll('[data-a]:checked')].map(x=>x.dataset.a); if(!ids.length) return toast('分析する実施回にチェックを入れてください');
+      const old=btn.textContent; btn.disabled=true; btn.textContent='分析中…';
+      try{
+        const sel=rs.filter(r=>ids.includes(r.id)).sort((a,b)=>a.at-b.at), runs=[];
+        for(const r of sel) runs.push({r, d:await getRes(r.id)});
+        const A=anCompute(sets[id].title||'無題', runs);
+        if(!A.items.length) throw new Error('答え合わせまで進んだ問題がありません');
+        if(kind==='x'){ await anLib('xl'); await anExcel(A); } else { await anLib('pp'); await anPptx(A); }
+        toast('ダウンロードしました');
+      }catch(e){ console.error(e); toast('出力できませんでした：'+(e.message||e)); }
+      btn.disabled=false; btn.textContent=old; };
+    if($('#anX')){ $('#anX').onclick=()=>doAn('x',$('#anX')); $('#anP').onclick=()=>doAn('p',$('#anP')); }
     main.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{
       const box=$('#det_'+b.dataset.v); if(box.innerHTML){ box.innerHTML=''; b.textContent='結果を見る'; return; }
       box.innerHTML='<div style="padding:10px">読み込み中…</div>';
@@ -1607,7 +2021,7 @@ async function Teacher(){
     async function startQ(qi){
       const q=QS[qi], m=modeOf(q), pub={text:q.text, img:q.img||'', opts:optsOf(q), need:q.ans.length, pt:ptOf(q), mode:m};
       const first=m==='g'?'group':'indiv', lim=m==='g'?q.tg:q.ti, s=Store.now()+3600, e=s+lim*1000;
-      await Store.update(`rooms/${R}`, {[`q/${qi}`]:pub, st:{phase:first, qi, startAt:s, endAt:e, limit:lim, total:QS.length, needG, mode:m, cd:true}, [`tm/${qi}/${m==='g'?'ge':'ie'}`]:e});
+      await Store.update(`rooms/${R}`, {[`q/${qi}`]:pub, st:{phase:first, qi, startAt:s, endAt:e, limit:lim, total:QS.length, needG, mode:m, cd:true}, [`tm/${qi}/${m==='g'?'ge':'ie'}`]:e, [`tm/${qi}/${m==='g'?'gs':'is'}`]:s});
     }
     async function revealNow(){
       const a=(await Store.get(`rooms/${R}/ans/${st.qi}`))||{}, t=(await Store.get(`rooms/${R}/tm/${st.qi}`))||{};
@@ -1634,7 +2048,7 @@ async function Teacher(){
           if(none && !confirm(`グループ未所属の学生が ${none} 人います。始めますか？（あとからグループを選べます）`)){ busy=false; next.disabled=false; return; }
           await startQ(0); }
         else if(st.phase==='indiv' && modeOf(q)==='ig'){ const s=Store.now()+1800, e=s+q.tg*1000;
-          await Store.update(`rooms/${R}`, {st:{...st, phase:'group', startAt:s, endAt:e, limit:q.tg, cd:false}, [`tm/${st.qi}/ge`]:e}); }
+          await Store.update(`rooms/${R}`, {st:{...st, phase:'group', startAt:s, endAt:e, limit:q.tg, cd:false}, [`tm/${st.qi}/ge`]:e, [`tm/${st.qi}/gs`]:s}); }
         else if(st.phase==='indiv' || st.phase==='group') await revealNow();
         else if(st.phase==='reveal') await Store.update(`rooms/${R}/st`, {phase:'rank'});
         else if(st.phase==='rank'){ if(st.qi+1<QS.length) await startQ(st.qi+1); else { await Store.update(`rooms/${R}/st`, {phase:'final'}); if(meta.runId) await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {fin:true}); } }
@@ -1651,7 +2065,8 @@ async function Teacher(){
       const P={};
       new Set([...Object.keys(pl), ...Object.keys(I), ...Object.keys(prev.P||{})]).forEach(pid=>{
         const info=pl[pid]||(prev.P||{})[pid]||{}, j=judge(I[pid]), pp=(prev.P||{})[pid];
-        P[pid]={...j, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', T:r1((pp?pp.T:0)+j.pt), n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
+        const rt=I[pid]&&T.is&&typeof I[pid].t==='number'?Math.max(0,r1((I[pid].t-T.is)/1000)):null;   // 回答時間（秒）
+        P[pid]={...j, rt, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', T:r1((pp?pp.T:0)+j.pt), n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
       });
       const pord=Object.keys(P).sort((a,b)=>P[b].T-P[a].T);
       pord.forEach((k,i)=>{ P[k].rank = i>0 && P[pord[i-1]].T===P[k].T ? P[pord[i-1]].rank : i+1; P[k].prev=((prev.P||{})[k]||{}).rank||0; P[k].pT=((prev.P||{})[k]||{}).T||0; });
