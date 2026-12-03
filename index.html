@@ -798,6 +798,9 @@ function anCompute(title, runs){
     const lastRun=S.runs[S.runs.length-1].s; S.sps=lastRun.sps; S.lastRank=lastRun.rank; S.lastN=S.runs[S.runs.length-1].RN.studs.length;
     S.group=lastRun.g; });
 
+  // ---- 要注意学生（S-P判定 B′ または 正答率40%未満）
+  const need=students.filter(x=>x.sps==="B'"||(x.rate!=null&&x.rate<.4)).sort((a,b)=>(a.rate||0)-(b.rate||0));
+  need.forEach(x=>{ x.why=[x.sps==="B'"?'S-P判定 B′':'', x.rate!=null&&x.rate<.4?'正答率40%未満':''].filter(Boolean).join('・'); });
   // ---- 全体
   const all=RUNS.flatMap(RN=>RN.studs.map(s=>s.rate));
   const hist=Array.from({length:10},(_,i)=>({lab:`${i*10}〜${i===9?100:i*10+9}%`, n:0}));
@@ -808,7 +811,7 @@ function anCompute(title, runs){
     ip:anDiv(items.reduce((s,I)=>s+I.iC,0), items.reduce((s,I)=>s+I.iN,0)), gp:anDiv(items.reduce((s,I)=>s+I.gC,0), items.reduce((s,I)=>s+I.gN,0)),
     na:anDiv(items.reduce((s,I)=>s+I.iNA,0), items.reduce((s,I)=>s+I.iN,0)), hasG:items.some(I=>I.gN), hasI:items.some(I=>I.iN), hist,
     from:RUNS.length?RUNS[0].at:null, to:RUNS.length?RUNS[RUNS.length-1].at:null};
-  return {title, items, RUNS, students, T};
+  return {title, items, RUNS, students, need, T};
 }
 
 /* ---------- Excel 出力 ---------- */
@@ -892,6 +895,21 @@ async function anExcel(A){
     ...items.map((I,ii)=>{ const o=S.it[ii]; return o?o.c/o.n:null; })]));
   items.forEach((I,ii)=>{ ws.getCell(3,10+ii).note=anShort(I.text,80); });
   if(students.length){ scale(ws,`D4:D${r-1}`); if(items.length) scale(ws,`J4:${colL(9+items.length-1)}${r-1}`); }
+
+  // 4b. 要注意学生 設問別正答率
+  ws=wb.addWorksheet('要注意学生',{views:[{state:'frozen',xSplit:2,ySplit:3,showGridLines:false}]});
+  title(ws,'要注意学生の設問ごとの正答率','対象：S-P判定 B′（学習不足・不安定）または 全体正答率40%未満。最下行は全体の正答率（比較用）');
+  const nH=[['学籍番号',12],['ニックネーム',16],['抽出理由',22,null,true],['参加回数',8],['全体正答率',10,PCT],['注意係数（平均）',10,DEC],['S-P判定（最新回）',30],['特に低い設問',26,null,true],
+    ...items.map(I=>[I.short,6,PCT])];
+  const nRows=A.need.map(S=>{ const rs=items.map((I,ii)=>{ const o=S.it[ii]; return o?o.c/o.n:null; });
+    const low=items.filter((I,ii)=>rs[ii]!=null&&I.p!=null&&rs[ii]===0&&I.p>=.6).map(I=>I.short);   // 全体の6割以上が正解なのに不正解
+    return [S.sid,S.names.join('／'),S.why,S.runs.length,S.rate,S.cs,`${S.sps}（${AN_SPS_TXT[S.sps]}）`,low.length?`${low.join('・')}（全体は6割以上が正解）`:'',...rs]; });
+  if(!nRows.length) nRows.push(['該当する学生はいません']);
+  nRows.push(['全体','','','',T.mean,null,'','',...items.map(I=>I.p)]);
+  r=table(ws,3,nH,nRows);
+  ws.getRow(r-1).eachCell(c=>{ c.font={...BF,bold:true}; c.fill=SUBF; });
+  items.forEach((I,ii)=>{ ws.getCell(3,9+ii).note=anShort(I.text,80); });
+  if(A.need.length){ scale(ws,`E4:E${r-2}`); if(items.length) scale(ws,`I4:${colL(8+items.length-1)}${r-1}`); }
 
   // 5. クラス別 設問正答率
   ws=wb.addWorksheet('クラス別 設問正答率',{views:[{state:'frozen',xSplit:3,ySplit:3,showGridLines:false}]});
@@ -1036,11 +1054,30 @@ async function anPptx(A){
       s.addShape(P.ShapeType.roundRect,{x,y,w:2.85,h:1.45,fill:{color:k==="B'"?'FDE8EC':'F3F0FF'},line:{color:'FFFFFF'},rectRadius:.12});
       s.addText([{text:`${k}  `,options:{fontSize:26,bold:true,color:k==="B'"?NG:ACC}},{text:`${cnt[k]}人\n`,options:{fontSize:22,bold:true,color:INK}},{text:AN_SPS_TXT[k],options:{fontSize:11,color:SUB}}],
         {x:x+.15,y:y+.1,w:2.6,h:1.25,fontFace:F,valign:'middle'}); });
-    const need=students.filter(x=>x.sps==="B'"||(x.rate!=null&&x.rate<.4)).sort((a,b)=>(a.rate||0)-(b.rate||0)).slice(0,12);
+    const need=A.need.slice(0,12);
     const hd=['学籍番号','ニックネーム','正答率','注意係数','判定'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:ACC}}}));
     s.addText('支援を検討したい学生（B′ または 正答率40%未満）',{x:6.7,y:1.35,w:6.2,h:.35,fontFace:F,fontSize:13,bold:true,color:ACC});
     s.addTable([hd,...(need.length?need.map(x=>[x.sid,anShort(x.names.join('／'),10),pc(x.rate),f2(x.cs),x.sps]):[[{text:'該当なし',options:{colspan:5,color:SUB}}]])],
       {x:6.7,y:1.75,w:6.2,colW:[1.4,1.9,1,1,.9],fontFace:F,fontSize:11,color:INK,border:{type:'solid',color:'E5E3F0',pt:.5},rowH:.36,autoPage:false});
+  }
+
+  // 9b. 要注意学生 × 設問 正答率
+  if(A.need.length){
+    const IC=12, RW=12, gradeC=v=>v==null?'F3F4F6':v>=.8?'BBF7D0':v>=.5?'FEF08A':'FECACA';
+    for(let ci=0;ci<items.length;ci+=IC){ const its=items.slice(ci,ci+IC);
+      for(let ri=0;ri<A.need.length;ri+=RW){ const ns=A.need.slice(ri,ri+RW);
+        const part=(items.length>IC||A.need.length>RW)?`（${its[0].short}〜${its[its.length-1].short}${A.need.length>RW?`・${ri+1}〜${ri+ns.length}人目`:''}）`:'';
+        s=S(`要注意学生の設問別正答率${part}`,'B′判定 または 正答率40%未満の学生。緑：80%以上　黄：50〜79%　赤：50%未満　最下行は全体');
+        const hd=[{text:'学籍番号',options:{bold:true,color:'FFFFFF',fill:{color:ACC}}},{text:'名前',options:{bold:true,color:'FFFFFF',fill:{color:ACC}}},{text:'全体',options:{bold:true,color:'FFFFFF',fill:{color:ACC}}},
+          ...its.map(I=>({text:I.short,options:{bold:true,color:'FFFFFF',fill:{color:ACC},align:'center'}}))];
+        const rows=ns.map(x=>[x.sid,anShort(x.names.join('／'),8),{text:pc(x.rate),options:{bold:true,color:NG}},
+          ...its.map(I=>{ const o=x.it[I.no-1], v=o?o.c/o.n:null; return {text:v==null?'—':pc(v),options:{fill:{color:gradeC(v)},align:'center'}}; })]);
+        rows.push([{text:'全体',options:{bold:true,fill:{color:'EDE9FE'}}},{text:'',options:{fill:{color:'EDE9FE'}}},{text:pc(T.mean),options:{bold:true,fill:{color:'EDE9FE'}}},
+          ...its.map(I=>({text:pc(I.p),options:{bold:true,fill:{color:'EDE9FE'},align:'center'}}))]);
+        const fw=Math.min(.9,(12.5-3.6)/its.length);
+        s.addTable([hd,...rows],{x:.4,y:1.35,w:3.6+fw*its.length,colW:[1.3,1.5,.8,...its.map(()=>fw)],fontFace:F,fontSize:11,color:INK,border:{type:'solid',color:'FFFFFF',pt:1},rowH:.36,valign:'middle',autoPage:false});
+      }
+    }
   }
 
   // 10. まとめ
