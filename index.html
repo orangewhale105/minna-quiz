@@ -1244,12 +1244,13 @@ const Auth = {
 const authMsg = e => { const c=(e&&e.code)||'';
   if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'パスワードが違います';
   if(/too-many-requests/.test(c)) return '失敗が続いたため一時的にロックされています。しばらく待ってください';
-  if(/weak-password/.test(c)) return 'パスワードは6文字以上にしてください';
+  if(/weak-password/.test(c)) return 'このパスワードは使えません（6文字以上の英数字にしてください）';
+  if(/password-does-not-meet/.test(c)) return 'パスワードの条件を満たしていません（'+((e&&e.message)||c)+'）';
   if(/email-already-in-use/.test(c)) return 'すでに登録されています';
   if(/invalid-email/.test(c)) return 'メールアドレスの形式が正しくありません';
   if(/network/.test(c)) return '通信できませんでした';
   if(/PERMISSION_DENIED|permission/i.test(c+(e&&e.message||''))) return '権限がありません';
-  return (e&&e.message)||'エラーが発生しました'; };
+  return ((e&&e.message)||'エラーが発生しました')+(c?`（${c}）`:''); };
 async function isAdmin(u){ u=u||Auth.user; if(!u || isStudentMail(u.email)) return false; return !!(await Store.get(`admins/${KEY}/${u.uid}`)); }
 
 // 入力欄つきダイアログ（types: 'text'|'password'|'email'）
@@ -1257,7 +1258,7 @@ function formModal(title, fields, okText, note){
   return new Promise(res=>{
     const m=document.createElement('div'); m.className='modal';
     m.innerHTML=`<div class="card"><h3>${esc(title)}</h3>${note?`<div class="mnote">${note}</div>`:''}
-      ${fields.map((f,i)=>`<label>${esc(f.label)}</label><input class="f" type="${f.type||'text'}" data-i="${i}" autocomplete="${f.type==='password'?'current-password':'off'}" value="${esc(f.value||'')}" ${f.type==='email'?'inputmode="email"':''}>`).join('')}
+      ${fields.map((f,i)=>`<label>${esc(f.label)}</label><input class="f" type="${f.type||'text'}" data-i="${i}" autocomplete="${f.ac||(f.type==='password'?'current-password':'off')}" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(f.value||'')}" ${f.type==='email'?'inputmode="email"':''}>`).join('')}
       <div class="msg" id="mm" style="margin:-4px 0 10px"></div>
       <div class="row"><button class="sub" id="mc">キャンセル</button><button class="big" id="mo">${esc(okText||'OK')}</button></div>
       <div id="mx"></div></div>`;
@@ -1314,33 +1315,41 @@ async function teacherLogin(){
 function goTeacher(){ try{ sessionStorage.setItem('quiz_teacher','1'); }catch(e){} history.replaceState(null,'',BASE_URL); location.reload(); }
 
 /* 学生ログイン（学籍番号＋パスワード。初回はパスワードを決める） */
+// 全角の英数字・記号を半角に（登録時とログイン時で入力の違いがあっても同じパスワードになるように）
+const pwNorm = v => String(v||'').replace(/[！-～]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ');
 async function studentLogin(note){
   if(Auth.user && isStudentMail(Auth.user.email)){ const me=await myAccount(); if(me) return me; await Auth.signOut(); }
+  // 1) 学籍番号だけを入れる → 登録済みならパスワード入力、未登録なら初回登録へ
+  let sid='', ac=null;
+  const ok=await modalLoop('学生ログイン', [{label:'学籍番号',type:'text',value:lsGet('quiz_lastsid',!Store.fb)||''}], '次へ',
+    note||'学籍番号を入れて「次へ」を押してください。初めての人は、続けてパスワードを決める画面になります。',
+    async v=>{ sid=pwNorm(v[0]).trim(); if(!sid) throw '学籍番号を入力してください';
+      ac=(await Store.get(`acct/${KEY}/${sidKey(sid)}`))||{}; });
+  if(!ok) return null;
+  if(!ac.uid) return await studentRegister(sid, ac.gen||0);
+  // 2) 登録済み：パスワードでログイン
   let res=null;
-  const ok=await modalLoop('学生ログイン', [{label:'学籍番号',type:'text',value:lsGet('quiz_lastsid',!Store.fb)||''},{label:'パスワード',type:'password'}], 'ログイン',
-    note||'初めての人は、学籍番号を入れて「ログイン」を押すと、パスワードを決める画面になります。',
-    async (v, r)=>{
-      const sid=v[0].trim(), pw=v[1]; if(!sid) throw '学籍番号を入力してください';
-      const ac=(await Store.get(`acct/${KEY}/${sidKey(sid)}`))||{};
-      if(!ac.uid){ r.close(); res=await studentRegister(sid, ac.gen||0); return true; }
-      if(!pw) throw 'パスワードを入力してください';
-      await Auth.signIn(sidMail(sid, ac.gen), pw);
+  await modalLoop(`ログイン：${sid}`, [{label:'パスワード',type:'password'}], 'ログイン',
+    'パスワードを忘れたときは、先生にリセットを頼んでください。',
+    async v=>{ const pw=pwNorm(v[0]); if(!pw) throw 'パスワードを入力してください';
+      try{ await Auth.signIn(sidMail(sid, ac.gen), pw); }
+      catch(e){ if(pw!==v[0] && /invalid|wrong/.test(e.code||'')) await Auth.signIn(sidMail(sid, ac.gen), v[0]); else throw e; }   // 以前に全角で登録した人も入れるように
       lsSet('quiz_lastsid', sid, !Store.fb); res=await myAccount();
-      if(!res){ await Auth.signOut(); throw 'ログインできませんでした。先生にパスワードのリセットを頼んでください'; }
-    });
-  return ok ? res : null;
+      if(!res){ await Auth.signOut(); throw 'ログインできませんでした。先生にパスワードのリセットを頼んでください'; } });
+  return res;
 }
 async function studentRegister(sid, gen){
   let out=null;
-  await modalLoop(`初回登録：${sid}`, [{label:'パスワードを決める（6文字以上）',type:'password'},{label:'パスワード（確認）',type:'password'}], '登録する',
-    '次回からはこのパスワードでログインします。忘れたときは先生にリセットを頼んでください。',
+  await modalLoop(`初回登録：${sid}`, [{label:'パスワードを決める（6文字以上）',type:'password',ac:'new-password'},{label:'もう一度同じパスワード（確認）',type:'password',ac:'new-password'}], '登録する',
+    'あなたはまだ登録されていません。ここで決めたパスワードで、次回からログインします。忘れたときは先生にリセットを頼んでください。',
     async v=>{
-      if(v[0].length<6) throw 'パスワードは6文字以上にしてください';
-      if(v[0]!==v[1]) throw '確認用のパスワードが一致しません';
+      const p1=pwNorm(v[0]), p2=pwNorm(v[1]);
+      if(p1.length<6) throw `パスワードは6文字以上にしてください（いま入っているのは${p1.length}文字です）`;
+      if(p1!==p2) throw '確認用のパスワードが一致しません。2つの欄に同じパスワードを入れてください';
       if(!Store.fb){ const ros=await Store.get(`roster/${KEY}`); if(ros && !ros[sidKey(sid)]) throw '名簿にない学籍番号です。先生に確認してください'; }
       let u;
-      try{ u=await Auth.signUp(sidMail(sid,gen), v[0]); }
-      catch(e){ if(/already-in-use/.test(e.code||'')) u=await Auth.signIn(sidMail(sid,gen), v[0]); else throw e; }
+      try{ u=await Auth.signUp(sidMail(sid,gen), p1); }
+      catch(e){ if(/already-in-use/.test(e.code||'')) u=await Auth.signIn(sidMail(sid,gen), p1); else throw e; }
       try{ await Store.set(`acct/${KEY}/${sidKey(sid)}/uid`, u.uid); }
       catch(e){ await Auth.dropNew(); throw '名簿にない学籍番号か、すでに登録済みです。先生に確認してください'; }
       lsSet('quiz_lastsid', sid, !Store.fb); out=await myAccount();
