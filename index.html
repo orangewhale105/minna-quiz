@@ -390,6 +390,38 @@ body.playing .bgfx{opacity:1}
 
 .ptitle{text-align:center;font-size:clamp(26px,2.8vw,50px);font-weight:800;margin:.6vh 0 1.4vh}
 .rlist{position:relative;flex:1;margin:0 4vw}
+/* --- UI見直し：共通 --- */
+:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+.navseg{display:flex;gap:4px;background:#ffffff14;border-radius:12px;padding:4px;margin:0 0 14px}
+.navseg button{flex:1;border:0;border-radius:9px;padding:9px 6px;font-weight:800;font-size:14px;background:transparent;color:#d9d4ff;white-space:nowrap}
+.navseg button.on{background:var(--gold);color:#3a2600;cursor:default}
+.navseg button:not(.on):hover{background:#ffffff1f;color:#fff}
+.side-h{font-size:12px;font-weight:800;letter-spacing:.06em;color:#b7b0e6;margin:18px 2px 6px}
+.side-sm{margin-top:6px}
+.side-sm button,.side-sm label{font-size:13px;padding:9px 4px;white-space:nowrap}
+.side-sm button.danger{background:#f43f5e2e;color:#ffd0d9}
+.side-note{font-size:12px;opacity:.65;margin-top:6px;line-height:1.5}
+.side-acc{display:flex;gap:6px;margin-top:22px;padding-top:12px;border-top:1px solid #ffffff1f}
+.side-acc button{flex:1;background:transparent;border:1px solid #ffffff2e;color:#d9d4ff;border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700}
+.side-acc button:hover{background:#ffffff14;color:#fff}
+.histbtn{font-size:13px}.histbtn small{font-size:11px}
+.gbh .logo{font-size:20px;margin-right:4px}.gbh .navseg{margin:0;width:320px}.gbsep{flex:1}
+.gb .gbtab{min-width:0}
+.tgrp{display:flex;align-items:center;gap:6px;padding:4px;border-radius:14px;background:#ffffff0d}
+.tgrp .tgl,.csvg .tgl{font-size:12px;font-weight:800;opacity:.7;padding:0 4px 0 6px}
+.tool{font-size:16px}.tool.warn{background:#f43f5e55}.tool.warn:hover{background:#f43f5e88}
+.csvg{display:inline-flex;align-items:center;gap:4px;background:#f6f5fc;border-radius:10px;padding:2px 4px;color:var(--sub)}
+.csvg button{padding:5px 9px!important}
+.hrun .meta{font-size:14px}
+.mvpt{margin-bottom:.6vh}.mvpl{display:flex;justify-content:center;gap:1.2vw;flex-wrap:wrap}
+.mvpl span{background:#ffffff14;border-radius:12px;padding:.4vh 1vw;white-space:nowrap}.mvpl small{opacity:.75;font-size:.75em}
+.who{display:flex;align-items:center;gap:10px;background:#f1effa;border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.who>span{font-size:22px}.who b{display:block;font-size:17px}.who small{color:var(--sub);font-size:12px}
+.minibtn{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;min-height:38px}
+.minibtn:active{background:#ffffff33}
+.ptop{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.ptop>span:empty{flex:1}
+.lgin{text-align:center;margin-top:12px;font-size:14px;opacity:.9}.lgin .minibtn{margin-left:6px;padding:5px 10px;min-height:0}
+.rvttl{font-weight:800;opacity:.85;margin:2px 0 8px;font-size:14px}
 /* ログイン・成績・復習 */
 .mnote{font-size:13px;color:var(--sub);line-height:1.55;margin:-6px 0 12px}
 .modal .card.wide{max-width:900px;max-height:90vh;overflow:auto}
@@ -1362,10 +1394,10 @@ async function Portal(acc){
   if(pick==null) pick=new Set(runs().map(r=>r.runId));
   function frame(body){
     app.innerHTML=`<div class="s-wrap">
-      <div class="phead"><div><b>${esc(acc.name||acc.sid)}</b><small>${esc(acc.sid)}</small></div><button class="link" id="pw">パスワード変更</button><button class="link" id="out">ログアウト</button></div>
+      <div class="ptop"><button class="minibtn" id="home">← ホーム</button><span></span><button class="minibtn" id="pw">🔑 パスワード変更</button><button class="minibtn" id="out">ログアウト</button></div>
+      <div class="phead"><div><b>${esc(acc.name||acc.sid)}</b><small>学籍番号 ${esc(acc.sid)}</small></div></div>
       <div class="ptabs"><button data-t="grades" class="${tab==='grades'?'on':''}">📊 成績</button><button data-t="review" class="${tab==='review'?'on':''}">📘 復習</button></div>
-      <div id="pb">${body}</div>
-      <button class="link" id="home" style="margin-top:18px">← ホームに戻る</button></div>`;
+      <div id="pb">${body}</div></div>`;
     app.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; paint(); });
     $('#out').onclick=async()=>{ await Auth.signOut(); location.href=BASE_URL; };
     $('#home').onclick=()=>{ location.href=BASE_URL; };
@@ -1403,12 +1435,13 @@ async function Portal(acc){
     const show=()=>{
       if(i>=QS.length) return finish();
       const q=QS[i], os=optsList(q), need=(q.ans||[]).length;
-      app.innerHTML=`<div class="s-wrap"><div class="topbar"><span class="pill">復習 ${i+1}<small> / ${QS.length}</small></span><span class="pill pt">${esc(R.title)}</span></div>
+      app.innerHTML=`<div class="s-wrap"><div class="ptop"><button class="minibtn" id="quit">✕ 復習をやめる</button><span></span><span class="pill">復習 ${i+1}<small> / ${QS.length}</small></span></div>
+        <div class="rvttl">${esc(R.title)}</div>
         <div class="qcard"><div class="qtext">${esc(q.text)}</div>${q.img?`<img class="qimg" src="${q.img}" alt="">`:''}</div>
         ${need>1?`<div class="need">★ ${need}つ選ぼう！</div>`:''}
         <div id="opts">${os.map(o=>`<button class="opt" data-k="${o.k}" style="background:${COL[o.k]}"><span class="shp">${SHP[o.k]}</span><span class="ot">${esc(o.t)}</span><span class="mk"></span></button>`).join('')}</div>
         <div class="cfbar"><button class="cfbtn" id="cf" disabled>回答する</button></div><div id="fb"></div>
-        <button class="link" id="quit" style="margin-top:14px">復習をやめる</button></div>`;
+        </div>`;
       sel=[]; done=false;
       const paintSel=()=>{ app.querySelectorAll('.opt').forEach(b=>{ const on=sel.includes(b.dataset.k); b.classList.toggle('sel',on); b.classList.toggle('off',sel.length>0&&!on&&!done); }); $('#cf').disabled=done||sel.length!==need; };
       app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(done) return; const k=b.dataset.k;
@@ -1535,13 +1568,13 @@ async function Student(){
       <div class="card"><label>ルーム番号（4けた）</label><input class="f" id="rc" inputmode="numeric" maxlength="4" autocomplete="off">
       <button class="big" id="go">学生として参加</button><div class="msg">${esc(msg||'')}</div></div>
       <button class="big sec" id="pt">📒 成績・復習</button>
-      ${stu?`<div class="hint" style="margin-top:10px">ログイン中：${esc(lsGet('quiz_lastsid',!Store.fb)||'')} <button class="link" id="lo" style="margin:0 0 0 6px">ログアウト</button></div>`:''}
+      ${stu?`<div class="lgin">👤 <span id="lgnm">${esc(lsGet('quiz_lastsid',!Store.fb)||'')}</span> でログイン中 <button class="minibtn" id="lo">ログアウト</button></div>`:''}
       <button class="tbtn" id="tlogin">👩‍🏫 Teacher</button></div>`;
     $('#go').onclick=()=>{ R=$('#rc').value.replace(/\D/g,''); start(); };
     $('#rc').onkeydown=e=>{ if(e.key==='Enter') $('#go').click(); };
     $('#tlogin').onclick=teacherLogin;
     $('#pt').onclick=async()=>{ const a=await studentLogin(); if(a) Portal(a); };
-    const lo=$('#lo'); if(lo) lo.onclick=async()=>{ await Auth.signOut(); askRoom(); };
+    const lo=$('#lo'); if(lo){ lo.onclick=async()=>{ await Auth.signOut(); askRoom(); }; myAccount().then(a=>{ const e=$('#lgnm'); if(a&&e) e.textContent=`${a.name||''}（${a.sid}）`; }).catch(()=>{}); }
   }
 
   async function start(){
@@ -1561,10 +1594,10 @@ async function Student(){
     app.innerHTML=`<div class="s-wrap"><div class="s-logo logo">みんなで<b>クイズ</b><span class="demo" style="background:#ffffff22;color:#fff">ROOM ${R}</span></div>
       <div class="card">
         ${PAIR?`<div class="pairnote">👫 2人で1台のスマホを使います</div>
-        <label>学籍番号（1人目・ログイン中）</label><input class="f" id="sid" autocomplete="off" value="${esc(ACC.sid)}" readonly>
+        <div class="who"><span>👤</span><div><b>${esc(ACC.name||ACC.sid)}</b><small>1人目：学籍番号 ${esc(ACC.sid)}（ログイン中）</small></div></div><input type="hidden" id="sid" value="${esc(ACC.sid)}">
         <label>学籍番号（2人目）<small style="font-weight:500">　※1人の場合は空欄</small></label><input class="f" id="sid2" autocomplete="off" value="${esc(me.sid2)}">
         <label>ペアネーム</label><input class="f" id="nk" maxlength="12" autocomplete="off" value="${esc(me.nick)}">`
-        :`<label>学籍番号（ログイン中）</label><input class="f" id="sid" autocomplete="off" value="${esc(ACC.sid)}" readonly>${ACC.name?`<div class="mnote" style="margin:-8px 0 12px">${esc(ACC.name)} さん</div>`:''}
+        :`<div class="who"><span>👤</span><div><b>${esc(ACC.name||ACC.sid)}</b><small>学籍番号 ${esc(ACC.sid)}（ログイン中）</small></div></div><input type="hidden" id="sid" value="${esc(ACC.sid)}">
         <label>ニックネーム</label><input class="f" id="nk" maxlength="12" autocomplete="off" value="${esc(me.nick)}">`}
         <div class="lbl">アバター</div><div class="avs" id="avs">${AVATARS.map(a=>`<button type="button" data-a="${a}" class="${a===av?'on':''}">${a}</button>`).join('')}</div>
         <button class="big" id="go">参加する！</button><div class="msg" id="msg"></div>
@@ -1942,13 +1975,16 @@ async function Teacher(){
     const host=lsGet('quiz_host');
     app.innerHTML=`<div class="ed">
       <aside><div class="logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div>
+        ${navSeg('edit')}
+        <div class="side-h">問題セット</div>
         <div id="sl"></div>
         <button class="side-btn" id="nset">＋ 新しい問題セット</button>
-        <div class="side-sm"><button id="dup">複製</button><button id="del">削除</button><button id="exp">書き出し</button></div>
+        <div class="side-h">選択中のセット</div>
+        <div class="side-sm"><button id="dup">⧉ 複製</button><button id="exp">⬇ 書き出し</button><button id="del" class="danger">🗑 削除</button></div>
+        <div class="side-h">取り込み</div>
         <div class="side-sm"><label>📥 ファイルから取り込み<input type="file" id="imp" accept=".csv,.json,.txt" hidden></label><button id="tpl">ひな形CSV</button></div>
-        <button class="side-btn gbbtn" id="gbo">📒 成績管理（成績・名簿・チーム・復習）</button>
-        <div class="side-sm"><button id="pwc">🔑 パスワード変更</button><button id="lgo">🚪 ログアウト</button></div>
-        <div style="font-size:11px;opacity:.6;margin-top:8px;line-height:1.5">CSV・JSONファイルを画面にドロップしても取り込めます</div>
+        <div class="side-note">CSV・JSONファイルを画面にドロップしても取り込めます</div>
+        <div class="side-acc"><button id="pwc">🔑 パスワード変更</button><button id="lgo">🚪 ログアウト</button></div>
       </aside>
       <main>
         ${host?`<div class="resume">進行中の授業があります（ルーム ${esc(host.R)}）<button id="resume">授業に戻る</button></div>`:''}
@@ -1970,7 +2006,7 @@ async function Teacher(){
     $('#imp').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importFile(f); };
     $('#pwc').onclick=()=>modalLoop('パスワード変更', [{label:'現在のパスワード',type:'password'},{label:'新しいパスワード（6文字以上）',type:'password'},{label:'新しいパスワード（確認）',type:'password'}], '変更する', '',
       async v=>{ if(v[1].length<6) throw 'パスワードは6文字以上にしてください'; if(v[1]!==v[2]) throw '確認用のパスワードが一致しません'; await Auth.changePw(v[0], v[1]); toast('パスワードを変更しました'); });
-    $('#gbo').onclick=()=>gradebook('grades');
+    bindNav();
     $('#lgo').onclick=async()=>{ try{ sessionStorage.removeItem('quiz_teacher'); }catch(e){} await Auth.signOut(); location.href=BASE_URL; };
     $('#tpl').onclick=()=>download('クイズ取り込み_ひな形.csv', '\ufeff'+toCSV(TEMPLATE_ROWS), 'text/csv;charset=utf-8');
     const mainEl=document.querySelector('.ed main');
@@ -2024,10 +2060,10 @@ async function Teacher(){
         <span class="ansel" id="ansel"></span><button id="anX">⬇ Excel（分析表）</button><button id="anP">⬇ PowerPoint（報告スライド）</button></div>`:'<div class="hcard">まだ実施されていません。</div>'}
       ${rs.map(r=>`<div class="hcard"><div class="hrun"><label class="anck" title="分析の対象にする"><input type="checkbox" data-a="${r.id}" ${r.done?'checked':''}>分析に含める</label><span class="dt">${fmtDT(r.at)}</span>
         <input class="clsin" data-cls="${r.id}" value="${esc(r.cls||'')}" placeholder="クラス名（例：PT1年）" maxlength="30">
-        <span class="meta"><span class="tag" style="background:${r.fin?'#dcfce7':'#fef3c7'};color:${r.fin?'#166534':'#92400e'}">${r.fin?'完了':'途中まで'}</span>
+        <span class="meta"><span class="tag" style="background:${r.fin?'#dcfce7':r.paused?'#e0e7ff':'#fef3c7'};color:${r.fin?'#166534':r.paused?'#3730a3':'#92400e'}">${r.fin?'完了':r.paused?'⏸ 中断中':'途中まで'}</span>
           ${r.done}/${r.total}問 ・ 参加 ${r.pair?`${r.nP}組（${r.nH||r.nP}人）`:`${r.nP}人`} ・ ${esc(lecTxt(r))} ・ ルーム ${esc(r.R)}</span>
         <button class="main" data-v="${r.id}">結果を見る</button>
-        <button data-c="indiv" data-r="${r.id}">⬇ 個人CSV</button>${r.needG!==false?`<button data-c="group" data-r="${r.id}">⬇ グループCSV</button>`:''}<button data-c="log" data-r="${r.id}">⬇ ログCSV</button>
+        <span class="csvg"><span class="tgl">⬇ CSV</span><button data-c="indiv" data-r="${r.id}">個人</button>${r.needG!==false?`<button data-c="group" data-r="${r.id}">グループ</button>`:''}<button data-c="log" data-r="${r.id}">ログ</button></span>
         <button class="del" data-d="${r.id}">削除</button></div><div class="hdet" id="det_${r.id}"></div></div>`).join('')}</div>`;
     $('#hback').onclick=()=>{ histView=null; editor(); };
     const getRes=async rid=>(await Store.get(`${BANK}/runres/${rid}`))||{};
@@ -2237,13 +2273,9 @@ async function Teacher(){
       <main class="tm" id="main"></main>
       <footer class="tf">
         <button class="nextbtn backbtn" id="bBack" title="この問題を取り消して前の画面に戻ります（回答は無効）">◀ 戻る</button>
-        <button class="tool" id="bSnd">${SND.on?'🔊 音あり':'🔇 音なし'}</button>
-        <button class="tool" id="bExt">＋15秒</button>
-        <button class="tool" id="bExt60">＋1分</button>
-        <button class="tool" id="bClose" style="background:#f43f5e55">⏹ 回答締切</button>
-        <button class="tool" id="bCsv">⬇ 成績</button>
-        <button class="tool" id="bPause">⏸ 中断</button>
-        <button class="tool" id="bEnd">🏠 エディタへ</button>
+        <div class="tgrp" id="gTime"><span class="tgl">時間</span><button class="tool" id="bExt">＋15秒</button><button class="tool" id="bExt60">＋1分</button><button class="tool warn" id="bClose">⏹ 回答締切</button></div>
+        <div class="tgrp"><button class="tool" id="bSnd">${SND.on?'🔊 音あり':'🔇 音なし'}</button><button class="tool" id="bCsv" title="この授業の成績をCSVで保存">⬇ 成績CSV</button></div>
+        <div class="tgrp"><button class="tool" id="bPause" title="ここまでを保存して中断（次回、続きから再開）">⏸ 中断</button><button class="tool" id="bEnd">🏠 エディタへ</button></div>
         <button class="nextbtn" id="next">スタート ▶</button>
       </footer></div>`;
     const main=$('#main'), next=$('#next');
@@ -2277,9 +2309,7 @@ async function Teacher(){
       const who = PAIR ? `参加 ${Object.keys(pl).length}組（${headcount()}人）` : `参加 ${Object.keys(pl).length}人`;
       $('#info').textContent= needG ? `${who} ・ ${groupIds().length}グループ` : `${who} ・ 全問 ${PAIR?'ペア':'個人'}`;
       next.textContent=label(); next.classList.toggle('hide', st.phase==='final');
-      $('#bExt').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
-      $('#bExt60').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
-      $('#bClose').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
+      $('#gTime').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bBack').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bPause').classList.toggle('hide', st.phase==='final'||st.phase==='paused');
       document.body.classList.toggle('playing', st.phase==='indiv'||st.phase==='group');
@@ -2430,7 +2460,7 @@ async function Teacher(){
       main.innerHTML=`<div class="ptitle">🏆 最終結果${needG?'':(PAIR?'（ペア）':'（個人）')}</div>
         <div class="podium">${order.map(([g,pos])=>g?`<div class="pod r${pos}" data-pos="${pos}"><div class="pm">${face(g)}</div>
           <div class="pg">${title(g)}</div><div class="pt">${G[g].T}点</div><div class="blk">${G[g].rank}</div></div>`:`<div class="pod"></div>`).join('')}</div>
-        <div class="mvp" id="mvp">${hasT?`⭐ 個人ランキング（個人＋チーム）　${Object.values(P).filter(p=>p.rank<=3).sort((a,b)=>a.rank-b.rank).slice(0,5).map(p=>`${['🥇','🥈','🥉'][p.rank-1]} ${esc(p.av)} <b>${esc(p.n)}</b> ${tv(p)}点<small style="opacity:.75">（個人${p.T}＋チーム${p.TT||0}）</small>`).join('　')}`
+        <div class="mvp" id="mvp">${hasT?`<div class="mvpt">⭐ 個人ランキング（個人＋チーム）</div><div class="mvpl">${Object.values(P).filter(p=>p.rank<=3).sort((a,b)=>a.rank-b.rank).slice(0,5).map(p=>`<span>${['🥇','🥈','🥉'][p.rank-1]} ${esc(p.av)} <b>${esc(p.n)}</b> ${tv(p)}点<small>（個人${p.T}＋チーム${p.TT||0}）</small></span>`).join('')}</div>`
           :needG&&mvp.length?`⭐ ${PAIR?'MVPペア':'個人MVP'}：${mvp.map(p=>`${esc(p.av)} <b>${esc(p.n)}</b>`).join('、')}（${top}点）`:''}</div>
         <div class="finbtns"><button class="tool" id="d1">⬇ 個人成績CSV</button>${needG?'<button class="tool" id="d2">⬇ グループ成績CSV</button>':''}<button class="tool" id="d3">⬇ 回答ログCSV</button></div>`;
       const show=(pos,t,f)=>setTimeout(()=>{ const e=main.querySelector(`.pod[data-pos="${pos}"]`); if(e) e.classList.add('show'); f&&f(); },t);
@@ -2602,6 +2632,10 @@ async function Teacher(){
   }
 
 
+  /* ---------------- 共通ナビ ---------------- */
+  function navSeg(cur){ return `<nav class="navseg"><button data-nav="edit" class="${cur==='edit'?'on':''}">📝 問題エディタ</button><button data-nav="gb" class="${cur==='gb'?'on':''}">📒 成績管理</button></nav>`; }
+  function bindNav(){ app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('on')) return; b.dataset.nav==='gb'?gradebook('grades'):editor(); }); }
+
   /* ---------------- 成績管理（教員） ---------------- */
   let gbTab='grades', gbPick=null, gbQ='', gbSeq=0, gbAdding=false;
   // 以前の実施分も成績に反映（1回だけ）
@@ -2625,10 +2659,10 @@ async function Teacher(){
   async function gradebook(tab){
     if(tab) gbTab=tab;
     document.body.classList.remove('playing'); SND.stopBgm();
-    app.innerHTML=`<div class="gb"><header class="gbh"><button class="gbback" id="gbk">← 問題エディタ</button><div class="gbt">📒 成績管理</div>
+    app.innerHTML=`<div class="gb"><header class="gbh"><div class="logo">みんなで<b>クイズ</b></div>${navSeg('gb')}<span class="gbsep"></span>
       <nav class="gbtabs">${[['grades','📊 成績一覧'],['roster','👤 名簿・アカウント'],['teams','👥 チーム'],['reviews','📘 復習記録']].map(([k,t])=>`<button data-t="${k}" class="${gbTab===k?'on':''}">${t}</button>`).join('')}</nav></header>
       <main class="gbm" id="gbm"><div class="hint" style="padding:30px">読み込み中…</div></main></div>`;
-    $('#gbk').onclick=()=>editor();
+    bindNav();
     app.querySelectorAll('.gbtabs button').forEach(b=>b.onclick=()=>gradebook(b.dataset.t));
     const m=$('#gbm');
     try{ if(gbTab==='grades') await syncGrades(); }catch(e){ console.error(e); }
