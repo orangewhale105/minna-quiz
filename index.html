@@ -559,12 +559,13 @@ const r1 = x => Math.round(x*10)/10;
 const KINDS = [{k:'2',name:'2択',need:1,n:2},{k:'5',name:'5択',need:1,n:5},{k:'5x2',name:'5択・2つ正解',need:2,n:5}];
 const kindOf = q => q.kind || ((q.ans||[]).length>=2 ? '5x2' : ((q.opts||[]).filter(t=>String(t||'').trim()).length===2 ? '2' : '5'));
 const kindInfo = q => KINDS.find(x=>x.k===kindOf(q)) || KINDS[1];
-const MODES = [{k:'i',name:'個人'},{k:'g',name:'グループ'},{k:'ig',name:'個人＋グループ'},{k:'it',name:'個人＋チーム'}];
+const MODES = [{k:'i',name:'個人'},{k:'g',name:'グループ'},{k:'ig',name:'個人解答＋チーム解答'},{k:'it',name:'個人解答＋チーム勉強後に個人解答'}];
 const modeName = m => (MODES.find(x=>x.k===m)||MODES[2]).name;
 function parseMode(t){
   t=String(t==null?'':t).trim(); if(['i','g','ig','it'].includes(t)) return t;
   const s=z2h(t), hasI=/個人|ひとり|1人|一人|individual/i.test(s), hasG=/グループ|チーム|班|group|team/i.test(s);
-  if(hasI && /チーム|team/i.test(s) && !/グループ|group/i.test(s)) return 'it';   // 個人＋チーム（チームで相談後に各自入力・正解人数に比例）
+  // 個人解答＋チーム勉強後に個人解答（旧称：個人＋チーム）
+  if(/勉強|後に個人|比例|正答率/.test(s) || /^個人\s*[+＋]\s*チーム$/.test(s.trim())) return 'it';
   if(hasI&&hasG || /両方|both/i.test(s)) return 'ig'; if(hasG) return 'g'; if(hasI) return 'i'; return 'ig';
 }
 function checkQ(q){
@@ -601,7 +602,7 @@ function confetti(n){
 /* ---------- クイズファイルの取り込み（CSV / JSON） ---------- */
 const CSV_HEAD = ['講義形態','形式','配点','回答方式','問題文','選択肢A','選択肢B','選択肢C','選択肢D','選択肢E','正解','解説','個人秒','グループ秒','画像URL'];
 const TEMPLATE_ROWS = [CSV_HEAD,
-  ['設問ごとに個別','5択','クイズ','個人＋グループ','大腿四頭筋に含まれない筋はどれか。','大腿直筋','外側広筋','内側広筋','中間広筋','縫工筋','E','大腿四頭筋は大腿直筋・外側広筋・内側広筋・中間広筋の4筋。縫工筋は縫工筋として独立した筋である。','30','90',''],
+  ['設問ごとに個別','5択','クイズ','個人解答＋チーム解答','大腿四頭筋に含まれない筋はどれか。','大腿直筋','外側広筋','内側広筋','中間広筋','縫工筋','E','大腿四頭筋は大腿直筋・外側広筋・内側広筋・中間広筋の4筋。縫工筋は縫工筋として独立した筋である。','30','90',''],
   ['設問ごとに個別','2択','予想問題','個人','股関節は球関節（臼状関節）に分類される。','正しい','誤り','','','','A','寛骨臼が深く大腿骨頭を包み込むため、球関節の中でも臼状関節に分類される。','15','45',''],
   ['設問ごとに個別','5択2問','ミニクイズ','グループ','肩関節の屈曲に作用する筋を2つ選べ。','三角筋（前部線維）','広背筋','烏口腕筋','大円筋','棘下筋','A/C','肩関節屈曲の主動作筋は三角筋前部線維と烏口腕筋。広背筋・大円筋は伸展、棘下筋は外旋に作用する。','40','120','']];
 const z2h = t => String(t==null?'':t).replace(/[！-～]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ');
@@ -638,7 +639,7 @@ function headKey(h){
 }
 const isPairTxt = t => /ペア|ぺあ|2人|２人|二人|pair/i.test(String(t||''));
 // 講義形態（講義ごとのフラグ）：'' = 設問ごとに個別（各設問の回答方式を参照）
-const LECS = [['','設問ごとに個別'],['pair','全問 ペア'],['g','全問 グループ'],['i','全問 個人'],['ig','全問 個人＋グループ'],['it','全問 個人＋チーム']];
+const LECS = [['','設問ごとに個別'],['pair','全問 ペア'],['g','全問 グループ'],['i','全問 個人'],['ig','全問 個人解答＋チーム解答'],['it','全問 個人解答＋チーム勉強後に個人解答']];
 const lecName = k => (LECS.find(x=>x[0]===k)||LECS[0])[1].replace('全問 ','');
 function parseLec(t){
   const s=z2h(String(t==null?'':t)).trim(); if(!s) return null;
@@ -646,7 +647,7 @@ function parseLec(t){
   if(/個別|設問ごと|問題ごと/.test(s)) return '';
   if(isPairTxt(s)) return 'pair';
   const hasI=/個人|ひとり|1人1台/.test(s), hasG=/グループ|チーム|班/.test(s);
-  if(hasI && /チーム/.test(s) && !/グループ/.test(s)) return 'it';
+  if(/勉強|後に個人|比例|正答率/.test(s) || /(全問)?\s*個人\s*[+＋]\s*チーム$/.test(s)) return 'it';   // 旧称「個人＋チーム」も
   if(hasI&&hasG) return 'ig'; if(hasG) return 'g'; if(hasI) return 'i'; return null;
 }
 // 旧データ（参加形態・回答方式の一括設定）からの読み替え
@@ -1711,7 +1712,7 @@ async function Student(){
     sel=[];   // 出題のたびに未選択から
     app.innerHTML=`<div class="s-wrap">
       <div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span>
-        <span class="pill ${ph}">${ph==='indiv'?'👤 ひとりで':(Q.mode==='it'?'👥 チームで相談→各自回答':'👥 グループで')}</span>${Q.pt?`<span class="pill pt">${ptName(Q.pt)} ${Q.pt}点</span>`:''}</div>
+        <span class="pill ${ph}">${ph==='indiv'?'👤 ひとりで':(Q.mode==='it'?'👥 チーム勉強→個人解答':Q.mode==='ig'?'👥 チーム解答':'👥 グループで')}</span>${Q.pt?`<span class="pill pt">${ptName(Q.pt)} ${Q.pt}点</span>`:''}</div>
       ${gaugeHTML()}
       <div id="lb"></div>
       ${ph==='group'?'<div class="gpanel" id="gp"></div>':''}
@@ -1760,7 +1761,7 @@ async function Student(){
     if(gs){
       const I=ans.i||{};
       const showI=(Q.mode||'ig')!=='g', isT=Q.mode==='it';
-      $('#gp').innerHTML=`<div class="gt">👥 ${esc(gname())}${isT?'（相談して各自で回答。正解した人数に応じてチーム全員に得点）':'（全員が同じ答えを入力すると得点）'}</div>
+      $('#gp').innerHTML=`<div class="gt">👥 ${esc(gname())}${isT?'（チームで勉強して各自で解答。配点×チームの正答率が全員の個人得点に加わります）':'（全員が同じ答えを入力するとチームに得点）'}</div>
         <div class="mrow" style="opacity:.7;font-size:12px"><span style="flex:1"></span>${showI?'<span style="width:84px;text-align:center">ひとり</span>':''}<span style="width:84px;text-align:center">${isT?'相談後':'グループ'}</span></div>`+
         gs.ms.map(m=>{ const a=I[m.pid], g=gs.G[m.pid];
           const chips=x=>x?x.ch.map(k=>`<span class="mini" style="background:${COL[k]}">${SHP[k]}${k}</span>`).join(''):'<span style="opacity:.5">—</span>';
@@ -1772,11 +1773,11 @@ async function Student(){
     const r=myRec();
     if(!started()){ s.textContent='まもなくスタート！'; s.className='status'; }
     else if(sending){ s.textContent='送信中…'; s.className='status'; }
-    else if(r){ s.textContent = st.phase==='indiv' && (Q.mode||'ig')==='ig' ? '変更はできません。グループ相談を待とう' : st.phase==='indiv' && Q.mode==='it' ? '変更はできません。チーム相談を待とう' : '変更はできません。答え合わせを待とう'; s.className='status good'; }
+    else if(r){ s.textContent = st.phase==='indiv' && (Q.mode||'ig')==='ig' ? '変更はできません。チーム解答を待とう' : st.phase==='indiv' && Q.mode==='it' ? '変更はできません。チーム勉強を待とう' : '変更はできません。答え合わせを待とう'; s.className='status good'; }
     else if(over){ s.textContent='答え合わせを待とう'; s.className='status ng'; }
     else if(Q.need>1 && sel.length<Q.need){ s.textContent=sel.length?`あと ${Q.need-sel.length} つ選んでね`:`${Q.need}つタップしてね`; s.className='status'; }
     else if(sel.length===Q.need){ s.textContent='よければ「回答する」を押して確定！（確定後は変更できません）'; s.className='status'; }
-    else { s.textContent= st.phase==='indiv' ? 'タップして選ぼう！' : Q.mode==='it' ? 'チームで相談して、自分の答えを選ぼう！' : '相談して、自分のスマホでグループの答えを選ぼう！'; s.className='status'; }
+    else { s.textContent= st.phase==='indiv' ? 'タップして選ぼう！' : Q.mode==='it' ? 'チームで勉強して、自分の答えを選ぼう！' : Q.mode==='ig' ? 'チームで相談して、全員同じ答えを入力しよう！' : '相談して、自分のスマホでグループの答えを選ぼう！'; s.className='status'; }
   }
 
   function tap(k){
@@ -1827,7 +1828,7 @@ async function Student(){
       : md==='g' ? (base.mm ? ['bad','⚠ 不一致…','グループの答えがそろいませんでした'] : ok ? ['good','⭕ 正解！',base.late?'グループ全員一致（時間切れの人がいて減点）':'グループ全員一致！'] : ['bad','✖ ざんねん…',''])
       : ok ? ['good','⭕ 正解！',m.late?'（時間切れ後の回答で減点）':''] : ['bad','✖ ざんねん…',''];
     const rk = useG ? gg : m, mv=rk&&rk.prev?rk.prev-rk.rank:0;
-    if(md==='it' && m) judge[2]=(judge[2]?judge[2]+' ／ ':'')+`チーム相談後：${m.tok===1?'⭕ 正解':m.tok===0?'✖ 不正解':'未回答'}`;
+    if(md==='it' && m) judge[2]=(judge[2]?judge[2]+' ／ ':'')+`チーム勉強後：${m.tok===1?'⭕ 正解':m.tok===0?'✖ 不正解':'未回答'}`;
     app.innerHTML=`<div class="s-wrap">
       <div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span></div>
       <div class="judge ${judge[0]}">${judge[1]}${judge[2]?`<small>${judge[2]}</small>`:''}</div>
@@ -1888,7 +1889,7 @@ async function Student(){
       const chs=c=>c?String(c).split(',').filter(Boolean).join('・'):'';
       const mine=[];
       if(md!=='g') mine.push(`${PAIR?'ペア':'あなた'}の回答：${P.ch?`${chs(P.ch)} <b class="${P.ok===1?'ok':'ng'}">${P.ok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'}`);
-      if(md==='it') mine.push(`チーム相談後のあなたの回答：${P.gch?`${chs(P.gch)} <b class="${P.tok===1?'ok':'ng'}">${P.tok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'} ／ チームの正解 ${G.tc??'-'} / ${G.m??'-'} 人（+${P.tp||0}点）`);
+      if(md==='it') mine.push(`チーム勉強後のあなたの解答：${P.gch?`${chs(P.gch)} <b class="${P.tok===1?'ok':'ng'}">${P.tok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'} ／ チームの正解 ${G.tc??'-'} / ${G.m??'-'} 人（+${P.tp||0}点）`);
       else if(md!=='i' && useG) mine.push(`グループの回答：${G.mm?'<b class="ng">⚠ 不一致</b>':G.ch?`${chs(G.ch)} <b class="${G.ok===1?'ok':'ng'}">${G.ok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'}`);
       return `<div class="rvq"><div class="no">第${i+1}問${Q.pt?`（${esc(ptName(Q.pt))} ${Q.pt}点）`:''}</div><div class="qt">${esc(Q.text)}</div>${Q.img?`<img src="${Q.img}" alt="">`:''}
         <ul>${(Q.opts||[]).map(o=>`<li class="${(X.ans||[]).includes(o.k)?'c':''}">${o.k}. ${esc(o.t)}</li>`).join('')}</ul>
@@ -2109,7 +2110,7 @@ async function Teacher(){
     box.innerHTML=`<div class="hsec">問題ごとの結果</div><div class="hwrap"><table class="htab"><tr><th>No</th><th>問題</th><th>回答方式</th><th>配点</th><th>正解</th><th>ひとり正解率</th><th>グループ正解率</th></tr>
       ${qn.map(i=>{ const x=all[i], q=qs[i]||{}, S=x.S||{}, md=x.mode||'ig', t=String(q.text||'');
         return `<tr><td class="n">${i+1}</td><td>${esc(t.slice(0,46))}${t.length>46?'…':''}</td><td>${modeName(md)}</td><td class="n">${q.pt||''}点</td><td>${(x.ans||[]).join('/')}</td>
-          <td>${md==='g'?'—':bar(pc(S.cI,S.nI))+` <small>(${S.nI||0}${r.pair?'組':'人'})</small>`}</td><td>${md==='i'?'—':bar(pc(S.cG,S.nG))+` <small>(${S.nG||0}${md==='it'?'人・チーム相談後':'組'}${S.mG?`・不一致${S.mG}`:''})</small>`}</td></tr>`; }).join('')}</table></div>
+          <td>${md==='g'?'—':bar(pc(S.cI,S.nI))+` <small>(${S.nI||0}${r.pair?'組':'人'})</small>`}</td><td>${md==='i'?'—':bar(pc(S.cG,S.nG))+` <small>(${S.nG||0}${md==='it'?'人・チーム勉強後':'組'}${S.mG?`・不一致${S.mG}`:''})</small>`}</td></tr>`; }).join('')}</table></div>
       <div class="hsec">${r.pair?'ペア':'個人'}の順位（平均 ${avg}点）</div><div class="hwrap"><table class="htab"><tr><th>順位</th><th>学籍番号</th><th>${r.pair?'ペアネーム':'ニックネーム'}</th><th>グループ</th><th>正解数</th><th>未回答</th>${hasT?'<th>個人得点</th><th>チーム得点</th><th>合計</th>':'<th>得点</th>'}</tr>
       ${pids.map(k=>{ const p=last.P[k], per=qn.map(i=>((all[i].P||{})[k]||{})), na=j=>(all[qn[j]].mode||'ig')==='g';
         return `<tr><td class="n">${p.rank||''}</td><td>${esc(p.sid)}${p.sid2?` ・ ${esc(p.sid2)}`:''}</td><td>${esc(p.av||'')} ${esc(p.n)}</td><td>${esc(((last.G||{})[p.g]||{}).name||'')}</td>
@@ -2302,7 +2303,7 @@ async function Teacher(){
     const membersOf = g => Object.keys(pl).filter(k=>pl[k].g===g);
     const gcol = g => GCOL[((gr[g]||{}).c||0)%GCOL.length];
     const remain = () => (st.endAt - Store.now())/1000;
-    const label = () => ({lobby:needG?'グループ登録へ ▶':'スタート ▶', groups:'スタート ▶', indiv:modeOf(QS[st.qi]||{})==='ig'?'グループ相談へ ▶':modeOf(QS[st.qi]||{})==='it'?'チーム相談へ ▶':'答えを見る ▶', group:'答えを見る ▶', reveal:'ランキング ▶',
+    const label = () => ({lobby:needG?'グループ登録へ ▶':'スタート ▶', groups:'スタート ▶', indiv:modeOf(QS[st.qi]||{})==='ig'?'チーム解答へ ▶':modeOf(QS[st.qi]||{})==='it'?'チーム勉強へ ▶':'答えを見る ▶', group:'答えを見る ▶', reveal:'ランキング ▶',
       rank: st.qi+1<QS.length ? '次のラウンド ▶' : '最終結果 ▶', final:''})[st.phase];
 
     function render(soft){
@@ -2355,7 +2356,7 @@ async function Teacher(){
     function renderQ(){
       const q=QS[st.qi], p=st.phase;
       main.innerHTML=`<div class="qhead"><span class="qno">ROUND ${st.qi+1}<small> / ${QS.length}</small></span>
-          <span class="tpt">${ptName(ptOf(q))} ${ptOf(q)}点</span><span class="phase ${p}">${p==='indiv'?'👤 ひとりで考えよう':modeOf(q)==='it'?'👥 チームで相談 → 各自で回答！':'👥 グループで相談！'}</span>${q.ans.length>1?`<span class="tneed">${q.ans.length}つ選ぶ</span>`:''}</div>
+          <span class="tpt">${ptName(ptOf(q))} ${ptOf(q)}点</span><span class="phase ${p}">${p==='indiv'?'👤 ひとりで考えよう':modeOf(q)==='it'?'👥 チームで勉強 → 各自で解答！':modeOf(q)==='ig'?'👥 チームで解答！（全員一致で得点）':'👥 グループで相談！'}</span>${q.ans.length>1?`<span class="tneed">${q.ans.length}つ選ぶ</span>`:''}</div>
         ${qBlock(p==='group')}
         <div class="topts">${optsOf(q).map((o,i)=>`<div class="topt" style="background:${COL[o.k]};animation-delay:${i*.07}s"><span>${SHP[o.k]}</span><span>${o.k}. ${esc(o.t)}</span></div>`).join('')}</div>
         ${gaugeHTML()}<div id="lb"></div>
@@ -2404,7 +2405,7 @@ async function Teacher(){
             <div class="rvdist">${ko.map(o=>{ const c=r.ans.includes(o.k);
               return `<span class="${c?'c':''}"><i style="background:${COL[o.k]}">${SHP[o.k]}${o.k}</i>${hasI?`👤${pct(S.dI[o.k]||0,S.nI)}%`:''}${hasG?` 👥${pct(S.dG[o.k]||0,S.nG)}%`:''}</span>`; }).join('')}</div>
             <div class="rates">${hasI?`<div>👤 ひとり正解率 <b>${pct(S.cI,S.nI)}%</b> <small>(${S.nI}人)</small></div>`:''}
-              ${hasG?(md==='it'?`<div>👥 チーム相談後の正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}人)</small></div>`:`<div>👥 グループ正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}組)</small></div>`):''}
+              ${hasG?(md==='it'?`<div>👥 チーム勉強後の正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}人)</small></div>`:`<div>👥 グループ正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}組)</small></div>`):''}
               ${S.mG?`<div>⚠ 不一致 <b>${S.mG}</b> 組</div>`:''}</div></div>
         </div>`;
       SND.drum(10);
