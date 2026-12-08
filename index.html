@@ -390,6 +390,56 @@ body.playing .bgfx{opacity:1}
 
 .ptitle{text-align:center;font-size:clamp(26px,2.8vw,50px);font-weight:800;margin:.6vh 0 1.4vh}
 .rlist{position:relative;flex:1;margin:0 4vw}
+/* ログイン・成績・復習 */
+.mnote{font-size:13px;color:var(--sub);line-height:1.55;margin:-6px 0 12px}
+.modal .card.wide{max-width:900px;max-height:90vh;overflow:auto}
+.big.sec{background:#ffffff1f;color:#fff;box-shadow:none;border:2px solid #ffffff40;margin-top:12px}
+.phead{display:flex;align-items:center;gap:10px;margin:8px 0 12px}.phead>div{flex:1}.phead b{font-size:18px;display:block}.phead small{opacity:.7}.phead .link{margin:0}
+.ptabs{display:flex;gap:8px;margin-bottom:12px}.ptabs button{flex:1;border:0;border-radius:12px;padding:10px;font-weight:800;font-size:15px;background:#ffffff1a;color:#fff}.ptabs button.on{background:var(--gold);color:#3a2600}
+.avgbox{background:linear-gradient(135deg,#ffc83d,#ffb02e);color:#3a2600;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.av2{display:flex;gap:18px;margin:4px 0 8px}.av2 b{font-size:26px;margin:0 2px 0 6px}
+.avbtn{display:flex;gap:8px}.avbtn button{border:0;border-radius:10px;padding:6px 10px;font-weight:700;background:#ffffff99;color:#3a2600;font-size:13px}
+.gcardS{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}
+.gcardS.on{border-color:var(--gold)}.gcardS input{width:20px;height:20px;accent-color:#ffc83d;flex:0 0 auto}
+.gi{flex:1;min-width:0}.gt2{font-weight:800}.gd{font-size:12px;opacity:.75;margin-top:2px}
+.gs{text-align:right;white-space:nowrap}.gs b{font-size:22px}.gs small{opacity:.7}.gs div{font-size:12px;opacity:.85}
+.tagp{display:inline-block;background:#f43f5e;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
+.lgrow{display:flex;gap:8px;font-size:13px;padding:6px 2px;border-bottom:1px solid #ffffff1a}.lgrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvgo{border:0;border-radius:12px;padding:10px 14px;font-weight:800;background:var(--gold);color:#3a2600;white-space:nowrap}
+.side-btn.gbbtn{background:linear-gradient(135deg,#ffc83d,#ffb02e);color:#3a2600}
+.startbtn.resbtn{background:#e2dcff;color:#2a2160;box-shadow:0 6px 0 #9d93d6;margin-right:10px}
+.gb{min-height:100vh;background:#f4f3fb;color:var(--ink)}
+.gbh{position:sticky;top:0;z-index:5;background:#1e1452;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.gbt{font-size:20px;font-weight:800}.gbback{border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#ffffff1f;color:#fff}
+.gbtabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}.gbtabs button{border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:#ffffff14;color:#fff;font-size:14px}.gbtabs button.on{background:var(--gold);color:#3a2600}
+.gbm{padding:16px 18px 60px}
+.gbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.gbbar button,.btnlike{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;background:#fff;color:var(--ink);font-size:14px;cursor:pointer}
+.gbbar button.pri{background:#3a2690;color:#fff;border-color:#3a2690}.gbbar button.danger{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.gbq{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;width:240px}
+.gbinfo{font-size:13px;color:var(--sub);flex:1;min-width:200px}
+.gbwrap{overflow:auto;max-height:calc(100vh - 190px);border-radius:12px;background:#fff;box-shadow:0 2px 10px #0000000f}
+.gbtab{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.gbtab th{background:#3a2690;color:#fff;font-weight:700;padding:6px 8px;position:sticky;top:0;z-index:2;text-align:center;white-space:nowrap;vertical-align:bottom}
+.gbtab th.tc{font-weight:600;font-size:11px;line-height:1.35}.gbtab th.tc label{cursor:pointer;display:block}.gbtab th.tc input{display:block;margin:0 auto 3px;width:16px;height:16px}
+.gbtab th.off,.gbtab td.off{opacity:.4}
+.gbtab td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle;white-space:nowrap}
+.gbtab td.n{text-align:center;font-variant-numeric:tabular-nums}.gbtab td small{color:var(--sub)}
+.gbtab .st,.gbtab .st2{position:sticky;background:#fff;z-index:1}.gbtab th.st,.gbtab th.st2{z-index:3;background:#3a2690}
+.gbtab .st{left:0;min-width:92px}.gbtab .st2{left:92px;min-width:110px;border-right:2px solid var(--line)}
+.gbtab td.avg{background:#fff7db;font-weight:800}.gbtab th.avg{background:#7a5200}
+.gbtab .rt{display:inline-block;border-radius:6px;padding:0 5px;font-size:12px}
+.gbtab .lnk{border:0;background:none;color:#3a2690;font-weight:800;text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.gbtab.rost td{white-space:normal}.gbtab .ri{border:1px solid transparent;border-radius:8px;padding:5px 8px;font-size:14px;background:transparent;width:100%;min-width:120px;font-family:inherit;color:var(--ink)}
+.gbtab .ri:hover,.gbtab .ri:focus{border-color:var(--line);background:#fff;font-size:14px;outline:none}
+.gbtab tr.ghost td{background:#faf9ff}.gbtab .act{white-space:nowrap;text-align:right}.gbtab .act button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;margin-left:4px;cursor:pointer}
+.gbtab .ok{color:#15803d;font-weight:700}.mut{color:#9a96b5}
+.gbnote{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
+.tmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tmcard{background:#fff;border-radius:14px;border-left:8px solid;padding:10px 12px;box-shadow:0 2px 8px #0000000f}
+.tmcard .ri{font-weight:800;font-size:16px;border:1px solid transparent;border-radius:8px;padding:4px 6px;width:100%;font-family:inherit;color:var(--ink)}.tmcard .ri:focus{border-color:var(--line);outline:none;font-size:16px}
+.tmm{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.tmm span{background:#f1effa;border-radius:8px;padding:2px 8px;font-size:13px}
+.tdel{border:0;background:none;color:#b91c1c;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
 .rsplit{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2vw;min-height:0;margin:0 2vw}
 .rsplit>div{display:flex;flex-direction:column;min-height:0}
 .rsplit .rlist{margin:0}
@@ -612,39 +662,6 @@ async function hashWith(alg, p){
   const txt='minnaquiz:'+p;
   if(alg==='sha256'){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
   let h=0x811c9dc5; for(let i=0;i<txt.length;i++){ h^=txt.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return 'f'+h.toString(16);
-}
-async function checkPw(p){
-  const a=await Store.get(bankPath()+'/auth');
-  if(!a) return p===DEFAULT_PW;
-  try{ return (await hashWith(a.alg,p))===a.h; }catch(e){ return false; }
-}
-async function setPw(p){ const alg=(window.crypto&&crypto.subtle)?'sha256':'fnv'; await Store.set(bankPath()+'/auth', {alg, h:await hashWith(alg,p), t:Date.now()}); }
-// 入力欄つきの小さなダイアログ（OKで値の配列、キャンセルで null）
-function askModal(title, fields, okText){
-  return new Promise(res=>{
-    const m=document.createElement('div'); m.className='modal';
-    m.innerHTML=`<div class="card"><h3>${esc(title)}</h3>${fields.map((f,i)=>`<label>${esc(f)}</label><input class="f" type="password" data-i="${i}" autocomplete="off" inputmode="numeric">`).join('')}
-      <div class="msg" id="mm" style="margin:-4px 0 10px"></div>
-      <div class="row"><button class="sub" id="mc">キャンセル</button><button class="big" id="mo">${esc(okText||'OK')}</button></div></div>`;
-    document.body.appendChild(m);
-    const ins=[...m.querySelectorAll('input')]; ins[0].focus();
-    const done=v=>{ m.remove(); res(v); };
-    m.querySelector('#mc').onclick=()=>done(null);
-    m.querySelector('#mo').onclick=()=>done(ins.map(x=>x.value));
-    m.onclick=e=>{ if(e.target===m) done(null); };
-    ins.forEach((x,i)=>x.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(i<ins.length-1) ins[i+1].focus(); else done(ins.map(y=>y.value)); } if(e.key==='Escape') done(null); });
-  });
-}
-async function teacherLogin(){
-  for(let tries=0; tries<5; tries++){
-    const v=await askModal(tries?'パスワードが違います':'教員用パスワード', ['パスワード'], 'ログイン');
-    if(!v) return;
-    if(await checkPw(v[0])){
-      try{ sessionStorage.setItem('quiz_teacher','1'); }catch(e){}
-      history.replaceState(null,'',BASE_URL); location.reload(); return;
-    }
-  }
-  toast('パスワードを確認してください');
 }
 
 /* ---------- 成績表（CSV）の作成：授業中と実施履歴で共通 ---------- */
@@ -1149,6 +1166,278 @@ const Store = {
   }
 };
 
+
+/* ---------- ログイン（Firebase Authentication／デモは端末内で模擬） ---------- */
+const KEY = safeKey(TEACHER_KEY);
+const sidKey = sid => safeKey(String(sid).trim());
+// 学生アカウントのメールアドレス（実在しない内部用。パスワードリセットのたびに番号が変わる）
+const sidMail = (sid, gen) => {
+  const s = String(sid).trim().toLowerCase(), enc = /^[a-z0-9_-]+$/.test(s) ? s : 'x' + [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return `s${enc}.g${gen||0}@students.${(FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId)||'demo'}.firebaseapp.com`;
+};
+const isStudentMail = e => /@students\./.test(String(e||''));
+const Auth = {
+  user:null, a:null,
+  async init(){
+    if(Store.fb){
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+      this.a = firebase.auth();
+      await new Promise(r=>{ const u=this.a.onAuthStateChanged(x=>{ this.user=x?{uid:x.uid,email:x.email}:null; u(); r(); }); });
+    } else { try{ this.user = JSON.parse(sessionStorage.getItem('demo_user')||'null'); }catch(e){ this.user=null; } }
+  },
+  _demoSave(){ try{ sessionStorage.setItem('demo_user', JSON.stringify(this.user)); }catch(e){} },
+  async signIn(email, pw){
+    email=email.trim().toLowerCase();
+    if(Store.fb){ const c=await this.a.signInWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; return this.user; }
+    const acc=await Store.get('demoauth/'+safeKey(email));
+    if(!acc || acc.h!==await hashWith('sha256',pw)) throw {code:'auth/invalid-credential'};
+    this.user={uid:acc.uid, email}; this._demoSave(); return this.user;
+  },
+  async signUp(email, pw){
+    email=email.trim().toLowerCase();
+    if(Store.fb){ const c=await this.a.createUserWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; return this.user; }
+    if(await Store.get('demoauth/'+safeKey(email))) throw {code:'auth/email-already-in-use'};
+    const u='u'+uid(); await Store.set('demoauth/'+safeKey(email), {uid:u, h:await hashWith('sha256',pw)});
+    this.user={uid:u, email}; this._demoSave(); return this.user;
+  },
+  async dropNew(){ try{ if(Store.fb && this.a.currentUser) await this.a.currentUser.delete(); else if(this.user) await Store.set('demoauth/'+safeKey(this.user.email), null); }catch(e){} await this.signOut(); },
+  async signOut(){ if(Store.fb) await this.a.signOut(); this.user=null; this._demoSave(); },
+  async changePw(cur, nw){
+    if(Store.fb){ const u=this.a.currentUser; await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, cur)); await u.updatePassword(nw); return; }
+    await this.signIn(this.user.email, cur); await Store.update('demoauth/'+safeKey(this.user.email), {h:await hashWith('sha256',nw)});
+  },
+  async resetMail(email){ if(!Store.fb) throw {code:'demo'}; await this.a.sendPasswordResetEmail(email.trim()); }
+};
+const authMsg = e => { const c=(e&&e.code)||'';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'パスワードが違います';
+  if(/too-many-requests/.test(c)) return '失敗が続いたため一時的にロックされています。しばらく待ってください';
+  if(/weak-password/.test(c)) return 'パスワードは6文字以上にしてください';
+  if(/email-already-in-use/.test(c)) return 'すでに登録されています';
+  if(/invalid-email/.test(c)) return 'メールアドレスの形式が正しくありません';
+  if(/network/.test(c)) return '通信できませんでした';
+  if(/PERMISSION_DENIED|permission/i.test(c+(e&&e.message||''))) return '権限がありません';
+  return (e&&e.message)||'エラーが発生しました'; };
+async function isAdmin(u){ u=u||Auth.user; if(!u || isStudentMail(u.email)) return false; return !!(await Store.get(`admins/${KEY}/${u.uid}`)); }
+
+// 入力欄つきダイアログ（types: 'text'|'password'|'email'）
+function formModal(title, fields, okText, note){
+  return new Promise(res=>{
+    const m=document.createElement('div'); m.className='modal';
+    m.innerHTML=`<div class="card"><h3>${esc(title)}</h3>${note?`<div class="mnote">${note}</div>`:''}
+      ${fields.map((f,i)=>`<label>${esc(f.label)}</label><input class="f" type="${f.type||'text'}" data-i="${i}" autocomplete="${f.type==='password'?'current-password':'off'}" value="${esc(f.value||'')}" ${f.type==='email'?'inputmode="email"':''}>`).join('')}
+      <div class="msg" id="mm" style="margin:-4px 0 10px"></div>
+      <div class="row"><button class="sub" id="mc">キャンセル</button><button class="big" id="mo">${esc(okText||'OK')}</button></div>
+      <div id="mx"></div></div>`;
+    document.body.appendChild(m);
+    const ins=[...m.querySelectorAll('input')]; (ins.find(x=>!x.value)||ins[0]).focus();
+    const api={ el:m, msg:t=>{ m.querySelector('#mm').textContent=t||''; }, close:()=>m.remove(), busy:b=>{ m.querySelector('#mo').disabled=b; } };
+    const ok=()=>res({v:ins.map(x=>x.value), ...api});
+    m.querySelector('#mc').onclick=()=>{ m.remove(); res(null); };
+    m.querySelector('#mo').onclick=ok;
+    ins.forEach((x,i)=>x.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(i<ins.length-1) ins[i+1].focus(); else ok(); } if(e.key==='Escape'){ m.remove(); res(null); } });
+  });
+}
+// ダイアログを開いたまま、成功するまで繰り返す
+async function modalLoop(title, fields, okText, note, onOk, extra){
+  let r=await formModal(title, fields, okText, note); if(!r) return false;
+  if(extra) extra(r);
+  while(true){
+    r.busy(true); let err=null;
+    try{ const done=await onOk(r.v, r); if(done!==false){ r.close(); return true; } }catch(e){ err=e; }
+    r.busy(false); if(err) r.msg(typeof err==='string'?err:authMsg(err));
+    const again=await new Promise(res=>{ r.el.querySelector('#mo').onclick=()=>res(true); r.el.querySelector('#mc').onclick=()=>res(false);
+      r.el.querySelectorAll('input').forEach((x,i,a)=>x.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(i<a.length-1) a[i+1].focus(); else res(true); } }); });
+    if(!again){ r.close(); return false; }
+    r.v=[...r.el.querySelectorAll('input')].map(x=>x.value);
+  }
+}
+
+/* 教員ログイン（初回は教員アカウントを作成） */
+async function teacherLogin(){
+  const admins=await Store.get(`admins/${KEY}`).catch(()=>null);
+  if(!admins){
+    const ok=await modalLoop('初期設定：教員アカウントの作成', [{label:'メールアドレス（パスワードを忘れたときの再設定に使います）',type:'email'},{label:'パスワード（6文字以上）',type:'password'},{label:'パスワード（確認）',type:'password'}], '作成する',
+      'この操作は最初の1回だけです。ここで作った教員だけが、問題・成績・名簿を見られます。', async v=>{
+        if(!/^\S+@\S+\.\S+$/.test(v[0])) throw 'メールアドレスを入力してください';
+        if(v[1].length<6) throw 'パスワードは6文字以上にしてください';
+        if(v[1]!==v[2]) throw '確認用のパスワードが一致しません';
+        const u=await Auth.signUp(v[0], v[1]);
+        try{ await Store.set(`admins/${KEY}/${u.uid}`, {email:u.email, at:Store.TS()}); }catch(e){ await Auth.dropNew(); throw 'すでに初期設定が済んでいます。画面を再読み込みしてください'; }
+      });
+    if(ok) goTeacher();
+    return;
+  }
+  const ok=await modalLoop('教員ログイン', [{label:'メールアドレス',type:'email',value:lsGet('quiz_tmail')||''},{label:'パスワード',type:'password'}], 'ログイン', '',
+    async v=>{ if(isStudentMail(v[0])) throw '教員のメールアドレスを入力してください';
+      const u=await Auth.signIn(v[0], v[1]);
+      if(!(await isAdmin(u))){ await Auth.signOut(); throw 'このアカウントには教員の権限がありません'; }
+      lsSet('quiz_tmail', v[0].trim()); },
+    r=>{ r.el.querySelector('#mx').innerHTML='<button class="link" id="fpw" style="margin-top:10px">パスワードを忘れた場合</button>';
+      r.el.querySelector('#fpw').onclick=async()=>{ const em=r.el.querySelector('input').value.trim();
+        if(!em) return r.msg('メールアドレスを入力してから押してください');
+        try{ await Auth.resetMail(em); r.msg('再設定用のメールを送りました'); }catch(e){ r.msg(e.code==='demo'?'デモでは使えません':authMsg(e)); } }; });
+  if(ok) goTeacher();
+}
+function goTeacher(){ try{ sessionStorage.setItem('quiz_teacher','1'); }catch(e){} history.replaceState(null,'',BASE_URL); location.reload(); }
+
+/* 学生ログイン（学籍番号＋パスワード。初回はパスワードを決める） */
+async function studentLogin(note){
+  if(Auth.user && isStudentMail(Auth.user.email)){ const me=await myAccount(); if(me) return me; await Auth.signOut(); }
+  let res=null;
+  const ok=await modalLoop('学生ログイン', [{label:'学籍番号',type:'text',value:lsGet('quiz_lastsid',!Store.fb)||''},{label:'パスワード',type:'password'}], 'ログイン',
+    note||'初めての人は、学籍番号を入れて「ログイン」を押すと、パスワードを決める画面になります。',
+    async (v, r)=>{
+      const sid=v[0].trim(), pw=v[1]; if(!sid) throw '学籍番号を入力してください';
+      const ac=(await Store.get(`acct/${KEY}/${sidKey(sid)}`))||{};
+      if(!ac.uid){ r.close(); res=await studentRegister(sid, ac.gen||0); return true; }
+      if(!pw) throw 'パスワードを入力してください';
+      await Auth.signIn(sidMail(sid, ac.gen), pw);
+      lsSet('quiz_lastsid', sid, !Store.fb); res=await myAccount();
+      if(!res){ await Auth.signOut(); throw 'ログインできませんでした。先生にパスワードのリセットを頼んでください'; }
+    });
+  return ok ? res : null;
+}
+async function studentRegister(sid, gen){
+  let out=null;
+  await modalLoop(`初回登録：${sid}`, [{label:'パスワードを決める（6文字以上）',type:'password'},{label:'パスワード（確認）',type:'password'}], '登録する',
+    '次回からはこのパスワードでログインします。忘れたときは先生にリセットを頼んでください。',
+    async v=>{
+      if(v[0].length<6) throw 'パスワードは6文字以上にしてください';
+      if(v[0]!==v[1]) throw '確認用のパスワードが一致しません';
+      if(!Store.fb){ const ros=await Store.get(`roster/${KEY}`); if(ros && !ros[sidKey(sid)]) throw '名簿にない学籍番号です。先生に確認してください'; }
+      let u;
+      try{ u=await Auth.signUp(sidMail(sid,gen), v[0]); }
+      catch(e){ if(/already-in-use/.test(e.code||'')) u=await Auth.signIn(sidMail(sid,gen), v[0]); else throw e; }
+      try{ await Store.set(`acct/${KEY}/${sidKey(sid)}/uid`, u.uid); }
+      catch(e){ await Auth.dropNew(); throw '名簿にない学籍番号か、すでに登録済みです。先生に確認してください'; }
+      lsSet('quiz_lastsid', sid, !Store.fb); out=await myAccount();
+    });
+  return out;
+}
+// ログイン中の学生の学籍番号と氏名
+async function myAccount(){
+  const u=Auth.user; if(!u || !isStudentMail(u.email)) return null;
+  const sid=lsGet('quiz_lastsid',!Store.fb); if(!sid) return null;
+  const ac=await Store.get(`acct/${KEY}/${sidKey(sid)}`).catch(()=>null);
+  if(!ac || ac.uid!==u.uid) return null;
+  const r=await Store.get(`roster/${KEY}/${sidKey(sid)}`).catch(()=>null);
+  return {sid, name:(r&&r.name)||'', uid:u.uid};
+}
+
+/* ---------- 成績の記録（素点・正答率） ---------- */
+// 1回の実施（res の集まり）から、学籍番号ごとの成績を作る
+function gradeRecs(info, qs, all, fin){
+  const qn=Object.keys(all||{}).map(Number).filter(i=>all[i]&&all[i].P).sort((a,b)=>a-b); if(!qn.length) return {};
+  const last=all[qn[qn.length-1]], out={}, nP=Object.keys(last.P||{}).length;
+  let max=0; qn.forEach(i=>{ const md=all[i].mode||'ig', pt=(qs[i]||{}).pt||10; max+=(md!=='g'?pt:0)+(md==='it'?pt:0); });
+  Object.keys(last.P||{}).forEach(pid=>{ const p=last.P[pid]; let cor=0;
+    qn.forEach(i=>{ const x=all[i], md=x.mode||'ig', pp=(x.P||{})[pid]||{};
+      if(md==='g' ? (((x.G||{})[pp.g||p.g]||{}).ok===1) : pp.ok===1) cor++; });
+    const g=(last.G||{})[p.g]||{};
+    const rec={title:info.title||'', setId:info.setId||'', runId:info.runId, at:info.at||0, cls:info.cls||'', n:qn.length, total:info.total||qs.length,
+      cor, rate:cor/qn.length, score:p.tot??p.T??0, max, T:p.T||0, TT:p.TT||0, GT:g.T??null, team:g.name||'', rank:p.rank||null, nP, pair:!!p.sid2, fin:!!fin};
+    [p.sid,p.sid2].filter(Boolean).forEach(s=>{ out[sidKey(s)]={...rec, sid:String(s)}; });
+  });
+  return out;
+}
+async function writeGrades(info, qs, all, fin){
+  const g=gradeRecs(info, qs, all, fin), up={};
+  Object.keys(g).forEach(k=>{ up[`${k}/${info.runId}`]=g[k]; });
+  if(Object.keys(up).length) await Store.update(`grades/${KEY}`, up);
+}
+const optsList = q => (q.opts||[]).slice(0, kindInfo(q).n).map((t,j)=>({k:KEYS[j], t}));
+const pctS = x => x==null||!isFinite(x) ? '—' : Math.round(x*100)+'%';
+const fmtD = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+/* ---------- 学生：成績・復習 ---------- */
+async function Portal(acc){
+  const app=$('#app'); document.body.classList.remove('playing');
+  let tab='grades', G={}, L={}, REV={}, pick=null;
+  const load=async()=>{
+    [G, L]=await Promise.all([Store.get(`grades/${KEY}/${sidKey(acc.sid)}`), Store.get(`revlog/${KEY}/${sidKey(acc.sid)}`)]);
+    G=G||{}; L=L||{}; REV=(await Store.get(`pub/${KEY}/rev`))||{};
+  };
+  try{ await load(); }catch(e){ app.innerHTML=`<div class="s-wrap wait"><div class="emo">⚠️</div><h2>読み込めませんでした</h2><p>${esc(authMsg(e))}</p></div>`; return; }
+  const runs=()=>Object.values(G).sort((a,b)=>b.at-a.at);
+  if(pick==null) pick=new Set(runs().map(r=>r.runId));
+  function frame(body){
+    app.innerHTML=`<div class="s-wrap">
+      <div class="phead"><div><b>${esc(acc.name||acc.sid)}</b><small>${esc(acc.sid)}</small></div><button class="link" id="pw">パスワード変更</button><button class="link" id="out">ログアウト</button></div>
+      <div class="ptabs"><button data-t="grades" class="${tab==='grades'?'on':''}">📊 成績</button><button data-t="review" class="${tab==='review'?'on':''}">📘 復習</button></div>
+      <div id="pb">${body}</div>
+      <button class="link" id="home" style="margin-top:18px">← ホームに戻る</button></div>`;
+    app.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; paint(); });
+    $('#out').onclick=async()=>{ await Auth.signOut(); location.href=BASE_URL; };
+    $('#home').onclick=()=>{ location.href=BASE_URL; };
+    $('#pw').onclick=()=>modalLoop('パスワード変更', [{label:'今のパスワード',type:'password'},{label:'新しいパスワード（6文字以上）',type:'password'},{label:'新しいパスワード（確認）',type:'password'}], '変更する', '',
+      async v=>{ if(v[1].length<6) throw 'パスワードは6文字以上にしてください'; if(v[1]!==v[2]) throw '確認用のパスワードが一致しません'; await Auth.changePw(v[0], v[1]); toast('パスワードを変更しました'); });
+  }
+  function paint(){
+    if(tab==='grades'){
+      const rs=runs(), sel=rs.filter(r=>pick.has(r.runId));
+      const avgS=sel.length?r1(sel.reduce((s,r)=>s+r.score,0)/sel.length):null, avgR=sel.length?sel.reduce((s,r)=>s+r.rate,0)/sel.length:null;
+      const logs=Object.values(L).sort((a,b)=>b.at-a.at);
+      frame(rs.length?`<div class="avgbox"><div>選択した <b>${sel.length}</b> 件の平均</div><div class="av2"><span>素点<b>${avgS??'—'}</b>点</span><span>正答率<b>${pctS(avgR)}</b></span></div>
+          <div class="avbtn"><button id="all">すべて選択</button><button id="none">選択を外す</button></div></div>
+        ${rs.map(r=>`<label class="gcardS ${pick.has(r.runId)?'on':''}"><input type="checkbox" data-r="${r.runId}" ${pick.has(r.runId)?'checked':''}>
+          <div class="gi"><div class="gt2">${esc(r.title)}${r.fin?'':' <span class="tagp">途中</span>'}</div><div class="gd">${fmtDT(r.at)}${r.cls?' ・ '+esc(r.cls):''} ・ ${r.n}問</div>
+          ${r.TT?`<div class="gd">個人 ${r.T}点 ＋ チーム ${r.TT}点</div>`:''}</div>
+          <div class="gs"><b>${r.score}</b><small>/${r.max}点</small><div>正答率 ${pctS(r.rate)}</div></div></label>`).join('')}
+        <div class="rvh">📘 復習の記録（${logs.length}回）</div>
+        ${logs.length?logs.slice(0,30).map(l=>`<div class="lgrow"><span>${fmtDT(l.at)}</span><span class="t">${esc(l.title)}</span><b>${l.cor}/${l.n}問</b></div>`).join(''):'<div class="hint">まだ復習していません</div>'}`
+        :'<div class="hint" style="margin-top:30px">まだ成績がありません</div>');
+      app.querySelectorAll('[data-r]').forEach(c=>c.onchange=()=>{ c.checked?pick.add(c.dataset.r):pick.delete(c.dataset.r); paint(); });
+      const a=$('#all'); if(a){ a.onclick=()=>{ rs.forEach(r=>pick.add(r.runId)); paint(); }; $('#none').onclick=()=>{ pick.clear(); paint(); }; }
+    } else {
+      const ids=Object.keys(REV).sort((a,b)=>REV[b].at-REV[a].at);
+      const cnt=id=>Object.values(L).filter(l=>l.runId===id).length;
+      frame(ids.length?`<div class="hint" style="margin:4px 0 12px">終わったクイズを、ひとりでもう一度解けます（成績は変わりません）</div>`+ids.map(id=>{ const R=REV[id], g=G[id];
+        return `<div class="gcardS"><div class="gi"><div class="gt2">${esc(R.title)}</div><div class="gd">${fmtDT(R.at)} ・ ${(R.qs||[]).length}問${g?` ・ 本番 ${g.score}/${g.max}点`:' ・ 本番は未受験'}${cnt(id)?` ・ 復習 ${cnt(id)}回`:''}</div></div>
+          <button class="rvgo" data-go="${id}">復習する</button></div>`; }).join(''):'<div class="hint" style="margin-top:30px">復習できるクイズはまだありません</div>');
+      app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>review(b.dataset.go));
+    }
+  }
+  // 復習：1問ずつ解いて、すぐ答え合わせ
+  function review(id){
+    const R=REV[id], QS=(R.qs||[]); let i=0, cor=0, score=0, max=0, sel=[], done=false; const t0=Date.now(), detail=[];
+    const show=()=>{
+      if(i>=QS.length) return finish();
+      const q=QS[i], os=optsList(q), need=(q.ans||[]).length;
+      app.innerHTML=`<div class="s-wrap"><div class="topbar"><span class="pill">復習 ${i+1}<small> / ${QS.length}</small></span><span class="pill pt">${esc(R.title)}</span></div>
+        <div class="qcard"><div class="qtext">${esc(q.text)}</div>${q.img?`<img class="qimg" src="${q.img}" alt="">`:''}</div>
+        ${need>1?`<div class="need">★ ${need}つ選ぼう！</div>`:''}
+        <div id="opts">${os.map(o=>`<button class="opt" data-k="${o.k}" style="background:${COL[o.k]}"><span class="shp">${SHP[o.k]}</span><span class="ot">${esc(o.t)}</span><span class="mk"></span></button>`).join('')}</div>
+        <div class="cfbar"><button class="cfbtn" id="cf" disabled>回答する</button></div><div id="fb"></div>
+        <button class="link" id="quit" style="margin-top:14px">復習をやめる</button></div>`;
+      sel=[]; done=false;
+      const paintSel=()=>{ app.querySelectorAll('.opt').forEach(b=>{ const on=sel.includes(b.dataset.k); b.classList.toggle('sel',on); b.classList.toggle('off',sel.length>0&&!on&&!done); }); $('#cf').disabled=done||sel.length!==need; };
+      app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(done) return; const k=b.dataset.k;
+        if(sel.includes(k)) sel=sel.filter(x=>x!==k); else if(need===1) sel=[k]; else if(sel.length<need) sel=[...sel,k]; paintSel(); });
+      $('#quit').onclick=()=>{ if(confirm('復習をやめますか？（記録は残りません）')) paint(); };
+      $('#cf').onclick=()=>{ if(done) return; done=true;
+        const ok=same(sel, q.ans); if(ok){ cor++; score+=q.pt||10; } max+=q.pt||10; detail.push(ok?1:0);
+        app.querySelectorAll('.opt').forEach(b=>{ const k=b.dataset.k; b.classList.add('lock'); b.classList.toggle('off', !q.ans.includes(k)); if(q.ans.includes(k)) b.querySelector('.mk').textContent='✔'; });
+        $('#cf').classList.add('hide');
+        $('#fb').innerHTML=`<div class="judge ${ok?'good':'bad'}" style="margin:14px 0 8px;font-size:34px">${ok?'⭕ 正解！':'✖ ざんねん'}<small>正解は ${q.ans.join('・')}</small></div>
+          ${q.exp?`<div class="sexp"><b>💡 解説</b>${esc(q.exp)}</div>`:''}<button class="big" id="nx" style="margin-top:12px">${i+1<QS.length?'次の問題 ▶':'結果を見る ▶'}</button>`;
+        $('#nx').onclick=()=>{ i++; show(); }; };
+      paintSel();
+    };
+    const finish=async()=>{
+      app.innerHTML=`<div class="s-wrap wait"><div class="emo">${cor===QS.length?'🏆':'📘'}</div><h2>復習おわり！</h2>
+        <div class="score-grid" style="grid-template-columns:1fr 1fr;margin-top:16px"><div class="sc"><div class="l">正解</div><div class="v">${cor}<small>/${QS.length}問</small></div></div>
+        <div class="sc"><div class="l">得点</div><div class="v">${score}<small>/${max}点</small></div></div></div>
+        <div class="hint" id="svmsg">記録を保存しています…</div><button class="big" id="bk" style="margin-top:16px">一覧に戻る</button></div>`;
+      $('#bk').onclick=()=>{ tab='review'; paint(); };
+      const rec={runId:id, title:R.title, at:Store.TS(), cor, n:QS.length, score, max, rate:QS.length?cor/QS.length:0, sec:Math.round((Date.now()-t0)/1000), d:detail.join('')};
+      try{ await Store.set(`revlog/${KEY}/${sidKey(acc.sid)}/v${uid()}`, rec); const L2=await Store.get(`revlog/${KEY}/${sidKey(acc.sid)}`); L=L2||{}; $('#svmsg').textContent='✓ 記録しました'; }
+      catch(e){ $('#svmsg').textContent='記録できませんでした：'+authMsg(e); }
+    };
+    show();
+  }
+  paint();
+}
+
 /* ---------- 効果音・BGM（教員PCのみ） ---------- */
 const SND = {
   ctx:null, on:true, mode:null, timer:null, step:0, nextT:0, speed:()=>1,
@@ -1237,25 +1526,31 @@ async function Student(){
   const sentKey = () => `${R}:${st.qi}:${st.phase}:${st.startAt||0}`;   // 出題ごとに別キー（前の回答を持ち越さない）
   let sent = lsGet('quiz_sent',!Store.fb) || {};
   const myG = () => (pl[pid]||{}).g || '';
-  let PAIR = false, TITLE = '';
+  let PAIR = false, TITLE = '', ACC = null, RUNID = '';
 
   function askRoom(msg){
+    const stu=Auth.user && isStudentMail(Auth.user.email);
     app.innerHTML=`<div class="s-wrap"><div class="s-logo logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div>
       <div class="wait" style="padding-top:2vh"><div class="emo">🎮</div></div>
       <div class="card"><label>ルーム番号（4けた）</label><input class="f" id="rc" inputmode="numeric" maxlength="4" autocomplete="off">
       <button class="big" id="go">学生として参加</button><div class="msg">${esc(msg||'')}</div></div>
+      <button class="big sec" id="pt">📒 成績・復習</button>
+      ${stu?`<div class="hint" style="margin-top:10px">ログイン中：${esc(lsGet('quiz_lastsid',!Store.fb)||'')} <button class="link" id="lo" style="margin:0 0 0 6px">ログアウト</button></div>`:''}
       <button class="tbtn" id="tlogin">👩‍🏫 Teacher</button></div>`;
     $('#go').onclick=()=>{ R=$('#rc').value.replace(/\D/g,''); start(); };
     $('#rc').onkeydown=e=>{ if(e.key==='Enter') $('#go').click(); };
     $('#tlogin').onclick=teacherLogin;
+    $('#pt').onclick=async()=>{ const a=await studentLogin(); if(a) Portal(a); };
+    const lo=$('#lo'); if(lo) lo.onclick=async()=>{ await Auth.signOut(); askRoom(); };
   }
 
   async function start(){
     if(!/^\d{4}$/.test(R)) return askRoom();
-    const meta = await Store.get(`rooms/${R}/meta`);
+    if(!ACC){ ACC=await studentLogin('ログインしてから参加します。初めての人は、学籍番号を入れて「ログイン」を押すと、パスワードを決める画面になります。'); if(!ACC) return askRoom(); }
+    const meta = await Store.get(`rooms/${R}/meta`).catch(()=>null);
     if(!meta) return askRoom('ルームが見つかりません');
-    PAIR = !!meta.pair; TITLE = meta.title||'';
-    if(me.R===R && me.sid && me.nick && !!me.pair===PAIR) return enter();
+    PAIR = !!meta.pair; TITLE = meta.title||''; RUNID = meta.runId||'';
+    if(me.R===R && me.sid===ACC.sid && me.nick && !!me.pair===PAIR) return enter();
     renderJoin();
   }
 
@@ -1266,10 +1561,10 @@ async function Student(){
     app.innerHTML=`<div class="s-wrap"><div class="s-logo logo">みんなで<b>クイズ</b><span class="demo" style="background:#ffffff22;color:#fff">ROOM ${R}</span></div>
       <div class="card">
         ${PAIR?`<div class="pairnote">👫 2人で1台のスマホを使います</div>
-        <label>学籍番号（1人目）</label><input class="f" id="sid" autocomplete="off" value="${esc(me.sid)}">
+        <label>学籍番号（1人目・ログイン中）</label><input class="f" id="sid" autocomplete="off" value="${esc(ACC.sid)}" readonly>
         <label>学籍番号（2人目）<small style="font-weight:500">　※1人の場合は空欄</small></label><input class="f" id="sid2" autocomplete="off" value="${esc(me.sid2)}">
         <label>ペアネーム</label><input class="f" id="nk" maxlength="12" autocomplete="off" value="${esc(me.nick)}">`
-        :`<label>学籍番号</label><input class="f" id="sid" autocomplete="off" value="${esc(me.sid)}">
+        :`<label>学籍番号（ログイン中）</label><input class="f" id="sid" autocomplete="off" value="${esc(ACC.sid)}" readonly>${ACC.name?`<div class="mnote" style="margin:-8px 0 12px">${esc(ACC.name)} さん</div>`:''}
         <label>ニックネーム</label><input class="f" id="nk" maxlength="12" autocomplete="off" value="${esc(me.nick)}">`}
         <div class="lbl">アバター</div><div class="avs" id="avs">${AVATARS.map(a=>`<button type="button" data-a="${a}" class="${a===av?'on':''}">${a}</button>`).join('')}</div>
         <button class="big" id="go">参加する！</button><div class="msg" id="msg"></div>
@@ -1311,13 +1606,15 @@ async function Student(){
     document.body.classList.toggle('playing', st.phase==='indiv'||st.phase==='group');
     let v;
     if(st.phase==='lobby') v='wait';
+    else if(st.phase==='paused') v='paused';
     else if(st.phase==='groups' || (st.needG!==false && !myG() && st.phase!=='final')) v='groups';
     else if((st.phase==='indiv'||st.phase==='group') && curQ()) v='q:'+sentKey();
     else if(st.phase==='final') v='final:'+(res[st.qi]?1:0);
     else if(st.phase==='reveal'||st.phase==='rank') v='res:'+sentKey()+':'+(res[st.qi]?1:0);
     else v='wait';
     if(v!==view){ view=v;
-      if(v==='wait') renderWait(); else if(v==='groups') renderGroups(); else if(v.startsWith('q:')) renderQ(); else if(v.startsWith('final')) renderFinal(); else if(st.phase==='rank') renderRankS(); else renderRes();
+      if(v==='paused') app.innerHTML=`<div class="s-wrap wait"><div class="emo">⏸</div><h2>クイズは中断しました</h2><p>次回の授業で、続きから再開します。<br>先生が新しいルーム番号を表示したら、もう一度参加してね。</p><button class="link" onclick="location.href=BASE_URL">ホームに戻る</button></div>`;
+      else if(v==='wait') renderWait(); else if(v==='groups') renderGroups(); else if(v.startsWith('q:')) renderQ(); else if(v.startsWith('final')) renderFinal(); else if(st.phase==='rank') renderRankS(); else renderRes();
     } else if(v==='wait' && soft) renderWait();
     else if(v==='groups') paintGroups();
     else if(v.startsWith('q:')) paint();
@@ -1331,7 +1628,7 @@ async function Student(){
       ${myG()?`<p style="margin-top:18px;font-weight:800">グループ「${esc(gname())}」</p>
       <div class="mates">${ms.map(m=>`<span class="mate">${esc(m.av)} ${esc(m.n)}</span>`).join('')}</div>`:''}
       ${me.sid2?`<p style="opacity:.7;font-size:14px">学籍番号 ${esc(me.sid)} ・ ${esc(me.sid2)}</p>`:''}
-      ${st.phase==='lobby'?`<button class="link" id="chg">${PAIR?'学籍番号・ペアネーム':'学籍番号・ニックネーム'}を変更する</button>`:''}</div>`;
+      ${st.phase==='lobby'?`<button class="link" id="chg">${PAIR?'ペア相手・ペアネーム':'ニックネーム'}を変更する</button>`:''}</div>`;
     const c=$('#chg'); if(c) c.onclick=()=>{ subs.forEach(u=>u()); subs=[]; view='join'; renderJoin(); };
   }
 
@@ -1542,7 +1839,11 @@ async function Student(){
 
   // 全問終了後：問題・正解・解説の復習とダウンロード
   async function loadReview(){
-    const [qq, rr]=await Promise.all([Store.get(`rooms/${R}/q`), Store.get(`rooms/${R}/res`)]);
+    let [qq, rr]=await Promise.all([Store.get(`rooms/${R}/q`), Store.get(`rooms/${R}/res`)]);
+    // 中断・再開した授業でも全問をふりかえれるよう、公開された問題（先生が最終結果を出した時点で保存）を優先
+    for(let t=0; RUNID && t<6; t++){ const pr=await Store.get(`pub/${KEY}/rev/${RUNID}`).catch(()=>null);
+      if(pr&&pr.qs){ qq={}; pr.qs.forEach((q,i)=>{ qq[i]={text:q.text, img:q.img, opts:optsList(q), need:(q.ans||[]).length, pt:q.pt}; }); break; }
+      await new Promise(r=>setTimeout(r,700)); }
     const out=[];
     for(let i=0;i<(st.total||0);i++){ const Q=(qq||{})[i], X=(rr||{})[i]; if(Q&&X) out.push({i,Q,X}); }
     return out;
@@ -1645,6 +1946,7 @@ async function Teacher(){
         <button class="side-btn" id="nset">＋ 新しい問題セット</button>
         <div class="side-sm"><button id="dup">複製</button><button id="del">削除</button><button id="exp">書き出し</button></div>
         <div class="side-sm"><label>📥 ファイルから取り込み<input type="file" id="imp" accept=".csv,.json,.txt" hidden></label><button id="tpl">ひな形CSV</button></div>
+        <button class="side-btn gbbtn" id="gbo">📒 成績管理（成績・名簿・チーム・復習）</button>
         <div class="side-sm"><button id="pwc">🔑 パスワード変更</button><button id="lgo">🚪 ログアウト</button></div>
         <div style="font-size:11px;opacity:.6;margin-top:8px;line-height:1.5">CSV・JSONファイルを画面にドロップしても取り込めます</div>
       </aside>
@@ -1654,27 +1956,22 @@ async function Teacher(){
         <div class="pts">配点は各問題で選択（予想問題 1点 ／ ミニクイズ 5点 ／ クイズ 10点）　不正解・未回答は 0点（制限時間内に「回答する」で確定した答えだけを採点）</div>
         <div id="qs"></div>
       </main>
-      <div class="startbar"><div style="flex:1;min-width:0"><div class="runsel" id="lecsel"></div><div class="err" id="err"></div></div><button class="startbtn" id="start">▶ このセットで授業を始める</button></div>
+      <div class="startbar"><div style="flex:1;min-width:0"><div class="runsel" id="lecsel"></div><div class="err" id="err"></div></div><button class="startbtn resbtn hide" id="resumeRun"></button><button class="startbtn" id="start">▶ このセットで授業を始める</button></div>
     </div>`;
     paintSide(); paintSet();
     loadRunlog().then(()=>{ if(histView) showHistory(histView); });
     $('#nset').onclick=async()=>{ const id='s'+uid(); sets[id]={title:'新しい問題セット',lateRate:50,updated:Date.now(),qs:[]}; cur=id; await Store.set(`${BANK}/sets/${id}`,sets[id]); editor(); setTimeout(()=>$('#ttl').select(),50); };
     $('#dup').onclick=async()=>{ const id='s'+uid(); sets[id]=clone(sets[cur]); sets[id].title+='（コピー）'; cur=id; await Store.set(`${BANK}/sets/${id}`,sets[id]); editor(); };
     $('#del').onclick=async()=>{ if(Object.keys(sets).length<=1) return toast('最後の1セットは削除できません'); if(!confirm(`「${sets[cur].title}」を削除しますか？（実施履歴も削除されます）`)) return;
-      for(const r of runsOf(cur)){ await Store.set(`${BANK}/runres/${r.id}`, null); }
+      for(const r of runsOf(cur)){ await Store.set(`${BANK}/runres/${r.id}`, null); await dropRunGrades(r.id); }
       await Store.set(`${BANK}/runlog/${cur}`, null);
       await Store.set(`${BANK}/sets/${cur}`,null); delete sets[cur]; cur=Object.keys(sets)[0]; histView=null; editor(); };
     $('#exp').onclick=()=>download(`${sets[cur].title}.json`, JSON.stringify(sets[cur],null,1), 'application/json');
     $('#imp').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importFile(f); };
-    $('#pwc').onclick=async()=>{
-      const v=await askModal('パスワード変更', ['現在のパスワード','新しいパスワード（4文字以上）','新しいパスワード（確認）'], '変更する');
-      if(!v) return;
-      if(!(await checkPw(v[0]))) return toast('現在のパスワードが違います');
-      if(v[1].length<4) return toast('新しいパスワードは4文字以上にしてください');
-      if(v[1]!==v[2]) return toast('確認用のパスワードが一致しません');
-      await setPw(v[1]); toast('パスワードを変更しました');
-    };
-    $('#lgo').onclick=()=>{ try{ sessionStorage.removeItem('quiz_teacher'); }catch(e){} location.href=BASE_URL; };
+    $('#pwc').onclick=()=>modalLoop('パスワード変更', [{label:'現在のパスワード',type:'password'},{label:'新しいパスワード（6文字以上）',type:'password'},{label:'新しいパスワード（確認）',type:'password'}], '変更する', '',
+      async v=>{ if(v[1].length<6) throw 'パスワードは6文字以上にしてください'; if(v[1]!==v[2]) throw '確認用のパスワードが一致しません'; await Auth.changePw(v[0], v[1]); toast('パスワードを変更しました'); });
+    $('#gbo').onclick=()=>gradebook('grades');
+    $('#lgo').onclick=async()=>{ try{ sessionStorage.removeItem('quiz_teacher'); }catch(e){} await Auth.signOut(); location.href=BASE_URL; };
     $('#tpl').onclick=()=>download('クイズ取り込み_ひな形.csv', '\ufeff'+toCSV(TEMPLATE_ROWS), 'text/csv;charset=utf-8');
     const mainEl=document.querySelector('.ed main');
     mainEl.ondragover=e=>{ if(e.dataTransfer.types.includes('Files') && !e.target.closest('.imgz')){ e.preventDefault(); mainEl.classList.add('drop'); } };
@@ -1689,6 +1986,9 @@ async function Teacher(){
       $('#lecsel').querySelectorAll('button').forEach(b=>b.onclick=()=>{ st.lecMode=b.dataset.lec; delete st.runMode; delete st.joinMode; saveSoon(); paintLec(); }); };
     paintLec();
     if(host) $('#resume').onclick=()=>classroom(host.R, host.set);
+    const paintResume=()=>{ const r=runsOf(cur).find(x=>x.paused&&!x.fin), b=$('#resumeRun'); if(!b) return;
+      b.classList.toggle('hide', !r); if(r){ b.textContent=`⏯ 続きから再開（第${(r.next||0)+1}問から）`; b.title=`${fmtDT(r.at)} に始めて中断した授業`; b.onclick=()=>resumeClass(r); } };
+    paintResume(); loadRunlog().then(paintResume);
   }
   async function importFile(f){
     try{
@@ -1759,7 +2059,7 @@ async function Teacher(){
       saveRows(b.dataset.c, d.res, !!r.pair, r.title, r.at); });
     main.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{ const r=rs.find(x=>x.id===b.dataset.d);
       if(!confirm(`${fmtDT(r.at)} の実施記録を削除しますか？（元に戻せません）`)) return;
-      await Store.set(`${BANK}/runlog/${id}/${r.id}`, null); await Store.set(`${BANK}/runres/${r.id}`, null);
+      await Store.set(`${BANK}/runlog/${id}/${r.id}`, null); await Store.set(`${BANK}/runres/${r.id}`, null); await dropRunGrades(r.id);
       delete (runlog[id]||{})[r.id]; showHistory(id); toast('削除しました'); });
   }
   function renderRunDetail(box, r, d){
@@ -1886,23 +2186,44 @@ async function Teacher(){
     if(er.length){ $('#err').textContent=er.slice(0,3).join(' ／ ')+(er.length>3?` ほか${er.length-3}件`:''); return; }
     SND.init();
     let R;
-    for(let i=0;i<20;i++){ R=String(1000+Math.floor(Math.random()*9000)); const m=await Store.get(`rooms/${R}/meta`); if(!m || Store.now()-(m.created||0)>12*3600e3) break; }
+    R=await pickRoom();
     const lec=lecOf(s), pair=lec==='pair', runMode=pair?'i':lec, needG=s.qs.some(q=>(runMode||q.mode||'ig')!=='i');
-    const runId='r'+uid();
-    await Store.set(`rooms/${R}`, {meta:{title:s.title, total:s.qs.length, runMode, pair, lec, needG, runId, setId:cur, created:Store.TS()}, st:{phase:'lobby', qi:-1, total:s.qs.length, needG}});
+    const runId='r'+uid(), at=Date.now();
+    await Store.set(`rooms/${R}`, {meta:{title:s.title, total:s.qs.length, runMode, pair, lec, needG, runId, setId:cur, at, start:0, k:KEY, created:Store.TS()}, st:{phase:'lobby', qi:-1, total:s.qs.length, needG}});
     // 実施履歴（ルーム番号が再利用されても残るよう、別の場所に保存）
-    await Store.set(`${BANK}/runlog/${cur}/${runId}`, {at:Date.now(), R, title:s.title, total:s.qs.length, lec, pair, needG, nP:0, nH:0, done:0, fin:false});
+    await Store.set(`${BANK}/runres/${runId}/full`, s.qs);   // 中断・再開でも同じ問題で続けられるよう、問題をそのまま保存
+    await Store.set(`${BANK}/runlog/${cur}/${runId}`, {at, R, title:s.title, total:s.qs.length, lec, pair, needG, nP:0, nH:0, done:0, fin:false});
     await Store.set(`${BANK}/runres/${runId}/qs`, s.qs.map(q=>({text:q.text, opts:q.opts, ans:q.ans, kind:q.kind||kindOf(q), mode:(runMode||q.mode||'ig'), pt:q.pt||10})));
     lsSet('quiz_host', {R, set:cur});
     classroom(R, cur);
   }
 
+  // 空いているルーム番号（12時間以上前の自分のルームは再利用）
+  async function pickRoom(){ let R;
+    for(let i=0;i<30;i++){ R=String(1000+Math.floor(Math.random()*9000)); const m=await Store.get(`rooms/${R}/meta`).catch(()=>({})); if(!m || (m.k===KEY && Store.now()-(m.created||0)>12*3600e3)) break; }
+    return R; }
+  // 中断した授業を、新しいルームで続きから再開
+  async function resumeClass(run){
+    const rr=(await Store.get(`${BANK}/runres/${run.id}`))||{};
+    if(!rr.full){ return toast('この授業の問題が保存されていないため再開できません'); }
+    SND.init();
+    const R=await pickRoom(), pair=!!run.pair, lec=run.lec||'', runMode=pair?'i':lec, qs=rr.full, needG=qs.some(q=>(runMode||q.mode||'ig')!=='i');
+    await Store.set(`rooms/${R}`, {meta:{title:run.title, total:qs.length, runMode, pair, lec, needG, runId:run.id, setId:cur, at:run.at, start:run.next||0, resumed:true, k:KEY, created:Store.TS()},
+      st:{phase:'lobby', qi:-1, total:qs.length, needG}, res:rr.res||{}});
+    await Store.update(`${BANK}/runlog/${cur}/${run.id}`, {paused:false, R, parts:(run.parts||1)+1});
+    lsSet('quiz_host', {R, set:cur}); classroom(R, cur);
+  }
+
   /* ---------------- 授業（プロジェクター） ---------------- */
   async function classroom(R, setId){
     const S = sets[setId]; if(!S){ lsSet('quiz_host',null); return editor(); }
-    const QS = S.qs;
+    const meta0 = await Store.get(`rooms/${R}/meta`).catch(()=>null);
+    const QS = (meta0 && meta0.runId && await Store.get(`${BANK}/runres/${meta0.runId}/full`)) || S.qs;   // 授業開始時の問題で進める
     const ptOf = q => q.pt||10;
-    const meta = await Store.get(`rooms/${R}/meta`); if(!meta){ lsSet('quiz_host',null); return editor(); }
+    const meta = meta0; if(!meta){ lsSet('quiz_host',null); return editor(); }
+    const START = meta.start||0, INFO = {title:meta.title, setId:meta.setId, runId:meta.runId, at:meta.at||Date.now(), total:QS.length};
+    // 一度登録したチームは、教員がリセット・変更するまで引き継ぐ
+    let TEAMS=(await Store.get(`${BANK}/teams`))||{}, TOF=(await Store.get(`${BANK}/teamOf`))||{};
     const runMode = meta.runMode||'', modeOf = q => runMode || q.mode || 'ig';
     const needG = QS.some(q=>modeOf(q)!=='i');
     const hasT = QS.some(q=>modeOf(q)==='it');   // 個人＋チーム の問題を含む
@@ -1921,17 +2242,28 @@ async function Teacher(){
         <button class="tool" id="bExt60">＋1分</button>
         <button class="tool" id="bClose" style="background:#f43f5e55">⏹ 回答締切</button>
         <button class="tool" id="bCsv">⬇ 成績</button>
+        <button class="tool" id="bPause">⏸ 中断</button>
         <button class="tool" id="bEnd">🏠 エディタへ</button>
         <button class="nextbtn" id="next">スタート ▶</button>
       </footer></div>`;
     const main=$('#main'), next=$('#next');
     const subs=[
       Store.on(`rooms/${R}/st`, v=>{ if(v){ st=v; watchAns(); render(); } }),
-      Store.on(`rooms/${R}/pl`, v=>{ pl=v||{}; render(true); }),
-      Store.on(`rooms/${R}/gr`, v=>{ gr=v||{}; render(true); }),
+      Store.on(`rooms/${R}/pl`, v=>{ pl=v||{}; syncTeams(); render(true); }),
+      Store.on(`rooms/${R}/gr`, v=>{ gr=v||{}; syncTeams(); render(true); }),
       Store.on(`rooms/${R}/res`, v=>{ res=v||{}; render(); }),
       Store.on(`rooms/${R}/tm`, v=>{ tm=v||{}; })
     ];
+    function syncTeams(){
+      if(!needG) return;
+      const upR={}, upB={};
+      Object.keys(pl).forEach(k=>{ const p=pl[k], sk=sidKey(p.sid||'');
+        if(!p.g){ const tg=TOF[sk]; if(tg && TEAMS[tg]){ if(!gr[tg]) upR[`gr/${tg}`]={name:TEAMS[tg].name, c:TEAMS[tg].c||0}; upR[`pl/${k}/g`]=tg; } }
+        else if(gr[p.g]){ [p.sid,p.sid2].filter(Boolean).forEach(x=>{ const kk=sidKey(x); if(TOF[kk]!==p.g){ TOF[kk]=p.g; upB[`teamOf/${kk}`]=p.g; } });
+          if(!TEAMS[p.g]){ TEAMS[p.g]={name:gr[p.g].name, c:gr[p.g].c||0}; upB[`teams/${p.g}`]=TEAMS[p.g]; } } });
+      if(Object.keys(upR).length) Store.update(`rooms/${R}`, upR).catch(()=>{});
+      if(Object.keys(upB).length) Store.update(BANK, upB).catch(()=>{});
+    }
     function watchAns(){ if(st.qi<0||st.qi===ansQi) return; ansQi=st.qi; if(ansSub) ansSub(); ansSub=Store.on(`rooms/${R}/ans/${st.qi}`, v=>{ ans=v||{}; render(true); }); }
 
     const groupIds = () => Object.keys(gr).sort((a,b)=>(gr[a].c||0)-(gr[b].c||0));
@@ -1949,12 +2281,13 @@ async function Teacher(){
       $('#bExt60').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bClose').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bBack').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
+      $('#bPause').classList.toggle('hide', st.phase==='final'||st.phase==='paused');
       document.body.classList.toggle('playing', st.phase==='indiv'||st.phase==='group');
       const v=[st.phase, st.qi, (st.phase==='reveal'||st.phase==='rank'||st.phase==='final')&&res[st.qi]?1:0].join(':');
       if(v!==view){ view=v;
         if(!(st.phase==='indiv'||st.phase==='group')) SND.stopBgm();
         next.classList.remove('pulse'); main.classList.remove('hasexp');
-        ({lobby:renderLobby, groups:renderLobby, indiv:renderQ, group:renderQ, reveal:renderReveal, rank:renderRank, final:renderFinal})[st.phase]();
+        ({lobby:renderLobby, groups:renderLobby, indiv:renderQ, group:renderQ, reveal:renderReveal, rank:renderRank, final:renderFinal, paused:()=>{ main.innerHTML='<div class="ptitle" style="margin-top:20vh">⏸ 中断しました</div>'; }}[st.phase]||(()=>{}))();
       } else if(soft){
         if(st.phase==='lobby'||st.phase==='groups') paintLobby();
         if(st.phase==='indiv'||st.phase==='group') paintLive();
@@ -2121,6 +2454,7 @@ async function Teacher(){
         const P=Object.values(r.P||{});
         await Store.set(`${BANK}/runres/${meta.runId}/res/${st.qi}`, r);
         await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {done:st.qi+1, nP:P.length, nH:P.reduce((x,p)=>x+(p.sid2?2:1),0)});
+        try{ await writeGrades(INFO, QS, {...res, [st.qi]:r}, false); }catch(e){ toast('成績の記録に失敗しました：'+authMsg(e)); }
       }
     }
     const answering = () => st.phase==='indiv'||st.phase==='group';
@@ -2133,15 +2467,18 @@ async function Teacher(){
         const q=QS[st.qi];
         allDone=false;
         if(st.phase==='lobby'){ if(!Object.keys(pl).length && !confirm(needG?'まだ誰も参加していません。グループ登録に進みますか？':'まだ誰も参加していません。始めますか？')){ busy=false; next.disabled=false; return; }
-          if(needG) await Store.update(`rooms/${R}/st`, {phase:'groups'}); else await startQ(0); }
+          const ks=Object.keys(pl), allIn=ks.length && ks.every(k=>pl[k].g && gr[pl[k].g]);   // 前回のチームで全員そろっていれば登録画面を省略
+          if(needG && !allIn) await Store.update(`rooms/${R}/st`, {phase:'groups'}); else await startQ(START); }
         else if(st.phase==='groups'){ const none=Object.keys(pl).filter(k=>!pl[k].g||!gr[pl[k].g]).length;
           if(none && !confirm(`グループ未所属の学生が ${none} 人います。始めますか？（あとからグループを選べます）`)){ busy=false; next.disabled=false; return; }
-          await startQ(0); }
+          await startQ(START); }
         else if(st.phase==='indiv' && (modeOf(q)==='ig'||modeOf(q)==='it')){ const s=Store.now()+1800, e=s+q.tg*1000;
           await Store.update(`rooms/${R}`, {st:{...st, phase:'group', startAt:s, endAt:e, limit:q.tg, cd:false}, [`tm/${st.qi}/ge`]:e, [`tm/${st.qi}/gs`]:s}); }
         else if(st.phase==='indiv' || st.phase==='group') await revealNow();
         else if(st.phase==='reveal') await Store.update(`rooms/${R}/st`, {phase:'rank'});
-        else if(st.phase==='rank'){ if(st.qi+1<QS.length) await startQ(st.qi+1); else { await Store.update(`rooms/${R}/st`, {phase:'final'}); if(meta.runId) await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {fin:true}); } }
+        else if(st.phase==='rank'){ if(st.qi+1<QS.length) await startQ(st.qi+1); else { await Store.update(`rooms/${R}/st`, {phase:'final'});
+          if(meta.runId){ await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {fin:true, paused:false});
+            try{ await writeGrades(INFO, QS, res, true); await publishReview(meta.runId, meta.title, INFO.at, meta.setId, QS); }catch(e){ toast('成績の記録に失敗しました：'+authMsg(e)); } } } }
       }catch(e){ toast('エラー：'+(e.message||e)); }
       busy=false; next.disabled=false;
     }
@@ -2243,6 +2580,19 @@ async function Teacher(){
       busy=false; next.disabled=false;
     };
     $('#bCsv').onclick=()=>{ csv('indiv'); if(needG) setTimeout(()=>csv('group'),500); setTimeout(()=>csv('log'),1000); };
+    // ⏸ 中断：答え合わせが済んだところまでを保存し、次回「続きから再開」
+    $('#bPause').onclick=async()=>{ if(busy||st.phase==='final') return;
+      const nq=Object.keys(res).filter(k=>res[k]).length;
+      if(!confirm(`授業を中断します。\n答え合わせが済んだ ${nq} 問までの成績を保存し、次回はエディタの「続きから再開」で第${nq+1}問から始められます。`)) return;
+      busy=true;
+      try{ const up={st:{phase:'paused', qi:-1, total:QS.length, needG}};
+        if(answering()){ up[`ans/${st.qi}`]=null; up[`tm/${st.qi}`]=null; up[`q/${st.qi}`]=null; }
+        await Store.update(`rooms/${R}`, up);
+        if(meta.runId){ await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {paused:true, next:nq, pausedAt:Date.now()}); if(nq) await writeGrades(INFO, QS, res, false); }
+        lsSet('quiz_host', null); clearInterval(timer); subs.forEach(u=>u()); if(ansSub) ansSub(); document.removeEventListener('keydown', onKey); countdownOverlay(-9999); SND.stopBgm();
+        toast('中断しました。次回は「続きから再開」から始められます'); busy=false; editor();
+      }catch(e){ busy=false; toast('エラー：'+authMsg(e)); }
+    };
     $('#bEnd').onclick=()=>{
       if(st.phase!=='final' && !confirm('エディタに戻ります。授業は「授業に戻る」から再開できます。')) return;
       if(st.phase==='final') lsSet('quiz_host', null);
@@ -2250,6 +2600,184 @@ async function Teacher(){
       editor();
     };
   }
+
+
+  /* ---------------- 成績管理（教員） ---------------- */
+  let gbTab='grades', gbPick=null, gbQ='', gbSeq=0, gbAdding=false;
+  // 以前の実施分も成績に反映（1回だけ）
+  async function syncGrades(){
+    runlog=(await Store.get(`${BANK}/runlog`))||{};
+    const done=(await Store.get(`${BANK}/gsync`))||{};
+    for(const setId of Object.keys(runlog)){ for(const rid of Object.keys(runlog[setId]||{})){
+      const r=runlog[setId][rid]; if(done[rid] || !r || !r.done) continue;
+      const rr=await Store.get(`${BANK}/runres/${rid}`); if(!rr||!rr.res) continue;
+      const qs=rr.full||rr.qs||[];
+      await writeGrades({title:r.title, setId, runId:rid, at:r.at, cls:r.cls, total:r.total}, qs, rr.res, !!r.fin);
+      if(r.fin) await publishReview(rid, r.title, r.at, setId, qs);
+      await Store.set(`${BANK}/gsync/${rid}`, true);
+    } }
+  }
+  async function publishReview(runId, title, at, setId, qs){
+    const cur=(sets[setId]||{}).qs||[];
+    await Store.set(`pub/${KEY}/rev/${runId}`, {title, at, setId, qs:qs.map(q=>{ const m=cur.find(c=>c.text===q.text)||{};
+      return {text:q.text||'', img:q.img||m.img||'', opts:q.opts||[], ans:q.ans||[], exp:q.exp||m.exp||'', pt:q.pt||10, kind:q.kind||kindOf(q)}; })});
+  }
+  async function gradebook(tab){
+    if(tab) gbTab=tab;
+    document.body.classList.remove('playing'); SND.stopBgm();
+    app.innerHTML=`<div class="gb"><header class="gbh"><button class="gbback" id="gbk">← 問題エディタ</button><div class="gbt">📒 成績管理</div>
+      <nav class="gbtabs">${[['grades','📊 成績一覧'],['roster','👤 名簿・アカウント'],['teams','👥 チーム'],['reviews','📘 復習記録']].map(([k,t])=>`<button data-t="${k}" class="${gbTab===k?'on':''}">${t}</button>`).join('')}</nav></header>
+      <main class="gbm" id="gbm"><div class="hint" style="padding:30px">読み込み中…</div></main></div>`;
+    $('#gbk').onclick=()=>editor();
+    app.querySelectorAll('.gbtabs button').forEach(b=>b.onclick=()=>gradebook(b.dataset.t));
+    const m=$('#gbm');
+    try{ if(gbTab==='grades') await syncGrades(); }catch(e){ console.error(e); }
+    let D; const my=++gbSeq;
+    try{ D=await gbLoad(); if(my!==gbSeq || !$('#gbm')) return; }catch(e){ m.innerHTML=`<div class="hint" style="padding:30px">読み込めませんでした：${esc(authMsg(e))}</div>`; return; }
+    ({grades:gbGrades, roster:gbRoster, teams:gbTeams, reviews:gbReviews})[gbTab](m, D);
+  }
+  async function gbLoad(){
+    const [G,RO,AC,LG,TM,TO]=await Promise.all([`grades/${KEY}`,`roster/${KEY}`,`acct/${KEY}`,`revlog/${KEY}`,`${BANK}/teams`,`${BANK}/teamOf`].map(p=>Store.get(p)));
+    const D={G:G||{}, RO:RO||{}, AC:AC||{}, LG:LG||{}, TM:TM||{}, TO:TO||{}};
+    const tests={}; Object.values(D.G).forEach(byRun=>Object.values(byRun||{}).forEach(g=>{ if(!tests[g.runId]) tests[g.runId]={runId:g.runId, title:g.title, at:g.at, setId:g.setId, fin:g.fin}; else if(g.fin) tests[g.runId].fin=true; }));
+    D.tests=Object.values(tests).sort((a,b)=>a.at-b.at);
+    D.tests.forEach(t=>{ const r=(runlog[t.setId]||{})[t.runId]; t.cls=r&&r.cls||''; });
+    const ids=new Set([...Object.keys(D.RO), ...Object.keys(D.G)]);
+    D.studs=[...ids].map(k=>{ const g=D.G[k]||{}, any=Object.values(g)[0]||{}; return {k, sid:(D.RO[k]&&D.RO[k].sid)||any.sid||k, name:(D.RO[k]&&D.RO[k].name)||'', g, logs:Object.values(D.LG[k]||{}).sort((a,b)=>b.at-a.at)}; })
+      .sort((a,b)=>String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
+    return D;
+  }
+  const gbFilter = s => !gbQ || (s.sid+' '+s.name).toLowerCase().includes(gbQ.toLowerCase());
+  function gbAvg(s, picked){ const gs=picked.map(t=>s.g[t.runId]).filter(Boolean);
+    return {n:gs.length, sc:gs.length?r1(gs.reduce((a,g)=>a+g.score,0)/gs.length):null, rt:gs.length?gs.reduce((a,g)=>a+g.rate,0)/gs.length:null,
+      pr:gs.length?gs.reduce((a,g)=>a+(g.max?g.score/g.max:0),0)/gs.length:null}; }
+
+  function gbGrades(m, D){
+    if(!gbPick) gbPick=new Set(D.tests.map(t=>t.runId));
+    D.tests.forEach(t=>{ if(!gbPick.known) gbPick.known=new Set(); if(!gbPick.known.has(t.runId)){ gbPick.known.add(t.runId); gbPick.add(t.runId); } });
+    const picked=D.tests.filter(t=>gbPick.has(t.runId));
+    const rows=D.studs.filter(gbFilter);
+    const tName=t=>`${fmtD(t.at)}<br>${esc(t.title.length>14?t.title.slice(0,14)+'…':t.title)}${t.cls?`<br><small>${esc(t.cls)}</small>`:''}${t.fin?'':'<br><small class="tagp">途中</small>'}`;
+    m.innerHTML=`<div class="gbbar"><input class="gbq" id="gbq" placeholder="学籍番号・氏名で絞り込み" value="${esc(gbQ)}">
+        <span class="gbinfo">テスト ${D.tests.length}件中 <b>${picked.length}</b>件を選択（見出しのチェックで平均の対象を選びます）</span>
+        <button id="pa">すべて選択</button><button id="pn">選択を外す</button><button class="pri" id="gx">⬇ Excel</button></div>
+      ${D.tests.length||D.studs.length?`<div class="gbwrap"><table class="gbtab"><thead><tr><th class="st">学籍番号</th><th class="st2">氏名</th><th>受験数</th><th class="avg">平均素点</th><th class="avg">平均正答率</th><th>復習</th>
+        ${D.tests.map(t=>`<th class="tc ${gbPick.has(t.runId)?'':'off'}"><label><input type="checkbox" data-t="${t.runId}" ${gbPick.has(t.runId)?'checked':''}>${tName(t)}</label></th>`).join('')}</tr></thead>
+        <tbody>${rows.map(s=>{ const a=gbAvg(s,picked);
+          return `<tr><td class="st"><button class="lnk" data-s="${s.k}">${esc(s.sid)}</button></td><td class="st2">${esc(s.name)||'<span class="mut">（名簿外）</span>'}</td><td class="n">${a.n}</td>
+            <td class="n avg">${a.sc??'—'}</td><td class="n avg">${pctS(a.rt)}</td><td class="n">${s.logs.length||''}</td>
+            ${D.tests.map(t=>{ const g=s.g[t.runId]; return `<td class="n ${gbPick.has(t.runId)?'':'off'}">${g?`<b>${g.score}</b><small>/${g.max}</small><br><span class="rt" style="${rtCol(g.rate)}">${pctS(g.rate)}</span>`:'<span class="mut">—</span>'}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
+        <div class="gbnote">素点＝得点の合計（個人＋チームの問題は合算）。正答率＝本人が正解した問題の割合。セルは「素点／満点」と正答率。学籍番号を押すと個人の詳細と復習記録を表示します。</div>`
+      :'<div class="hint" style="padding:30px">まだ成績がありません。授業で答え合わせをすると、自動で記録されます。</div>'}`;
+    const q=$('#gbq'); q.oninput=()=>{ gbQ=q.value; const pos=q.selectionStart; gbGrades(m,D); const q2=$('#gbq'); q2.focus(); q2.setSelectionRange(pos,pos); };
+    m.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{ c.checked?gbPick.add(c.dataset.t):gbPick.delete(c.dataset.t); gbGrades(m,D); });
+    $('#pa').onclick=()=>{ D.tests.forEach(t=>gbPick.add(t.runId)); gbGrades(m,D); };
+    $('#pn').onclick=()=>{ D.tests.forEach(t=>gbPick.delete(t.runId)); gbGrades(m,D); };
+    m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>gbDetail(D, D.studs.find(s=>s.k===b.dataset.s)));
+    $('#gx').onclick=()=>gbExcel(D, picked);
+  }
+  const rtCol = r => r==null?'':r>=.8?'background:#dcfce7':r>=.5?'background:#fef9c3':'background:#fee2e2';
+  function gbDetail(D, s){
+    const gs=Object.values(s.g).sort((a,b)=>a.at-b.at);
+    const md=document.createElement('div'); md.className='modal';
+    md.innerHTML=`<div class="card wide"><h3>${esc(s.sid)}　${esc(s.name)}</h3>
+      <div class="hsec">試験の成績（${gs.length}件）</div>
+      <div class="hwrap"><table class="htab"><tr><th>実施日時</th><th>クイズ</th><th>素点</th><th>得点率</th><th>正答率</th><th>個人</th><th>チーム</th><th>順位</th></tr>
+      ${gs.map(g=>`<tr><td>${fmtDT(g.at)}</td><td>${esc(g.title)}${g.fin?'':' <small class="tagp">途中</small>'}</td><td class="n"><b>${g.score}</b>/${g.max}</td><td class="n">${pctS(g.max?g.score/g.max:null)}</td><td class="n">${pctS(g.rate)}</td>
+        <td class="n">${g.T}</td><td class="n">${g.TT||(g.GT!=null?`<small>G ${g.GT}</small>`:'')}</td><td class="n">${g.rank?`${g.rank}/${g.nP}`:''}</td></tr>`).join('')||'<tr><td colspan="8">なし</td></tr>'}</table></div>
+      <div class="hsec">復習の記録（${s.logs.length}回）</div>
+      <div class="hwrap"><table class="htab"><tr><th>日時</th><th>クイズ</th><th>正解</th><th>得点</th><th>所要時間</th></tr>
+      ${s.logs.map(l=>`<tr><td>${fmtDT(l.at)}</td><td>${esc(l.title)}</td><td class="n">${l.cor}/${l.n}</td><td class="n">${l.score}/${l.max}</td><td class="n">${l.sec?Math.round(l.sec/60*10)/10+'分':''}</td></tr>`).join('')||'<tr><td colspan="5">まだ復習していません</td></tr>'}</table></div>
+      <div class="row" style="margin-top:14px"><button class="big" id="dx">閉じる</button></div></div>`;
+    document.body.appendChild(md);
+    md.querySelector('#dx').onclick=()=>md.remove(); md.onclick=e=>{ if(e.target===md) md.remove(); };
+  }
+  async function gbExcel(D, picked){
+    try{ await anLib('xl'); }catch(e){ return toast('Excelの部品を読み込めませんでした'); }
+    const wb=new ExcelJS.Workbook(), F={name:'Yu Gothic',size:10}, HF={name:'Yu Gothic',size:10,bold:true,color:{argb:'FFFFFFFF'}}, HB={type:'pattern',pattern:'solid',fgColor:{argb:'FF3A2690'}};
+    const sheet=(name, head, rows, widths, fmts)=>{ const ws=wb.addWorksheet(name,{views:[{state:'frozen',xSplit:2,ySplit:1}]});
+      ws.addRow(head).eachCell(c=>{ c.font=HF; c.fill=HB; c.alignment={wrapText:true,vertical:'middle',horizontal:'center'}; }); ws.getRow(1).height=42;
+      rows.forEach(r=>ws.addRow(r).eachCell(c=>{ c.font=F; }));
+      head.forEach((h,i)=>{ ws.getColumn(i+1).width=widths[i]||10; if(fmts&&fmts[i]) ws.getColumn(i+1).numFmt=fmts[i]; });
+      return ws; };
+    const studs=D.studs.filter(gbFilter);
+    const head=['学籍番号','氏名','受験数（選択中）','平均素点','平均正答率','平均得点率','復習回数',...picked.flatMap(t=>[`${fmtD(t.at)} ${t.title}\n素点`,'満点','正答率'])];
+    sheet('成績一覧', head, studs.map(s=>{ const a=gbAvg(s,picked); return [s.sid, s.name, a.n, a.sc, a.rt, a.pr, s.logs.length, ...picked.flatMap(t=>{ const g=s.g[t.runId]; return g?[g.score,g.max,g.rate]:[null,null,null]; })]; }),
+      [12,14,9,9,10,10,8,...picked.flatMap(()=>[12,6,8])], [null,null,null,'0.0','0%','0%',null,...picked.flatMap(()=>[null,null,'0%'])]);
+    const all=[]; D.studs.forEach(s=>Object.values(s.g).forEach(g=>all.push([s.sid,s.name,fmtDT(g.at),g.title,g.cls||'',g.fin?'終了':'途中',g.score,g.max,g.max?g.score/g.max:null,g.cor,g.n,g.rate,g.T,g.TT||0,g.GT,g.team,g.rank,g.nP])));
+    sheet('全記録', ['学籍番号','氏名','実施日時','クイズ','クラス','状態','素点','満点','得点率','正解数','問題数','正答率','個人得点','チーム得点','グループ得点','チーム','順位','人数'], all,
+      [12,14,16,26,10,7,7,7,8,7,7,8,8,8,8,10,6,6], [null,null,null,null,null,null,null,null,'0%',null,null,'0%']);
+    const lg=[]; D.studs.forEach(s=>s.logs.forEach(l=>lg.push([s.sid,s.name,fmtDT(l.at),l.title,l.cor,l.n,l.rate,l.score,l.max,l.sec?Math.round(l.sec/6)/10:null])));
+    lg.sort((a,b)=>String(b[2]).localeCompare(String(a[2])));
+    sheet('復習記録', ['学籍番号','氏名','日時','クイズ','正解数','問題数','正答率','得点','満点','所要時間（分）'], lg, [12,14,16,26,7,7,8,7,7,10], [null,null,null,null,null,null,'0%']);
+    const buf=await wb.xlsx.writeBuffer(), d=new Date(), p=n=>String(n).padStart(2,'0');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download=`成績一覧_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
+  }
+
+  function gbRoster(m, D){
+    const tOpts=k=>`<option value="">（なし）</option>`+Object.keys(D.TM).sort((a,b)=>(D.TM[a].c||0)-(D.TM[b].c||0)).map(t=>`<option value="${t}" ${D.TO[k]===t?'selected':''}>${esc(D.TM[t].name)}</option>`).join('');
+    const ros=Object.keys(D.RO).map(k=>({k,...D.RO[k]})).sort((a,b)=>String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
+    m.innerHTML=`<div class="gbbar"><label class="btnlike">📥 名簿を取り込む（CSV：学籍番号,氏名）<input type="file" id="rimp" accept=".csv,.txt" hidden></label><button id="rtpl">名簿のひな形</button>
+        <span class="gbinfo">名簿 <b>${ros.length}</b>人 ・ 登録済み <b>${ros.filter(r=>(D.AC[r.k]||{}).uid).length}</b>人</span></div>
+      <div class="gbnote" style="margin:0 0 10px">学生は「学籍番号」と「自分で決めたパスワード（6文字以上）」でログインします。名簿にない学籍番号は登録できません。パスワードを忘れた学生は「リセット」を押すと、次のログイン時にパスワードを決め直せます。</div>
+      <div class="gbwrap"><table class="gbtab rost"><thead><tr><th>学籍番号</th><th>氏名</th><th>アカウント</th><th>チーム</th><th></th></tr></thead><tbody>
+      ${ros.map(r=>{ const ac=D.AC[r.k]||{}; return `<tr data-k="${r.k}"><td>${esc(r.sid)}</td><td><input class="ri" data-f="name" value="${esc(r.name)}"></td>
+        <td>${ac.uid?'<span class="ok">✓ 登録済み</span>':'<span class="mut">未登録</span>'}</td><td><select class="ri" data-f="team">${tOpts(r.k)}</select></td>
+        <td class="act">${ac.uid?'<button data-a="reset">🔑 パスワードをリセット</button>':''}<button data-a="del" title="名簿から削除">🗑</button></td></tr>`; }).join('')}
+      <tr class="ghost"><td><input class="ri" id="nsid" placeholder="＋ 学籍番号"></td><td><input class="ri" id="nname" placeholder="氏名"></td><td colspan="3" class="mut">入力して Enter で追加</td></tr></tbody></table></div>`;
+    const add=async()=>{ const sid=$('#nsid').value.trim(), name=$('#nname').value.trim(); if(!sid || gbAdding===sid) return; gbAdding=sid; setTimeout(()=>{ if(gbAdding===sid) gbAdding=false; },1500);
+      if(D.RO[sidKey(sid)]) return toast('その学籍番号はすでに名簿にあります');
+      await Store.set(`roster/${KEY}/${sidKey(sid)}`, {sid, name}); toast(`${sid} を追加しました`); await gradebook('roster'); const n=$('#nsid'); if(n) n.focus(); };
+    $('#nsid').onkeydown=$('#nname').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.target.id==='nsid') $('#nname').focus(); else add(); } };
+    $('#nname').onblur=()=>{ if($('#nsid').value.trim()&&$('#nname').value.trim()) add(); };
+    m.querySelectorAll('tr[data-k]').forEach(tr=>{ const k=tr.dataset.k;
+      tr.querySelector('[data-f="name"]').onchange=e=>Store.update(`roster/${KEY}/${k}`, {name:e.target.value.trim()}).then(()=>toast('保存しました'));
+      tr.querySelector('[data-f="team"]').onchange=async e=>{ await Store.set(`${BANK}/teamOf/${k}`, e.target.value||null); D.TO[k]=e.target.value||undefined; toast('チームを変更しました'); };
+      const rb=tr.querySelector('[data-a="reset"]'); if(rb) rb.onclick=async()=>{ const ac=D.AC[k]||{};
+        if(!confirm(`${D.RO[k].sid} ${D.RO[k].name} のパスワードをリセットしますか？\n次のログイン時に、本人が新しいパスワードを決めます。`)) return;
+        await Store.set(`acct/${KEY}/${k}`, {gen:(ac.gen||0)+1}); toast('リセットしました'); gradebook('roster'); };
+      tr.querySelector('[data-a="del"]').onclick=async()=>{ if(!confirm(`${D.RO[k].sid} ${D.RO[k].name} を名簿から削除しますか？（成績の記録は残ります）`)) return;
+        await Store.set(`roster/${KEY}/${k}`, null); gradebook('roster'); };
+    });
+    $('#rtpl').onclick=()=>download('名簿_ひな形.csv', '﻿'+toCSV([['学籍番号','氏名'],['24001','沖縄 太郎'],['24002','琉球 花子']]), 'text/csv;charset=utf-8');
+    $('#rimp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+      const rows=parseCSV(decodeText(await f.arrayBuffer())).filter(r=>r.some(x=>String(x).trim()));
+      if(rows.length && /学籍|番号|id/i.test(rows[0][0])) rows.shift();
+      const up={}; let n=0; rows.forEach(r=>{ const sid=z2h(String(r[0]||'')).trim(), name=String(r[1]||'').trim(); if(!sid) return; up[sidKey(sid)]={sid, name}; n++; });
+      if(!n) return toast('取り込める行がありませんでした');
+      await Store.update(`roster/${KEY}`, up); toast(`${n}人を名簿に取り込みました`); gradebook('roster'); };
+  }
+
+  function gbTeams(m, D){
+    const ids=Object.keys(D.TM).sort((a,b)=>(D.TM[a].c||0)-(D.TM[b].c||0));
+    const mem=t=>Object.keys(D.TO).filter(k=>D.TO[k]===t).map(k=>(D.RO[k]&&D.RO[k].name)||(D.RO[k]&&D.RO[k].sid)||k);
+    m.innerHTML=`<div class="gbbar"><span class="gbinfo">チーム <b>${ids.length}</b> ・ 一度登録したチームは、ここでリセット・変更するまで次の授業以降も引き継がれます。メンバーの変更は「名簿・アカウント」のチーム欄で行います。</span>
+      <button class="danger" id="treset">全チームをリセット</button></div>
+      <div class="tmgrid">${ids.map(t=>`<div class="tmcard" style="border-color:${GCOL[(D.TM[t].c||0)%GCOL.length]}"><input class="ri tn" data-t="${t}" value="${esc(D.TM[t].name)}">
+        <div class="tmm">${mem(t).map(n=>`<span>${esc(n)}</span>`).join('')||'<span class="mut">メンバーなし</span>'}</div><button class="tdel" data-d="${t}">このチームを削除</button></div>`).join('')
+        ||'<div class="hint" style="padding:20px">まだチームがありません。授業でグループ（チーム）を登録すると、ここに保存されます。</div>'}</div>`;
+    m.querySelectorAll('.tn').forEach(i=>i.onchange=()=>Store.update(`${BANK}/teams/${i.dataset.t}`, {name:i.value.trim()||'チーム'}).then(()=>toast('チーム名を変更しました')));
+    m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{ const t=b.dataset.d; if(!confirm(`「${D.TM[t].name}」を削除しますか？（メンバーは未所属になります）`)) return;
+      const up={[`teams/${t}`]:null}; Object.keys(D.TO).forEach(k=>{ if(D.TO[k]===t) up[`teamOf/${k}`]=null; }); await Store.update(BANK, up); gradebook('teams'); });
+    $('#treset').onclick=async()=>{ if(!confirm('全チームをリセットしますか？\n次の授業で、学生があらためてグループ（チーム）を登録します。')) return;
+      await Store.update(BANK, {teams:null, teamOf:null}); toast('チームをリセットしました'); gradebook('teams'); };
+  }
+
+  function gbReviews(m, D){
+    const all=[]; D.studs.forEach(s=>s.logs.forEach(l=>all.push({...l, sid:s.sid, name:s.name})));
+    all.sort((a,b)=>b.at-a.at);
+    const rows=all.filter(x=>!gbQ||(x.sid+' '+x.name+' '+x.title).toLowerCase().includes(gbQ.toLowerCase()));
+    m.innerHTML=`<div class="gbbar"><input class="gbq" id="gbq" placeholder="学籍番号・氏名・クイズ名で絞り込み" value="${esc(gbQ)}"><span class="gbinfo">復習 <b>${all.length}</b>回（${new Set(all.map(x=>x.sid)).size}人）</span></div>
+      <div class="gbwrap"><table class="gbtab"><thead><tr><th>日時</th><th>学籍番号</th><th>氏名</th><th>クイズ</th><th>正解</th><th>正答率</th><th>得点</th><th>所要時間</th></tr></thead><tbody>
+      ${rows.map(l=>`<tr><td>${fmtDT(l.at)}</td><td>${esc(l.sid)}</td><td>${esc(l.name)}</td><td>${esc(l.title)}</td><td class="n">${l.cor}/${l.n}</td><td class="n"><span class="rt" style="${rtCol(l.rate)}">${pctS(l.rate)}</span></td><td class="n">${l.score}/${l.max}</td><td class="n">${l.sec?Math.round(l.sec/6)/10+'分':''}</td></tr>`).join('')
+        ||'<tr><td colspan="8" class="mut">まだ復習の記録はありません</td></tr>'}</tbody></table></div>`;
+    const q=$('#gbq'); q.oninput=()=>{ gbQ=q.value; const pos=q.selectionStart; gbReviews(m,D); const q2=$('#gbq'); q2.focus(); q2.setSelectionRange(pos,pos); };
+  }
+
+  async function dropRunGrades(rid){ const G=(await Store.get(`grades/${KEY}`))||{}, up={};
+    Object.keys(G).forEach(k=>{ if(G[k]&&G[k][rid]) up[`${k}/${rid}`]=null; });
+    if(Object.keys(up).length) await Store.update(`grades/${KEY}`, up); await Store.set(`pub/${KEY}/rev/${rid}`, null); await Store.set(`${BANK}/gsync/${rid}`, null); }
 
   function download(name, text, type){
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name;
@@ -2262,10 +2790,9 @@ async function Teacher(){
 
 /* ---------- 起動 ---------- */
 (async()=>{
-  try{ await Store.init(); }catch(e){ $('#app').innerHTML=`<div class="s-wrap wait"><div class="emo">⚠️</div><h2>接続できませんでした</h2><p>${esc(e.message)}</p></div>`; return; }
+  try{ await Store.init(); await Auth.init(); }catch(e){ $('#app').innerHTML=`<div class="s-wrap wait"><div class="emo">⚠️</div><h2>接続できませんでした</h2><p>${esc(e.message)}</p></div>`; return; }
   const P=new URLSearchParams(location.search);
-  let isT=false; try{ isT=sessionStorage.getItem('quiz_teacher')==='1'; }catch(e){}
-  if(isT && !P.get('room')) Teacher();
+  if(!P.get('room') && Auth.user && await isAdmin().catch(()=>false)) Teacher();
   else { Student(); if(P.has('teacher')) setTimeout(teacherLogin, 300); }
 })();
 </script>

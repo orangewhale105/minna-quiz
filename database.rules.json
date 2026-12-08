@@ -1,0 +1,80 @@
+{
+ "rules": {
+  "admins": {
+   "$k": {
+    ".read": true,
+    "$uid": {
+     ".write": "auth != null && ((auth.uid === $uid && !root.child('admins/'+$k).exists()) || root.child('admins/'+$k+'/'+auth.uid).exists())"
+    }
+   }
+  },
+  "banks": {
+   "$k": {
+    ".read": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    ".write": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()"
+   }
+  },
+  "roster": {
+   "$k": {
+    ".read": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    ".write": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    "$s": {
+     ".read": "auth != null && root.child('acct/'+$k+'/'+$s+'/uid').val() === auth.uid"
+    }
+   }
+  },
+  "acct": {
+   "$k": {
+    ".read": true,
+    ".write": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    "$s": {
+     "uid": {
+      ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('roster/'+$k+'/'+$s).exists()"
+     }
+    }
+   }
+  },
+  "grades": {
+   "$k": {
+    ".read": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    ".write": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    "$s": {
+     ".read": "auth != null && root.child('acct/'+$k+'/'+$s+'/uid').val() === auth.uid"
+    }
+   }
+  },
+  "revlog": {
+   "$k": {
+    ".read": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    ".write": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()",
+    "$s": {
+     ".read": "auth != null && root.child('acct/'+$k+'/'+$s+'/uid').val() === auth.uid",
+     "$e": {
+      ".write": "auth != null && root.child('acct/'+$k+'/'+$s+'/uid').val() === auth.uid && !data.exists()"
+     }
+    }
+   }
+  },
+  "pub": {
+   "$k": {
+    ".read": "auth != null",
+    ".write": "auth != null && root.child('admins/'+$k+'/'+auth.uid).exists()"
+   }
+  },
+  "rooms": {
+   "$r": {
+    ".read": "auth != null",
+    ".write": "auth != null && ((data.exists() && root.child('admins/'+data.child('meta/k').val()+'/'+auth.uid).exists()) || (!data.exists() && root.child('admins/'+newData.child('meta/k').val()+'/'+auth.uid).exists()))",
+    "pl": {
+     ".write": "auth != null"
+    },
+    "ans": {
+     ".write": "auth != null"
+    },
+    "gr": {
+     ".write": "auth != null"
+    }
+   }
+  }
+ }
+}
