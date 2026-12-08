@@ -390,6 +390,12 @@ body.playing .bgfx{opacity:1}
 
 .ptitle{text-align:center;font-size:clamp(26px,2.8vw,50px);font-weight:800;margin:.6vh 0 1.4vh}
 .rlist{position:relative;flex:1;margin:0 4vw}
+.rsplit{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2vw;min-height:0;margin:0 2vw}
+.rsplit>div{display:flex;flex-direction:column;min-height:0}
+.rsplit .rlist{margin:0}
+.rsub{font-weight:800;font-size:clamp(18px,1.7vw,32px);margin:0 0 1vh;opacity:.9}
+.sc.tot{margin-top:10px;background:linear-gradient(135deg,#ffc83d,#ffb02e);color:#3a2600}
+.sc.tot .l{color:#5a3d00}
 .rrow{position:absolute;left:0;right:0;display:flex;align-items:center;gap:1vw;background:#ffffff12;border-radius:14px;padding:0 1.2vw;transition:top 1.2s cubic-bezier(.5,0,.2,1),background .4s;font-weight:800}
 .rrow.top1{background:linear-gradient(90deg,#ffc83d55,#ffffff12)}
 .rrow.top2{background:linear-gradient(90deg,#cfd6e655,#ffffff12)}
@@ -471,11 +477,12 @@ const r1 = x => Math.round(x*10)/10;
 const KINDS = [{k:'2',name:'2択',need:1,n:2},{k:'5',name:'5択',need:1,n:5},{k:'5x2',name:'5択・2つ正解',need:2,n:5}];
 const kindOf = q => q.kind || ((q.ans||[]).length>=2 ? '5x2' : ((q.opts||[]).filter(t=>String(t||'').trim()).length===2 ? '2' : '5'));
 const kindInfo = q => KINDS.find(x=>x.k===kindOf(q)) || KINDS[1];
-const MODES = [{k:'i',name:'個人'},{k:'g',name:'グループ'},{k:'ig',name:'個人＋グループ'}];
+const MODES = [{k:'i',name:'個人'},{k:'g',name:'グループ'},{k:'ig',name:'個人＋グループ'},{k:'it',name:'個人＋チーム'}];
 const modeName = m => (MODES.find(x=>x.k===m)||MODES[2]).name;
 function parseMode(t){
-  t=String(t==null?'':t).trim(); if(['i','g','ig'].includes(t)) return t;
+  t=String(t==null?'':t).trim(); if(['i','g','ig','it'].includes(t)) return t;
   const s=z2h(t), hasI=/個人|ひとり|1人|一人|individual/i.test(s), hasG=/グループ|チーム|班|group|team/i.test(s);
+  if(hasI && /チーム|team/i.test(s) && !/グループ|group/i.test(s)) return 'it';   // 個人＋チーム（チームで相談後に各自入力・正解人数に比例）
   if(hasI&&hasG || /両方|both/i.test(s)) return 'ig'; if(hasG) return 'g'; if(hasI) return 'i'; return 'ig';
 }
 function checkQ(q){
@@ -549,14 +556,15 @@ function headKey(h){
 }
 const isPairTxt = t => /ペア|ぺあ|2人|２人|二人|pair/i.test(String(t||''));
 // 講義形態（講義ごとのフラグ）：'' = 設問ごとに個別（各設問の回答方式を参照）
-const LECS = [['','設問ごとに個別'],['pair','全問 ペア'],['g','全問 グループ'],['i','全問 個人'],['ig','全問 個人＋グループ']];
+const LECS = [['','設問ごとに個別'],['pair','全問 ペア'],['g','全問 グループ'],['i','全問 個人'],['ig','全問 個人＋グループ'],['it','全問 個人＋チーム']];
 const lecName = k => (LECS.find(x=>x[0]===k)||LECS[0])[1].replace('全問 ','');
 function parseLec(t){
   const s=z2h(String(t==null?'':t)).trim(); if(!s) return null;
-  if(['pair','g','i','ig'].includes(s)) return s;
+  if(['pair','g','i','ig','it'].includes(s)) return s;
   if(/個別|設問ごと|問題ごと/.test(s)) return '';
   if(isPairTxt(s)) return 'pair';
   const hasI=/個人|ひとり|1人1台/.test(s), hasG=/グループ|チーム|班/.test(s);
+  if(hasI && /チーム/.test(s) && !/グループ/.test(s)) return 'it';
   if(hasI&&hasG) return 'ig'; if(hasG) return 'g'; if(hasI) return 'i'; return null;
 }
 // 旧データ（参加形態・回答方式の一括設定）からの読み替え
@@ -645,25 +653,28 @@ function buildRows(kind, all, PAIR){
   const last=all[qn[qn.length-1]];
       const v=x=>x===1?1:x===0?0:'';
       let rows;
+      const hasT=qn.some(i=>all[i].mode==='it');   // 個人＋チーム の問題を含む
       if(kind==='indiv'){
-        rows=[['学籍番号',PAIR?'ペアネーム':'ニックネーム',...(PAIR?['ペア相手の学籍番号']:[]),'グループ',...qn.map(i=>`R${i+1}正誤`),'正解数','未回答数','得点',PAIR?'ペア順位':'個人順位']];
+        rows=[['学籍番号',PAIR?'ペアネーム':'ニックネーム',...(PAIR?['ペア相手の学籍番号']:[]),'グループ',...qn.map(i=>`R${i+1}正誤`),'正解数','未回答数',...(hasT?['個人得点','チーム得点','合計得点']:['得点']),PAIR?'ペア順位':'個人順位']];
         Object.keys(last.P).forEach(pid=>{ const p=last.P[pid], per=qn.map(i=>(all[i].P||{})[pid]||{});
           const na=j=>(all[qn[j]].mode||'ig')==='g';   // グループのみの問題は個人の対象外
-          const body=[((last.G||{})[p.g]||{}).name||'',...per.map((x,j)=>na(j)?'':(x.ok==null?'未回答':v(x.ok))), per.filter(x=>x.ok===1).length, per.filter((x,j)=>!na(j)&&x.ok==null).length, p.T, p.rank||''];
+          const body=[((last.G||{})[p.g]||{}).name||'',...per.map((x,j)=>na(j)?'':(x.ok==null?'未回答':v(x.ok))), per.filter(x=>x.ok===1).length, per.filter((x,j)=>!na(j)&&x.ok==null).length, ...(hasT?[p.T,p.TT||0,p.tot??p.T]:[p.T]), p.rank||''];
           if(PAIR){ rows.push([p.sid,p.n,p.sid2||'',...body]); if(p.sid2) rows.push([p.sid2,p.n,p.sid,...body]); }
           else rows.push([p.sid,p.n,...body]); });
         const head=rows.shift(); rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ja',{numeric:true})); rows.unshift(head);
       }
       if(kind==='group'){
         rows=[['順位','グループ','人数',...qn.flatMap(i=>[`R${i+1}正誤`,`R${i+1}判定`]),'正解数','不一致数','得点']];
-        const judge=(y,j)=>(all[qn[j]].mode||'ig')==='i'?'（個人問題）':y.ok==null?'未回答':y.mm?(y.miss?`不一致（未回答${y.miss}人）`:'不一致'):'一致';
+        const md=j=>all[qn[j]].mode||'ig';
+        const judge=(y,j)=>md(j)==='i'?'（個人問題）':md(j)==='it'?(y.tc==null?'未回答':`${y.tc}/${y.m}人正解 ${y.pt}点`):y.ok==null?'未回答':y.mm?(y.miss?`不一致（未回答${y.miss}人）`:'不一致'):'一致';
         Object.keys(last.G).sort((a,b)=>last.G[a].rank-last.G[b].rank).forEach(g=>{ const x=last.G[g], per=qn.map(i=>(all[i].G||{})[g]||{});
-          rows.push([x.rank,x.name,x.m,...per.flatMap((y,j)=>[v(y.ok),judge(y,j)]), per.filter(y=>y.ok===1).length, per.filter(y=>y.mm).length, x.T]); });
+          rows.push([x.rank,x.name,x.m,...per.flatMap((y,j)=>[md(j)==='it'?(y.tf==null?'':Math.round(y.tf*100)/100):v(y.ok),judge(y,j)]), per.filter(y=>y.ok===1).length, per.filter(y=>y.mm).length, x.T]); });
       }
       if(kind==='log'){
-        rows=[['ラウンド','回答方式','正解','学籍番号',...(PAIR?['学籍番号（2人目）']:[]),PAIR?'ペアネーム':'ニックネーム','グループ','個人の選択','個人正誤','グループ回答（本人入力）','グループ一致','グループ正誤']];
+        rows=[['ラウンド','回答方式','正解','学籍番号',...(PAIR?['学籍番号（2人目）']:[]),PAIR?'ペアネーム':'ニックネーム','グループ','個人の選択','個人正誤','グループ回答（本人入力）','グループ一致','グループ正誤',...(hasT?['チーム相談後の本人正誤','チーム正解人数','チーム得点（この問題）']:[])]];
         qn.forEach(i=>{ const r=all[i]; Object.keys(r.P||{}).forEach(pid=>{ const p=r.P[pid], g=(r.G||{})[p.g]||{};
-          rows.push([i+1,modeName(r.mode||'ig'),r.ans.join(','),p.sid,...(PAIR?[p.sid2||'']:[]),p.n,g.name||'',(r.mode||'ig')==='g'?'':(p.ch||'未回答'),v(p.ok),(r.mode||'ig')==='i'?'':(p.gch||'未回答'),g.ok==null?'':(g.mm?'不一致':'一致'),v(g.ok)]); }); });
+          rows.push([i+1,modeName(r.mode||'ig'),r.ans.join(','),p.sid,...(PAIR?[p.sid2||'']:[]),p.n,g.name||'',(r.mode||'ig')==='g'?'':(p.ch||'未回答'),v(p.ok),(r.mode||'ig')==='i'?'':(p.gch||'未回答'),r.mode==='it'?'（各自入力）':g.ok==null?'':(g.mm?'不一致':'一致'),r.mode==='it'?'':v(g.ok),
+            ...(hasT?(r.mode==='it'?[v(p.tok),g.tc==null?'':`${g.tc}/${g.m}`,p.tp||0]:['','','']):[])]); }); });
       }
   return rows;
 }
@@ -720,7 +731,7 @@ function anCompute(title, runs){
       const p0=last.P[pid];
       const resp=its.map(it=>{ const p=(it.x.P||{})[pid]||{}, g=needG?(it.x.G||{})[p.g||p0.g]||null:null;
         const iok=it.mode==='g'?null:(p.ok===1?1:0), ians=it.mode!=='g'&&p.ok!=null&&p.ok!==undefined;
-        const gok=it.mode==='i'||!g?null:(g.ok===1?1:0);
+        const gok=it.mode==='it'?(p.tok===1?1:0):(it.mode==='i'||!g?null:(g.ok===1?1:0));   // 個人＋チームは本人のチーム相談後の正誤
         const self=it.mode==='g'?(gok||0):iok;          // 本人の正誤：個人回答がある設問は個人、グループのみの設問はグループの結果
         const ch=it.mode==='g'?(g&&!g.mm?(g.ch||''):''):(p.ch||'');
         return {iok, ians, gok, self, ch, rt:p.rt==null?null:p.rt}; });
@@ -740,7 +751,8 @@ function anCompute(title, runs){
     RN.cp=sp.CP;
     const iIt=its.map((it,j)=>j).filter(j=>its[j].mode!=='g'), gIt=its.map((it,j)=>j).filter(j=>its[j].mode!=='i'&&needG);
     const iN=iIt.length*st.length;
-    let gN=0,gC=0,mm=0; gIt.forEach(j=>Object.values(its[j].x.G||{}).forEach(g=>{ if(!g.m) return; gN++; if(g.ok===1) gC++; if(g.mm) mm++; }));
+    let gN=0,gC=0,mm=0; gIt.forEach(j=>{ if(its[j].mode==='it'){ st.forEach(x=>{ gN++; gC+=x.resp[j].gok||0; }); return; }
+      Object.values(its[j].x.G||{}).forEach(g=>{ if(!g.m) return; gN++; if(g.ok===1) gC++; if(g.mm) mm++; }); });
     RN.stat={N:st.length, H:st.reduce((s,x)=>s+(x.sid2?2:1),0), k, mean:mu, sd, med:anMed(rates), max:Math.max(...rates), min:Math.min(...rates),
       kr20: k>1&&v>0 ? k/(k-1)*(1-pj.reduce((s,p)=>s+p*(1-p),0)/(v*v)) : null,
       ip: iN ? anDiv(st.reduce((s,x)=>s+iIt.reduce((t,j)=>t+(x.resp[j].iok||0),0),0), iN) : null,
@@ -759,7 +771,8 @@ function anCompute(title, runs){
       const tally=d=>{ if(!chs.length) d['未回答']=(d['未回答']||0)+1; chs.forEach(c=>d[c]=(d[c]||0)+1); };
       tally(I.dist); if(s.grp==='U'){ tally(I.distU); I.nU++; I.cU+=x.self; } if(s.grp==='L'){ tally(I.distL); I.nL++; I.cL+=x.self; } });
     if(RN.cp[j]!=null) I.cps.push(RN.cp[j]);
-    if(it.mode!=='i' && RN.needG) Object.values(it.x.G||{}).forEach(g=>{ if(!g.m) return; I.gN++; if(g.ok===1) I.gC++; if(g.mm) I.mm++; });
+    if(it.mode==='it') RN.studs.forEach(x=>{ I.gN++; I.gC+=x.resp[j].gok||0; });
+    else if(it.mode!=='i' && RN.needG) Object.values(it.x.G||{}).forEach(g=>{ if(!g.m) return; I.gN++; if(g.ok===1) I.gC++; if(g.mm) I.mm++; });
   }));
   items.forEach(I=>{
     I.p=anDiv(I.c,I.n); I.ip=anDiv(I.iC,I.iN); I.na=anDiv(I.iNA,I.iN); I.gp=anDiv(I.gC,I.gN); I.mmr=anDiv(I.mm,I.gN);
@@ -1368,7 +1381,7 @@ async function Student(){
     sel=[];   // 出題のたびに未選択から
     app.innerHTML=`<div class="s-wrap">
       <div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span>
-        <span class="pill ${ph}">${ph==='indiv'?'👤 ひとりで':'👥 グループで'}</span>${Q.pt?`<span class="pill pt">${ptName(Q.pt)} ${Q.pt}点</span>`:''}</div>
+        <span class="pill ${ph}">${ph==='indiv'?'👤 ひとりで':(Q.mode==='it'?'👥 チームで相談→各自回答':'👥 グループで')}</span>${Q.pt?`<span class="pill pt">${ptName(Q.pt)} ${Q.pt}点</span>`:''}</div>
       ${gaugeHTML()}
       <div id="lb"></div>
       ${ph==='group'?'<div class="gpanel" id="gp"></div>':''}
@@ -1416,24 +1429,24 @@ async function Student(){
       cf.textContent = r0 ? '✓ 回答を確定しました' : sending ? '送信中…' : sel.length===Q.need ? '回答する' : (Q.need>1?`${Q.need}つ選んでから回答`:'選んでから回答'); }
     if(gs){
       const I=ans.i||{};
-      const showI=(Q.mode||'ig')!=='g';
-      $('#gp').innerHTML=`<div class="gt">👥 ${esc(gname())}（全員が同じ答えを入力すると得点）</div>
-        <div class="mrow" style="opacity:.7;font-size:12px"><span style="flex:1"></span>${showI?'<span style="width:84px;text-align:center">ひとり</span>':''}<span style="width:84px;text-align:center">グループ</span></div>`+
+      const showI=(Q.mode||'ig')!=='g', isT=Q.mode==='it';
+      $('#gp').innerHTML=`<div class="gt">👥 ${esc(gname())}${isT?'（相談して各自で回答。正解した人数に応じてチーム全員に得点）':'（全員が同じ答えを入力すると得点）'}</div>
+        <div class="mrow" style="opacity:.7;font-size:12px"><span style="flex:1"></span>${showI?'<span style="width:84px;text-align:center">ひとり</span>':''}<span style="width:84px;text-align:center">${isT?'相談後':'グループ'}</span></div>`+
         gs.ms.map(m=>{ const a=I[m.pid], g=gs.G[m.pid];
           const chips=x=>x?x.ch.map(k=>`<span class="mini" style="background:${COL[k]}">${SHP[k]}${k}</span>`).join(''):'<span style="opacity:.5">—</span>';
           return `<div class="mrow"><span style="flex:1">${esc(m.av)} ${esc(m.n)}${m.pid===pid?'（自分）':''}</span>${showI?`<span class="ch" style="width:84px;justify-content:center">${chips(a)}</span>`:''}<span class="ch" style="width:84px;justify-content:center">${chips(g)}</span></div>`; }).join('')+
-        `<div class="gdec">${gs.agree?'<b>✓ 全員一致！</b>':gs.all?'⚠ 答えがそろっていません':`確定 ${gs.n} / ${gs.ms.length} ${PAIR?'組':'人'}`}</div>`;
+        `<div class="gdec">${isT?(gs.all?'<b>✓ 全員回答！</b>':`回答 ${gs.n} / ${gs.ms.length} 人`):gs.agree?'<b>✓ 全員一致！</b>':gs.all?'⚠ 答えがそろっていません':`確定 ${gs.n} / ${gs.ms.length} ${PAIR?'組':'人'}`}</div>`;
     }
     const s=$('#stt');
     if(msg){ s.textContent=msg; s.className='status '+(cls||''); return; }
     const r=myRec();
     if(!started()){ s.textContent='まもなくスタート！'; s.className='status'; }
     else if(sending){ s.textContent='送信中…'; s.className='status'; }
-    else if(r){ s.textContent = st.phase==='indiv' && (Q.mode||'ig')==='ig' ? '変更はできません。グループ相談を待とう' : '変更はできません。答え合わせを待とう'; s.className='status good'; }
+    else if(r){ s.textContent = st.phase==='indiv' && (Q.mode||'ig')==='ig' ? '変更はできません。グループ相談を待とう' : st.phase==='indiv' && Q.mode==='it' ? '変更はできません。チーム相談を待とう' : '変更はできません。答え合わせを待とう'; s.className='status good'; }
     else if(over){ s.textContent='答え合わせを待とう'; s.className='status ng'; }
     else if(Q.need>1 && sel.length<Q.need){ s.textContent=sel.length?`あと ${Q.need-sel.length} つ選んでね`:`${Q.need}つタップしてね`; s.className='status'; }
     else if(sel.length===Q.need){ s.textContent='よければ「回答する」を押して確定！（確定後は変更できません）'; s.className='status'; }
-    else { s.textContent= st.phase==='indiv' ? 'タップして選ぼう！' : '相談して、自分のスマホでグループの答えを選ぼう！'; s.className='status'; }
+    else { s.textContent= st.phase==='indiv' ? 'タップして選ぼう！' : Q.mode==='it' ? 'チームで相談して、自分の答えを選ぼう！' : '相談して、自分のスマホでグループの答えを選ぼう！'; s.className='status'; }
   }
 
   function tap(k){
@@ -1457,6 +1470,17 @@ async function Student(){
     sending=false; paint();
   }
 
+  // 個人＋チーム：個人得点・チーム得点・合計と順位
+  function teamScores(r,m,gg,md,fin){
+    const T=m?m.T:0, TT=m?(m.TT||0):0, tot=m?(m.tot??m.T):0;
+    return `<div class="score-grid">
+        <div class="sc"><div class="l">👤 個人得点</div><div class="v">${T}<small>点</small></div>${fin?'':`<div class="d">+${m?m.pt:0}</div>`}${!fin&&md==='g'?'<div class="j">この問題はグループのみ</div>':''}</div>
+        <div class="sc"><div class="l">👥 チーム得点${gg?`<small style="display:block;opacity:.8">${esc(gname())}</small>`:''}</div><div class="v">${TT}<small>点</small></div>${fin?'':`<div class="d">+${m?(m.tp||0):0}</div>
+          <div class="j">${md==='it'?(gg&&gg.tc!=null?`チームの正解 ${gg.tc} / ${gg.m} 人`:'チーム回答なし'):'この問題はチーム得点なし'}</div>`}</div></div>
+      <div class="sc tot"><div class="l">合計（個人＋チーム）</div><div class="v">${tot}<small>点</small></div></div>
+      <div class="rank">${fin?'最終':''}個人順位<b>${m?m.rank:'-'}</b>位 / ${r.nP||'-'}人</div>
+      <div class="rank" style="margin-top:2px">${fin?'最終':''}チーム順位<b>${gg?gg.rank:'-'}</b>位 / ${r.nG}チーム</div>`;
+  }
   function groupLine(gg){
     if(!gg || gg.ok==null) return 'グループ回答なし';
     if(gg.mm) return gg.miss ? `⚠ 未入力のメンバーがいて 0点` : '⚠ 答えが一致せず 0点';
@@ -1473,33 +1497,45 @@ async function Student(){
       : md==='g' ? (base.mm ? ['bad','⚠ 不一致…','グループの答えがそろいませんでした'] : ok ? ['good','⭕ 正解！',base.late?'グループ全員一致（時間切れの人がいて減点）':'グループ全員一致！'] : ['bad','✖ ざんねん…',''])
       : ok ? ['good','⭕ 正解！',m.late?'（時間切れ後の回答で減点）':''] : ['bad','✖ ざんねん…',''];
     const rk = useG ? gg : m, mv=rk&&rk.prev?rk.prev-rk.rank:0;
+    if(md==='it' && m) judge[2]=(judge[2]?judge[2]+' ／ ':'')+`チーム相談後：${m.tok===1?'⭕ 正解':m.tok===0?'✖ 不正解':'未回答'}`;
     app.innerHTML=`<div class="s-wrap">
       <div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span></div>
       <div class="judge ${judge[0]}">${judge[1]}${judge[2]?`<small>${judge[2]}</small>`:''}</div>
       <div class="card ans">正解は ${r.ans.map(k=>`<span class="chip" style="background:${COL[k]}">${SHP[k]} ${k}</span>`).join(' ')}
         <div class="anstext">${r.ans.map(k=>esc((Q.opts.find(o=>o.k===k)||{}).t)).join(' ／ ')}</div></div>
       ${r.exp?`<div class="sexp"><b>💡 解説</b>${esc(r.exp)}</div>`:''}
-      <div class="score-grid" style="${useG?'':'grid-template-columns:1fr'}">
+      ${r.hasT?teamScores(r,m,gg,md):`<div class="score-grid" style="${useG?'':'grid-template-columns:1fr'}">
         <div class="sc"><div class="l">${esc(me.av)} ${PAIR?'ペア':'あなた'}</div><div class="v">${m?m.T:0}<small>点</small></div><div class="d">+${m?m.pt:0}</div>${md==='g'?'<div class="j">この問題はグループのみ</div>':''}</div>
         ${useG?`<div class="sc"><div class="l">👥 ${esc(gname())}</div><div class="v">${gg?gg.T:0}<small>点</small></div><div class="d">+${gg?gg.pt:0}</div>
           <div class="j">${md==='i'?'この問題は個人のみ':groupLine(gg)}</div></div>`:''}
       </div>
-      <div class="rank">${useG?'グループ順位':(PAIR?'ペアの順位':'あなたの順位')}<b>${rk?rk.rank:'-'}</b>位 / ${useG?r.nG:(r.nP||'-')+'人'}${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</div>
+      <div class="rank">${useG?'グループ順位':(PAIR?'ペアの順位':'あなたの順位')}<b>${rk?rk.rank:'-'}</b>位 / ${useG?r.nG:(r.nP||'-')+'人'}${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</div>`}
       <div class="hint">このあとランキング発表！</div></div>`;
     if(ok && navigator.vibrate) navigator.vibrate([40,60,40]);
+  }
+  function rankListS(src, useG, mine, val, gword){
+    const ids=Object.keys(src).sort((a,b)=>src[a].rank-src[b].rank||val(src[b])-val(src[a])), top=ids.slice(0,10);
+    const who=useG?'あなたの'+(gword||'グループ'):(PAIR?'あなたのペア':'あなた');
+    const row=(k,i)=>{ const x=src[k], mv=x.prev?x.prev-x.rank:0;
+      return `<div class="srow ${k===mine?'me':''} ${x.rank<=3?'t'+x.rank:''}" style="animation-delay:${i*.06}s"><span class="rk">${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:x.rank}</span>
+        <span class="nm">${useG?`<i style="background:${GCOL[(x.c||0)%GCOL.length]}"></i>${esc(x.name)}`:`${esc(x.av)} ${esc(x.n)}`}${k===mine?`<em>${who}</em>`:''}</span>
+        <span class="pt">${val(x)}<small>点</small></span><span class="mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span></div>`; };
+    return `<div class="srlist">${top.map(row).join('')}${!top.includes(mine)&&src[mine]?`<div class="srgap">⋮</div>${row(mine,top.length)}`:''}</div>`;
   }
   function renderRankS(){
     const r=res[st.qi]; if(!r) return renderRes();
     const useG=r.needG!==false, src=useG?(r.G||{}):(r.P||{}), mine=useG?myG():pid;
-    const ids=Object.keys(src).sort((a,b)=>src[a].rank-src[b].rank||src[b].T-src[a].T), top=ids.slice(0,10);
-    const who=useG?'あなたのグループ':(PAIR?'あなたのペア':'あなた');
-    const row=(k,i)=>{ const x=src[k], mv=x.prev?x.prev-x.rank:0;
-      return `<div class="srow ${k===mine?'me':''} ${x.rank<=3?'t'+x.rank:''}" style="animation-delay:${i*.06}s"><span class="rk">${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:x.rank}</span>
-        <span class="nm">${useG?`<i style="background:${GCOL[(x.c||0)%GCOL.length]}"></i>${esc(x.name)}`:`${esc(x.av)} ${esc(x.n)}`}${k===mine?`<em>${who}</em>`:''}</span>
-        <span class="pt">${x.T}<small>点</small></span><span class="mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span></div>`; };
+    if(r.hasT){
+      app.innerHTML=`<div class="s-wrap"><div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span></div>
+        <div class="srtitle">🏁 ROUND ${st.qi+1} 終了時点のランキング</div>
+        <div class="rvh" style="margin-top:6px">👥 チーム得点</div>${rankListS(r.G||{}, true, myG(), x=>x.T, 'チーム')}
+        <div class="rvh">👤 個人（個人＋チームの合計）</div>${rankListS(r.P||{}, false, pid, x=>x.tot??x.T)}
+        <div class="hint">${st.qi+1>=st.total?'最終結果を待ってね':'次のラウンドを待ってね'}</div></div>`;
+      return;
+    }
     app.innerHTML=`<div class="s-wrap"><div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span></div>
       <div class="srtitle">🏁 ROUND ${st.qi+1} 終了時点の${useG?'グループ':(PAIR?'ペア':'個人')}ランキング</div>
-      <div class="srlist">${top.map(row).join('')}${!top.includes(mine)&&src[mine]?`<div class="srgap">⋮</div>${row(mine,top.length)}`:''}</div>
+      ${rankListS(src, useG, mine, x=>x.T)}
       ${src[mine]?'':`<div class="hint">${useG?'グループに未所属のため順位はありません':'この回の順位はありません'}</div>`}
       <div class="hint">${st.qi+1>=st.total?'最終結果を待ってね':'次のラウンドを待ってね'}</div></div>`;
   }
@@ -1518,7 +1554,8 @@ async function Student(){
       const chs=c=>c?String(c).split(',').filter(Boolean).join('・'):'';
       const mine=[];
       if(md!=='g') mine.push(`${PAIR?'ペア':'あなた'}の回答：${P.ch?`${chs(P.ch)} <b class="${P.ok===1?'ok':'ng'}">${P.ok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'}`);
-      if(md!=='i' && useG) mine.push(`グループの回答：${G.mm?'<b class="ng">⚠ 不一致</b>':G.ch?`${chs(G.ch)} <b class="${G.ok===1?'ok':'ng'}">${G.ok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'}`);
+      if(md==='it') mine.push(`チーム相談後のあなたの回答：${P.gch?`${chs(P.gch)} <b class="${P.tok===1?'ok':'ng'}">${P.tok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'} ／ チームの正解 ${G.tc??'-'} / ${G.m??'-'} 人（+${P.tp||0}点）`);
+      else if(md!=='i' && useG) mine.push(`グループの回答：${G.mm?'<b class="ng">⚠ 不一致</b>':G.ch?`${chs(G.ch)} <b class="${G.ok===1?'ok':'ng'}">${G.ok===1?'⭕ 正解':'✖ 不正解'}</b>`:'未回答'}`);
       return `<div class="rvq"><div class="no">第${i+1}問${Q.pt?`（${esc(ptName(Q.pt))} ${Q.pt}点）`:''}</div><div class="qt">${esc(Q.text)}</div>${Q.img?`<img src="${Q.img}" alt="">`:''}
         <ul>${(Q.opts||[]).map(o=>`<li class="${(X.ans||[]).includes(o.k)?'c':''}">${o.k}. ${esc(o.t)}</li>`).join('')}</ul>
         <div class="my">${mine.join('<br>')}</div>${X.exp?`<div class="ex"><b>💡 解説</b><br>${esc(X.exp)}</div>`:''}</div>`; }).join('');
@@ -1551,6 +1588,8 @@ async function Student(){
   function renderFinal(){
     const r=res[st.qi]; if(!r) return renderRes();
     const m=(r.P||{})[pid], gg=(r.G||{})[myG()], useG=r.needG!==false;
+    if(r.hasT){ app.innerHTML=`<div class="s-wrap wait"><div class="emo">🏆</div><h2>おつかれさま！</h2><div style="margin-top:20px"></div>${teamScores(r,m,gg,r.mode,true)}
+      <div id="rv"><div class="hint">ふりかえりを読み込み中…</div></div></div>`; paintReview(); return; }
     app.innerHTML=`<div class="s-wrap wait"><div class="emo">🏆</div><h2>おつかれさま！</h2>
       <div class="score-grid" style="margin-top:20px;${useG?'':'grid-template-columns:1fr'}">
         <div class="sc"><div class="l">${esc(me.av)} ${PAIR?'ペア':'あなた'}の合計</div><div class="v">${m?m.T:0}<small>点</small></div></div>
@@ -1729,16 +1768,17 @@ async function Teacher(){
     const last=all[qn[qn.length-1]], pids=Object.keys(last.P||{}).sort((a,b)=>(last.P[a].rank||99)-(last.P[b].rank||99));
     const G=Object.values(last.G||{}).sort((a,b)=>a.rank-b.rank);
     const pc=(a,b)=>b?Math.round(a/b*100):null, bar=x=>x==null?'—':`<span class="rbar" style="width:${Math.max(2,x*.6)}px"></span>${x}%`;
-    const avg=pids.length?Math.round(pids.reduce((s,k)=>s+last.P[k].T,0)/pids.length*10)/10:0;
+    const hasT=qn.some(i=>all[i].mode==='it'), tot=p=>p.tot??p.T;
+    const avg=pids.length?Math.round(pids.reduce((s,k)=>s+tot(last.P[k]),0)/pids.length*10)/10:0;
     box.innerHTML=`<div class="hsec">問題ごとの結果</div><div class="hwrap"><table class="htab"><tr><th>No</th><th>問題</th><th>回答方式</th><th>配点</th><th>正解</th><th>ひとり正解率</th><th>グループ正解率</th></tr>
       ${qn.map(i=>{ const x=all[i], q=qs[i]||{}, S=x.S||{}, md=x.mode||'ig', t=String(q.text||'');
         return `<tr><td class="n">${i+1}</td><td>${esc(t.slice(0,46))}${t.length>46?'…':''}</td><td>${modeName(md)}</td><td class="n">${q.pt||''}点</td><td>${(x.ans||[]).join('/')}</td>
-          <td>${md==='g'?'—':bar(pc(S.cI,S.nI))+` <small>(${S.nI||0}${r.pair?'組':'人'})</small>`}</td><td>${md==='i'?'—':bar(pc(S.cG,S.nG))+` <small>(${S.nG||0}組${S.mG?`・不一致${S.mG}`:''})</small>`}</td></tr>`; }).join('')}</table></div>
-      <div class="hsec">${r.pair?'ペア':'個人'}の順位（平均 ${avg}点）</div><div class="hwrap"><table class="htab"><tr><th>順位</th><th>学籍番号</th><th>${r.pair?'ペアネーム':'ニックネーム'}</th><th>グループ</th><th>正解数</th><th>未回答</th><th>得点</th></tr>
+          <td>${md==='g'?'—':bar(pc(S.cI,S.nI))+` <small>(${S.nI||0}${r.pair?'組':'人'})</small>`}</td><td>${md==='i'?'—':bar(pc(S.cG,S.nG))+` <small>(${S.nG||0}${md==='it'?'人・チーム相談後':'組'}${S.mG?`・不一致${S.mG}`:''})</small>`}</td></tr>`; }).join('')}</table></div>
+      <div class="hsec">${r.pair?'ペア':'個人'}の順位（平均 ${avg}点）</div><div class="hwrap"><table class="htab"><tr><th>順位</th><th>学籍番号</th><th>${r.pair?'ペアネーム':'ニックネーム'}</th><th>グループ</th><th>正解数</th><th>未回答</th>${hasT?'<th>個人得点</th><th>チーム得点</th><th>合計</th>':'<th>得点</th>'}</tr>
       ${pids.map(k=>{ const p=last.P[k], per=qn.map(i=>((all[i].P||{})[k]||{})), na=j=>(all[qn[j]].mode||'ig')==='g';
         return `<tr><td class="n">${p.rank||''}</td><td>${esc(p.sid)}${p.sid2?` ・ ${esc(p.sid2)}`:''}</td><td>${esc(p.av||'')} ${esc(p.n)}</td><td>${esc(((last.G||{})[p.g]||{}).name||'')}</td>
-          <td class="n">${per.filter(x=>x.ok===1).length}</td><td class="n">${per.filter((x,j)=>!na(j)&&x.ok==null).length}</td><td class="n">${p.T}</td></tr>`; }).join('')}</table></div>
-      ${r.needG!==false && G.length?`<div class="hsec">グループの順位</div><div class="hwrap"><table class="htab"><tr><th>順位</th><th>グループ</th><th>人数</th><th>得点</th></tr>
+          <td class="n">${per.filter(x=>x.ok===1).length}</td><td class="n">${per.filter((x,j)=>!na(j)&&x.ok==null).length}</td>${hasT?`<td class="n">${p.T}</td><td class="n">${p.TT||0}</td><td class="n"><b>${tot(p)}</b></td>`:`<td class="n">${p.T}</td>`}</tr>`; }).join('')}</table></div>
+      ${r.needG!==false && G.length?`<div class="hsec">${hasT?'チーム':'グループ'}の順位</div><div class="hwrap"><table class="htab"><tr><th>順位</th><th>グループ</th><th>人数</th><th>得点</th></tr>
       ${G.map(g=>`<tr><td class="n">${g.rank}</td><td>${esc(g.name)}</td><td class="n">${g.m}</td><td class="n">${g.T}</td></tr>`).join('')}</table></div>`:''}`;
   }
 
@@ -1808,7 +1848,7 @@ async function Teacher(){
         if(q.ans.includes(k)) q.ans=q.ans.filter(x=>x!==k); else { q.ans.push(k); if(q.ans.length>K.need) q.ans.shift(); }
         q.ans.sort(); card.querySelectorAll('.ck').forEach(x=>x.classList.toggle('on',q.ans.includes(x.dataset.k))); saveSoon(); return; }
       if(b&&b.dataset.mode){ const q=cardQ(card,true); q.mode=b.dataset.mode; lastMode=q.mode;
-        card.className=card.className.replace(/\bmd-(ig|i|g)\b/,'md-'+q.mode);
+        card.className=card.className.replace(/\bmd-(ig|it|i|g)\b/,'md-'+q.mode);
         card.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===q.mode)); saveSoon(); return; }
       if(b&&b.dataset.pt){ const q=cardQ(card,true); q.pt=+b.dataset.pt; lastPt=q.pt;
         card.querySelectorAll('[data-pt]').forEach(x=>x.classList.toggle('on',+x.dataset.pt===q.pt)); saveSoon(); return; }
@@ -1865,6 +1905,7 @@ async function Teacher(){
     const meta = await Store.get(`rooms/${R}/meta`); if(!meta){ lsSet('quiz_host',null); return editor(); }
     const runMode = meta.runMode||'', modeOf = q => runMode || q.mode || 'ig';
     const needG = QS.some(q=>modeOf(q)!=='i');
+    const hasT = QS.some(q=>modeOf(q)==='it');   // 個人＋チーム の問題を含む
     const PAIR = !!meta.pair, unit = PAIR?'組':'人';
     const headcount = () => Object.values(pl).reduce((a,p)=>a+(p.sid2?2:1),0);
     const studentURL = `${BASE_URL}?room=${R}`;
@@ -1897,7 +1938,7 @@ async function Teacher(){
     const membersOf = g => Object.keys(pl).filter(k=>pl[k].g===g);
     const gcol = g => GCOL[((gr[g]||{}).c||0)%GCOL.length];
     const remain = () => (st.endAt - Store.now())/1000;
-    const label = () => ({lobby:needG?'グループ登録へ ▶':'スタート ▶', groups:'スタート ▶', indiv:modeOf(QS[st.qi]||{})==='ig'?'グループ相談へ ▶':'答えを見る ▶', group:'答えを見る ▶', reveal:'ランキング ▶',
+    const label = () => ({lobby:needG?'グループ登録へ ▶':'スタート ▶', groups:'スタート ▶', indiv:modeOf(QS[st.qi]||{})==='ig'?'グループ相談へ ▶':modeOf(QS[st.qi]||{})==='it'?'チーム相談へ ▶':'答えを見る ▶', group:'答えを見る ▶', reveal:'ランキング ▶',
       rank: st.qi+1<QS.length ? '次のラウンド ▶' : '最終結果 ▶', final:''})[st.phase];
 
     function render(soft){
@@ -1951,7 +1992,7 @@ async function Teacher(){
     function renderQ(){
       const q=QS[st.qi], p=st.phase;
       main.innerHTML=`<div class="qhead"><span class="qno">ROUND ${st.qi+1}<small> / ${QS.length}</small></span>
-          <span class="tpt">${ptName(ptOf(q))} ${ptOf(q)}点</span><span class="phase ${p}">${p==='indiv'?'👤 ひとりで考えよう':'👥 グループで相談！'}</span>${q.ans.length>1?`<span class="tneed">${q.ans.length}つ選ぶ</span>`:''}</div>
+          <span class="tpt">${ptName(ptOf(q))} ${ptOf(q)}点</span><span class="phase ${p}">${p==='indiv'?'👤 ひとりで考えよう':modeOf(q)==='it'?'👥 チームで相談 → 各自で回答！':'👥 グループで相談！'}</span>${q.ans.length>1?`<span class="tneed">${q.ans.length}つ選ぶ</span>`:''}</div>
         ${qBlock(p==='group')}
         <div class="topts">${optsOf(q).map((o,i)=>`<div class="topt" style="background:${COL[o.k]};animation-delay:${i*.07}s"><span>${SHP[o.k]}</span><span>${o.k}. ${esc(o.t)}</span></div>`).join('')}</div>
         ${gaugeHTML()}<div id="lb"></div>
@@ -1970,16 +2011,16 @@ async function Teacher(){
         if(ids.length && done>prev.size) SND.pop();
         if(ids.length && done>=ids.length) next.classList.add('pulse');
       } else {
-        const G=ans.g||{}, gs=groupIds().filter(g=>membersOf(g).length);
-        const stat=g=>{ const ms=membersOf(g), rs=ms.map(k=>G[k]), n=rs.filter(Boolean).length, all=n===ms.length, agree=all&&rs.every(r=>same(r.ch,rs[0].ch)); return {ms,n,all,agree}; };
+        const G=ans.g||{}, gs=groupIds().filter(g=>membersOf(g).length), isT=modeOf(QS[st.qi]||{})==='it';
+        const stat=g=>{ const ms=membersOf(g), rs=ms.map(k=>G[k]), n=rs.filter(Boolean).length, all=n===ms.length, agree=isT?all:all&&rs.every(r=>same(r.ch,rs[0].ch)); return {ms,n,all,agree}; };
         const done=gs.filter(g=>stat(g).agree).length;
         const mem=gs.flatMap(g=>membersOf(g)), ansd=mem.filter(k=>G[k]).length;
         allDone = mem.length>0 && ansd>=mem.length;
-        bar.innerHTML=`回答者数 <b>${ansd}</b><span class="of">/ ${mem.length}</span> ${unit} <span style="font-size:.6em;opacity:.85">・ 全員一致 ${done} / ${gs.length} グループ</span> ${allDone?'<span class="all">🎉 全員回答！</span>':''}`;
+        bar.innerHTML=`回答者数 <b>${ansd}</b><span class="of">/ ${mem.length}</span> ${unit} <span style="font-size:.6em;opacity:.85">・ ${isT?'回答完了':'全員一致'} ${done} / ${gs.length} ${isT?'チーム':'グループ'}</span> ${allDone?'<span class="all">🎉 全員回答！</span>':''}`;
         live.innerHTML=gs.map(g=>{ const x=stat(g);
           return `<div class="gcard ${x.agree?'done':x.all?'mm':''}" style="border-color:${gcol(g)}"><div class="gn">${esc(gr[g].name)}</div>
           <div class="ms">${x.ms.map(k=>`<span class="av" style="animation:none;${G[k]?'opacity:1;filter:none':''}">${esc(pl[k].av)}</span>`).join('')}</div>
-          <div class="st">${x.agree?'✓ 全員一致！':x.all?'⚠ 答えがバラバラ':`💬 回答 ${x.n}/${x.ms.length}`}</div></div>`; }).join('');
+          <div class="st">${isT?(x.all?'✓ 全員回答！':`💬 回答 ${x.n}/${x.ms.length}`):x.agree?'✓ 全員一致！':x.all?'⚠ 答えがバラバラ':`💬 回答 ${x.n}/${x.ms.length}`}</div></div>`; }).join('');
         if(gs.length && done>=gs.length) next.classList.add('pulse');
       }
     }
@@ -2000,7 +2041,7 @@ async function Teacher(){
             <div class="rvdist">${ko.map(o=>{ const c=r.ans.includes(o.k);
               return `<span class="${c?'c':''}"><i style="background:${COL[o.k]}">${SHP[o.k]}${o.k}</i>${hasI?`👤${pct(S.dI[o.k]||0,S.nI)}%`:''}${hasG?` 👥${pct(S.dG[o.k]||0,S.nG)}%`:''}</span>`; }).join('')}</div>
             <div class="rates">${hasI?`<div>👤 ひとり正解率 <b>${pct(S.cI,S.nI)}%</b> <small>(${S.nI}人)</small></div>`:''}
-              ${hasG?`<div>👥 グループ正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}組)</small></div>`:''}
+              ${hasG?(md==='it'?`<div>👥 チーム相談後の正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}人)</small></div>`:`<div>👥 グループ正解率 <b>${pct(S.cG,S.nG)}%</b> <small>(${S.nG}組)</small></div>`):''}
               ${S.mG?`<div>⚠ 不一致 <b>${S.mG}</b> 組</div>`:''}</div></div>
         </div>`;
       SND.drum(10);
@@ -2008,21 +2049,32 @@ async function Teacher(){
       setTimeout(()=>{ const x=$('#rvexp'); if(x) x.classList.add('show'); },1400);
     }
 
+    function indivRankData(r){ const G={}; Object.keys(r.P||{}).sort((a,b)=>r.P[a].rank-r.P[b].rank).slice(0,10).forEach(k=>{ const p=r.P[k];
+      G[k]={...p, name:`${p.av} ${p.n}`, c:0, T:p.tot??p.T, pt:r1((p.pt||0)+(p.tp||0))}; }); return G; }
     function renderRank(){
       const r=res[st.qi]; if(!r){ main.innerHTML='<div class="ptitle">集計中…</div>'; return; }
-      let G=r.G||{}, ids=Object.keys(G), indivRank=!needG;
-      if(indivRank){ G={}; Object.keys(r.P||{}).sort((a,b)=>r.P[a].rank-r.P[b].rank).slice(0,10).forEach(k=>{ const p=r.P[k]; G[k]={...p, name:`${p.av} ${p.n}`, c:0}; }); ids=Object.keys(G); }
+      if(hasT){
+        main.innerHTML=`<div class="ptitle">🏁 ROUND ${st.qi+1} 終了時点のランキング</div>
+          <div class="rsplit"><div><div class="rsub">👥 チーム得点</div><div class="rlist" id="rlG"></div></div>
+          <div><div class="rsub">👤 個人（個人＋チーム合計）上位10人</div><div class="rlist" id="rlP"></div></div></div>`;
+        drawRank($('#rlG'), r.G||{}, false); drawRank($('#rlP'), indivRankData(r), true, true); return;
+      }
+      const indivRank=!needG, G=indivRank?indivRankData(r):(r.G||{});
+      main.innerHTML=`<div class="ptitle">🏁 ROUND ${st.qi+1} 終了時点の${indivRank?(PAIR?'ペアランキング（上位10組）':'個人ランキング（上位10人）'):'ランキング'}</div><div class="rlist" id="rl"></div>`;
+      drawRank($('#rl'), G, indivRank);
+    }
+    function drawRank(rl, G, indivRank, quiet){
+      const ids=Object.keys(G);
       const after=ids.slice().sort((a,b)=>G[a].rank-G[b].rank||(G[a].c||0)-(G[b].c||0));
       const before=ids.slice().sort((a,b)=>(G[a].prev||999)-(G[b].prev||999)||(G[b].pT||0)-(G[a].pT||0));
       const max=Math.max(1,...ids.map(g=>G[g].T));
-      main.innerHTML=`<div class="ptitle">🏁 ROUND ${st.qi+1} 終了時点の${indivRank?(PAIR?'ペアランキング（上位10組）':'個人ランキング（上位10人）'):'ランキング'}</div><div class="rlist" id="rl"></div>`;
-      const rl=$('#rl'), H=rl.clientHeight, n=ids.length, rh=Math.min(H/Math.max(n,1), H/5), gap=rh*.14;
+      const H=rl.clientHeight, n=ids.length, rh=Math.min(H/Math.max(n,1), H/5), gap=rh*.14;
       rl.innerHTML=before.map((g,i)=>{ const x=G[g], mv=x.prev?x.prev-x.rank:0;
         return `<div class="rrow" data-g="${g}" style="top:${i*rh}px;height:${rh-gap}px;font-size:${Math.min(rh*.36,38)}px">
           <span class="rk">${x.prev||'-'}</span><span class="nm">${indivRank?'':`<i style="background:${gcol(g)}"></i>`}${esc(x.name)}</span>
           <span class="barw"><i style="width:${(x.pT||0)/max*100}%"></i></span><span class="pt">${x.pT||0}</span><span class="add">${x.pt?'+'+x.pt:''}</span>
           <span class="mv ${mv>0?'up':mv<0?'dn':''}" style="opacity:0">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span></div>`; }).join('');
-      SND.drum(18);
+      if(!quiet) SND.drum(18);
       setTimeout(()=>{
         after.forEach((g,i)=>{ const e=rl.querySelector(`.rrow[data-g="${g}"]`), x=G[g];
           e.style.top=(i*rh)+'px'; e.querySelector('.barw i').style.width=(x.T/max*100)+'%';
@@ -2031,7 +2083,7 @@ async function Teacher(){
           e.querySelector('.mv').style.opacity=1;
           countUp(e.querySelector('.pt'), x.pT||0, x.T);
         });
-        SND.chime(); confetti(50);
+        if(!quiet){ SND.chime(); confetti(50); }
       },1300);
     }
     function countUp(el,from,to){ const t0=performance.now(), d=1400; const f=t=>{ const k=Math.min(1,(t-t0)/d); el.textContent=Math.round(from+(to-from)*k); if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
@@ -2040,12 +2092,13 @@ async function Teacher(){
       const r=res[st.qi]; if(!r){ main.innerHTML='<div class="ptitle">集計中…</div>'; return; }
       const P=r.P||{}, G=needG?(r.G||{}):P, ids=Object.keys(G).sort((a,b)=>G[a].rank-G[b].rank);
       const order=[[ids[1],2],[ids[0],1],[ids[2],3]];
-      const top=Math.max(0,...Object.values(P).map(p=>p.T)), mvp=Object.values(P).filter(p=>p.T===top&&top>0).slice(0,4);
+      const tv=p=>p.tot??p.T, top=Math.max(0,...Object.values(P).map(tv)), mvp=Object.values(P).filter(p=>tv(p)===top&&top>0).slice(0,4);
       const face=g=>needG?membersOf(g).map(k=>esc(pl[k].av)).join(''):esc(P[g].av), title=g=>needG?esc(G[g].name):esc(P[g].n);
       main.innerHTML=`<div class="ptitle">🏆 最終結果${needG?'':(PAIR?'（ペア）':'（個人）')}</div>
         <div class="podium">${order.map(([g,pos])=>g?`<div class="pod r${pos}" data-pos="${pos}"><div class="pm">${face(g)}</div>
           <div class="pg">${title(g)}</div><div class="pt">${G[g].T}点</div><div class="blk">${G[g].rank}</div></div>`:`<div class="pod"></div>`).join('')}</div>
-        <div class="mvp" id="mvp">${needG&&mvp.length?`⭐ ${PAIR?'MVPペア':'個人MVP'}：${mvp.map(p=>`${esc(p.av)} <b>${esc(p.n)}</b>`).join('、')}（${top}点）`:''}</div>
+        <div class="mvp" id="mvp">${hasT?`⭐ 個人ランキング（個人＋チーム）　${Object.values(P).filter(p=>p.rank<=3).sort((a,b)=>a.rank-b.rank).slice(0,5).map(p=>`${['🥇','🥈','🥉'][p.rank-1]} ${esc(p.av)} <b>${esc(p.n)}</b> ${tv(p)}点<small style="opacity:.75">（個人${p.T}＋チーム${p.TT||0}）</small>`).join('　')}`
+          :needG&&mvp.length?`⭐ ${PAIR?'MVPペア':'個人MVP'}：${mvp.map(p=>`${esc(p.av)} <b>${esc(p.n)}</b>`).join('、')}（${top}点）`:''}</div>
         <div class="finbtns"><button class="tool" id="d1">⬇ 個人成績CSV</button>${needG?'<button class="tool" id="d2">⬇ グループ成績CSV</button>':''}<button class="tool" id="d3">⬇ 回答ログCSV</button></div>`;
       const show=(pos,t,f)=>setTimeout(()=>{ const e=main.querySelector(`.pod[data-pos="${pos}"]`); if(e) e.classList.add('show'); f&&f(); },t);
       SND.drum(40);
@@ -2084,7 +2137,7 @@ async function Teacher(){
         else if(st.phase==='groups'){ const none=Object.keys(pl).filter(k=>!pl[k].g||!gr[pl[k].g]).length;
           if(none && !confirm(`グループ未所属の学生が ${none} 人います。始めますか？（あとからグループを選べます）`)){ busy=false; next.disabled=false; return; }
           await startQ(0); }
-        else if(st.phase==='indiv' && modeOf(q)==='ig'){ const s=Store.now()+1800, e=s+q.tg*1000;
+        else if(st.phase==='indiv' && (modeOf(q)==='ig'||modeOf(q)==='it')){ const s=Store.now()+1800, e=s+q.tg*1000;
           await Store.update(`rooms/${R}`, {st:{...st, phase:'group', startAt:s, endAt:e, limit:q.tg, cd:false}, [`tm/${st.qi}/ge`]:e, [`tm/${st.qi}/gs`]:s}); }
         else if(st.phase==='indiv' || st.phase==='group') await revealNow();
         else if(st.phase==='reveal') await Store.update(`rooms/${R}/st`, {phase:'rank'});
@@ -2093,7 +2146,7 @@ async function Teacher(){
       busy=false; next.disabled=false;
     }
     function compute(qi, A, T){
-      const q=QS[qi], key=q.ans, prev=res[qi-1]||{}, base=ptOf(q);
+      const q=QS[qi], key=q.ans, prev=res[qi-1]||{}, base=ptOf(q), md=modeOf(q);
       // 締切（＋通信の猶予2秒）より後に届いた回答は無効＝未回答
       const valid=(rec,end)=> rec && (!end || rec.t<=end+2000) ? rec : null;
       const keep=(box,end)=>{ const o={}; Object.keys(box||{}).forEach(k=>{ if(valid(box[k],end)) o[k]=box[k]; }); return o; };
@@ -2103,15 +2156,18 @@ async function Teacher(){
       new Set([...Object.keys(pl), ...Object.keys(I), ...Object.keys(prev.P||{})]).forEach(pid=>{
         const info=pl[pid]||(prev.P||{})[pid]||{}, j=judge(I[pid]), pp=(prev.P||{})[pid];
         const rt=I[pid]&&T.is&&typeof I[pid].t==='number'?Math.max(0,r1((I[pid].t-T.is)/1000)):null;   // 回答時間（秒）
-        P[pid]={...j, rt, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', T:r1((pp?pp.T:0)+j.pt), n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
+        const tj=md==='it'?judge(Gd[pid]):null;   // 個人＋チーム：本人のチーム相談後の回答
+        P[pid]={...j, rt, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', tok:tj?tj.ok:null, T:r1((pp?pp.T:0)+j.pt), TT:pp?(pp.TT||0):0, tp:0, n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
       });
-      const pord=Object.keys(P).sort((a,b)=>P[b].T-P[a].T);
-      pord.forEach((k,i)=>{ P[k].rank = i>0 && P[pord[i-1]].T===P[k].T ? P[pord[i-1]].rank : i+1; P[k].prev=((prev.P||{})[k]||{}).rank||0; P[k].pT=((prev.P||{})[k]||{}).T||0; });
       const G={}, gdist=[];
       new Set([...Object.keys(gr), ...Object.keys(prev.G||{})]).forEach(g=>{
         const ms=membersOf(g), rs=ms.map(k=>Gd[k]), n=rs.filter(Boolean).length, pg=(prev.G||{})[g];
         let j={ok:null,late:false,pt:0,mm:0,miss:0,ch:''};
-        if(ms.length && n){
+        if(md==='it'){   // 個人＋チーム：全員一致は不要。チームの正解人数に比例（配点×正解人数÷チーム人数）
+          if(ms.length){ const tc=ms.filter(k=>Gd[k]&&same(Gd[k].ch,key)).length, tf=tc/ms.length;
+            j={ok:tc===ms.length?1:0, late:false, pt:r1(base*tf), mm:0, miss:ms.length-n, ch:'', tc, tf}; }
+        }
+        else if(ms.length && n){
           const agree = n===ms.length && rs.every(r=>same(r.ch,rs[0].ch));
           if(!agree) j={ok:0,late:false,pt:0,mm:1,miss:ms.length-n,ch:''};
           else { const ok=same(rs[0].ch,key);
@@ -2122,9 +2178,15 @@ async function Teacher(){
       });
       const order=Object.keys(G).sort((a,b)=>G[b].T-G[a].T);
       order.forEach((g,i)=>{ G[g].rank = i>0 && G[order[i-1]].T===G[g].T ? G[order[i-1]].rank : i+1; });
+      // 個人の合計＝個人得点＋チーム得点（個人＋チームの問題で、所属チームの得点を全員に加算）
+      Object.keys(P).forEach(k=>{ const x=P[k], pp=(prev.P||{})[k];
+        if(md==='it' && G[x.g]){ x.tp=G[x.g].pt; x.TT=r1(x.TT+x.tp); }
+        x.tot=r1(x.T+x.TT); x.pT=pp?(pp.tot??pp.T??0):0; x.prev=pp?pp.rank||0:0; });
+      const pord=Object.keys(P).sort((a,b)=>P[b].tot-P[a].tot);
+      pord.forEach((k,i)=>{ P[k].rank = i>0 && P[pord[i-1]].tot===P[k].tot ? P[pord[i-1]].rank : i+1; });
       const dist=recs=>{ const d={}; let n=0,c=0,l=0; Object.values(recs).forEach(r=>{ n++; if(same(r.ch,key)) c++; r.ch.forEach(k=>d[k]=(d[k]||0)+1); }); return {d,n,c}; };
-      const di=dist(I), dg=dist(gdist);
-      return {ans:key, mode:modeOf(q), needG, exp:String(q.exp||'').trim(), P, G, nG:Object.keys(G).length, nP:pord.length,
+      const di=dist(I), dg=dist(md==='it'?Gd:gdist);
+      return {ans:key, mode:md, needG, hasT, exp:String(q.exp||'').trim(), P, G, nG:Object.keys(G).length, nP:pord.length,
         S:{dI:di.d, nI:di.n, cI:di.c, dG:dg.d, nG:dg.n+Object.values(G).filter(x=>x.mm).length, cG:dg.c, mG:Object.values(G).filter(x=>x.mm).length, lI:Object.values(P).filter(x=>x.late&&x.ok!=null).length, lG:Object.values(G).filter(x=>x.late&&x.ok!=null).length}};
     }
 
