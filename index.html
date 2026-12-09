@@ -1180,8 +1180,11 @@ const Store = {
     if(FIREBASE_CONFIG){
       const v='10.12.2';
       await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+      // ログイン（auth）をデータベースより先に読み込む：後から読み込むと、データベースにログイン情報が渡らず「権限がありません」になる
+      await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`);
       await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-database-compat.js`);
       firebase.initializeApp(FIREBASE_CONFIG);
+      firebase.auth();   // データベースを作る前にログイン機能を起動しておく
       this.db = firebase.database(); this.fb = true;
       this.db.ref('.info/serverTimeOffset').on('value', s => { this.off = s.val() || 0; });
       this.db.ref('.info/connected').on('value', s => net(s.val()===false));
@@ -1213,22 +1216,25 @@ const Auth = {
   user:null, a:null,
   async init(){
     if(Store.fb){
-      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
       this.a = firebase.auth();
       await new Promise(r=>{ const u=this.a.onAuthStateChanged(x=>{ this.user=x?{uid:x.uid,email:x.email}:null; u(); r(); }); });
+      if(this.user) await this.relink();
     } else { try{ this.user = JSON.parse(sessionStorage.getItem('demo_user')||'null'); }catch(e){ this.user=null; } }
   },
+  // データベースの接続を、いまのログイン情報でつなぎ直す（権限エラーを防ぐ）
+  async relink(){ if(!Store.fb) return; try{ const u=this.a.currentUser; if(u) await u.getIdToken(true); Store.db.goOffline(); Store.db.goOnline();
+      await new Promise(r=>{ const ref=Store.db.ref('.info/connected'); const f=s=>{ if(s.val()){ ref.off('value',f); r(); } }; ref.on('value',f); setTimeout(r,4000); }); }catch(e){} },
   _demoSave(){ try{ sessionStorage.setItem('demo_user', JSON.stringify(this.user)); }catch(e){} },
   async signIn(email, pw){
     email=email.trim().toLowerCase();
-    if(Store.fb){ const c=await this.a.signInWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; return this.user; }
+    if(Store.fb){ const c=await this.a.signInWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; await this.relink(); return this.user; }
     const acc=await Store.get('demoauth/'+safeKey(email));
     if(!acc || acc.h!==await hashWith('sha256',pw)) throw {code:'auth/invalid-credential'};
     this.user={uid:acc.uid, email}; this._demoSave(); return this.user;
   },
   async signUp(email, pw){
     email=email.trim().toLowerCase();
-    if(Store.fb){ const c=await this.a.createUserWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; return this.user; }
+    if(Store.fb){ const c=await this.a.createUserWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; await this.relink(); return this.user; }
     if(await Store.get('demoauth/'+safeKey(email))) throw {code:'auth/email-already-in-use'};
     const u='u'+uid(); await Store.set('demoauth/'+safeKey(email), {uid:u, h:await hashWith('sha256',pw)});
     this.user={uid:u, email}; this._demoSave(); return this.user;
@@ -2779,7 +2785,8 @@ async function Teacher(){
       <tr class="ghost"><td><input class="ri" id="nsid" placeholder="＋ 学籍番号"></td><td><input class="ri" id="nname" placeholder="氏名"></td><td colspan="3" class="mut">入力して Enter で追加</td></tr></tbody></table></div>`;
     const add=async()=>{ const sid=pwNorm($('#nsid').value).trim(), name=$('#nname').value.trim(); if(!sid || gbAdding===sid) return; gbAdding=sid; setTimeout(()=>{ if(gbAdding===sid) gbAdding=false; },1500);
       if(D.RO[sidKey(sid)]) return toast('その学籍番号はすでに名簿にあります');
-      await Store.set(`roster/${KEY}/${sidKey(sid)}`, {sid, name}); toast(`${sid} を追加しました`); await gradebook('roster'); const n=$('#nsid'); if(n) n.focus(); };
+      try{ await Store.set(`roster/${KEY}/${sidKey(sid)}`, {sid, name}); }catch(e){ gbAdding=false; return toast('名簿に追加できませんでした：'+authMsg(e)); }
+      toast(`${sid} を追加しました`); await gradebook('roster'); const n=$('#nsid'); if(n) n.focus(); };
     $('#nsid').onkeydown=$('#nname').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.target.id==='nsid') $('#nname').focus(); else add(); } };
     $('#nname').onblur=()=>{ if($('#nsid').value.trim()&&$('#nname').value.trim()) add(); };
     m.querySelectorAll('tr[data-k]').forEach(tr=>{ const k=tr.dataset.k;
