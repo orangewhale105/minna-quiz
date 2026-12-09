@@ -1405,14 +1405,16 @@ function gradeRecs(info, qs, all, fin){
   const qn=Object.keys(all||{}).map(Number).filter(i=>all[i]&&all[i].P).sort((a,b)=>a-b); if(!qn.length) return {};
   const last=all[qn[qn.length-1]], out={}, nP=Object.keys(last.P||{}).length;
   let max=0; qn.forEach(i=>{ const md=all[i].mode||'ig', pt=(qs[i]||{}).pt||10; max+=(md!=='g'?pt:0)+(md==='it'?pt:0); });
-  Object.keys(last.P||{}).forEach(pid=>{ const p=last.P[pid]; let cor=0; const rts=[];
-    qn.forEach(i=>{ const x=all[i], md=x.mode||'ig', pp=(x.P||{})[pid]||{};
-      if(md==='g' ? (((x.G||{})[pp.g||p.g]||{}).ok===1) : pp.ok===1) cor++;
+  // 欠席した問題（その問題の時点で参加していない）は0点、正答率は参加した問題だけで計算
+  Object.keys(last.P||{}).forEach(pid=>{ const p=last.P[pid]; let cor=0, np=0; const rts=[];
+    qn.forEach(i=>{ const x=all[i], md=x.mode||'ig', pp0=(x.P||{})[pid], pp=pp0||{}, inn=!!pp0 && pp0.in!==0;
+      if(inn) np++;
+      if(inn && (md==='g' ? (((x.G||{})[pp.g||p.g]||{}).ok===1) : pp.ok===1)) cor++;
       rts.push(typeof pp.rt==='number'?pp.rt:null); });
     const rv=rts.filter(v=>v!=null), rtAvg=rv.length?r1(rv.reduce((a,b)=>a+b,0)/rv.length):null, rtSum=rv.length?r1(rv.reduce((a,b)=>a+b,0)):null;
     const g=(last.G||{})[p.g]||{};
     const rec={title:info.title||'', setId:info.setId||'', runId:info.runId, at:info.at||0, cls:info.cls||'', n:qn.length, total:info.total||qs.length,
-      cor, rate:cor/qn.length, score:p.tot??p.T??0, max, T:p.T||0, TT:p.TT||0, GT:g.T??null, team:g.name||'', rank:p.rank||null, nP, pair:!!p.sid2, fin:!!fin,
+      cor, np, rate:np?cor/np:0, score:p.tot??p.T??0, max, T:p.T||0, TT:p.TT||0, GT:g.T??null, team:g.name||'', rank:p.rank||null, nP, pair:!!p.sid2, fin:!!fin,
       rtAvg, rtSum, rts:qn.map((i,j)=>`R${i+1}:${rts[j]==null?'-':rts[j]}`).join(' ')};
     [p.sid,p.sid2].filter(Boolean).forEach(s=>{ out[sidKey(s)]={...rec, sid:String(s)}; });
   });
@@ -2613,7 +2615,7 @@ async function Teacher(){
         const info=pl[pid]||(prev.P||{})[pid]||{}, j=judge(I[pid]), pp=(prev.P||{})[pid];
         const rt=I[pid]&&T.is&&typeof I[pid].t==='number'?Math.max(0,r1((I[pid].t-T.is)/1000)):null;   // 回答時間（秒）
         const tj=md==='it'?judge(Gd[pid]):null;   // 個人＋チーム：本人のチーム相談後の回答
-        P[pid]={...j, rt, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', tok:tj?tj.ok:null, T:r1((pp?pp.T:0)+j.pt), TT:pp?(pp.TT||0):0, tp:0, n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
+        P[pid]={...j, rt, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', tok:tj?tj.ok:null, T:r1((pp?pp.T:0)+j.pt), TT:pp?(pp.TT||0):0, tp:0, in:(pl[pid]||I[pid])?1:0, n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
       });
       const G={}, gdist=[];
       new Set([...Object.keys(gr), ...Object.keys(prev.G||{})]).forEach(g=>{
@@ -2799,7 +2801,7 @@ async function Teacher(){
           return `<tr><td class="st"><button class="lnk" data-s="${s.k}">${esc(s.sid)}</button></td><td class="st2">${esc(s.name)||'<span class="mut">（名簿外）</span>'}</td><td class="n">${a.n}</td>
             <td class="n avg">${a.sc??'—'}</td><td class="n avg">${pctS(a.rt)}</td><td class="n">${s.logs.length||''}</td>
             ${D.tests.map(t=>{ const g=s.g[t.runId]; return `<td class="n ${gbPick.has(t.runId)?'':'off'}">${g?`<b>${g.score}</b><small>/${g.max}</small><br><span class="rt" style="${rtCol(g.rate)}">${pctS(g.rate)}</span>`:'<span class="mut">—</span>'}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
-        <div class="gbnote">素点＝得点の合計（個人＋チームの問題は合算）。正答率＝本人が正解した問題の割合。セルは「素点／満点」と正答率。学籍番号を押すと個人の詳細と復習記録を表示します。</div>`
+        <div class="gbnote">素点＝得点の合計（個人＋チームの問題は合算。欠席した問題は0点）。正答率＝参加した問題のうち本人が正解した割合（欠席した問題は計算に入れません）。セルは「素点／満点」と正答率。学籍番号を押すと個人の詳細と復習記録を表示します。</div>`
       :'<div class="hint" style="padding:30px">まだ成績がありません。授業で答え合わせをすると、自動で記録されます。</div>'}`;
     const q=$('#gbq'); q.oninput=()=>{ gbQ=q.value; const pos=q.selectionStart; gbGrades(m,D); const q2=$('#gbq'); q2.focus(); q2.setSelectionRange(pos,pos); };
     m.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{ c.checked?gbPick.add(c.dataset.t):gbPick.delete(c.dataset.t); gbGrades(m,D); });
@@ -2836,9 +2838,9 @@ async function Teacher(){
     const head=['学籍番号','氏名','受験数（選択中）','平均素点','平均正答率','平均得点率','復習回数',...picked.flatMap(t=>[`${fmtD(t.at)} ${t.title}\n素点`,'満点','正答率'])];
     sheet('成績一覧', head, studs.map(s=>{ const a=gbAvg(s,picked); return [s.sid, s.name, a.n, a.sc, a.rt, a.pr, s.logs.length, ...picked.flatMap(t=>{ const g=s.g[t.runId]; return g?[g.score,g.max,g.rate]:[null,null,null]; })]; }),
       [12,14,9,9,10,10,8,...picked.flatMap(()=>[12,6,8])], [null,null,null,'0.0','0%','0%',null,...picked.flatMap(()=>[null,null,'0%'])]);
-    const all=[]; D.studs.forEach(s=>Object.values(s.g).forEach(g=>all.push([s.sid,s.name,fmtDT(g.at),g.title,g.cls||'',g.fin?'終了':'途中',g.score,g.max,g.max?g.score/g.max:null,g.cor,g.n,g.rate,g.T,g.TT||0,g.GT,g.team,g.rank,g.nP,g.rtAvg??null,g.rtSum??null,g.rts||''])));
-    sheet('全記録', ['学籍番号','氏名','実施日時','クイズ','クラス','状態','素点','満点','得点率','正解数','問題数','正答率','個人得点','チーム得点','グループ得点','チーム','順位','人数','平均解答時間（秒）','合計解答時間（秒）','設問ごとの解答時間（秒）'], all,
-      [12,14,16,26,10,7,7,7,8,7,7,8,8,8,8,10,6,6,10,10,40], [null,null,null,null,null,null,null,null,'0%',null,null,'0%']);
+    const all=[]; D.studs.forEach(s=>Object.values(s.g).forEach(g=>all.push([s.sid,s.name,fmtDT(g.at),g.title,g.cls||'',g.fin?'終了':'途中',g.score,g.max,g.max?g.score/g.max:null,g.cor,g.n,g.rate,g.T,g.TT||0,g.GT,g.team,g.rank,g.nP,g.np??g.n,g.rtAvg??null,g.rtSum??null,g.rts||''])));
+    sheet('全記録', ['学籍番号','氏名','実施日時','クイズ','クラス','状態','素点','満点','得点率','正解数','問題数','正答率','個人得点','チーム得点','グループ得点','チーム','順位','人数','参加した問題数','平均解答時間（秒）','合計解答時間（秒）','設問ごとの解答時間（秒）'], all,
+      [12,14,16,26,10,7,7,7,8,7,7,8,8,8,8,10,6,6,9,10,10,40], [null,null,null,null,null,null,null,null,'0%',null,null,'0%']);
     const lg=[]; D.studs.forEach(s=>{ const nth=revNth(s.logs); s.logs.forEach(l=>lg.push([s.sid,s.name,fmtDT(l.at),l.title,nth.get(l),l.cor,l.n,l.rate,l.score,l.max,l.sec??null,l.sec?Math.round(l.sec/6)/10:null, ((s.g[l.runId]||{}).score)??null])); });
     lg.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ja',{numeric:true})||String(a[2]).localeCompare(String(b[2])));
     sheet('復習記録', ['学籍番号','氏名','日時','クイズ','何回目','正解数','問題数','正答率','得点','満点','所要時間（秒）','所要時間（分）','講義での素点'], lg, [12,14,16,26,7,7,7,8,7,7,9,9,9], [null,null,null,null,null,null,null,'0%']);
