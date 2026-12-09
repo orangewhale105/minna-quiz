@@ -298,7 +298,7 @@ body.playing .bgfx{opacity:1}
 .qrbox .code small{display:block;font-size:1.6vh;letter-spacing:0;color:var(--sub)}
 .lobby-r{flex:1;min-width:0;display:flex;flex-direction:column;height:100%;padding:3vh 0}
 .lobby-r .l1{font-size:clamp(28px,3.4vw,60px);font-weight:800}
-.lobby-r .url{font-size:clamp(12px,1vw,17px);opacity:.7;word-break:break-all;margin:.6vh 0 1.6vh}
+.lobby-r .url{font-size:clamp(22px,2.6vw,46px);font-weight:800;opacity:1;word-break:break-all;margin:.8vh 0 1.8vh;letter-spacing:.01em;font-family:ui-monospace,Menlo,Consolas,monospace;background:#ffffff1f;padding:.5vh .8vw;border-radius:10px}
 .joined{font-size:clamp(20px,2vw,36px);font-weight:700;margin-bottom:1.4vh}
 .joined b{font-size:1.8em;color:var(--gold);font-variant-numeric:tabular-nums}
 .gcards{display:flex;flex-wrap:wrap;gap:1.2vh 1vw;align-content:flex-start;overflow:hidden;flex:1}
@@ -705,7 +705,7 @@ function buildRows(kind, all, PAIR){
       let rows;
       const hasT=qn.some(i=>all[i].mode==='it');   // 個人＋チーム の問題を含む
       if(kind==='indiv'){
-        rows=[['学籍番号',PAIR?'ペアネーム':'ニックネーム',...(PAIR?['ペア相手の学籍番号']:[]),'グループ',...qn.map(i=>`R${i+1}正誤`),'正解数','未回答数',...(hasT?['個人得点','チーム得点','合計得点']:['得点']),PAIR?'ペア順位':'個人順位']];
+        rows=[['学籍番号',PAIR?'氏名（ペア）':'氏名',...(PAIR?['ペア相手の学籍番号']:[]),'グループ',...qn.map(i=>`R${i+1}正誤`),'正解数','未回答数',...(hasT?['個人得点','チーム得点','合計得点']:['得点']),PAIR?'ペア順位':'個人順位']];
         Object.keys(last.P).forEach(pid=>{ const p=last.P[pid], per=qn.map(i=>(all[i].P||{})[pid]||{});
           const na=j=>(all[qn[j]].mode||'ig')==='g';   // グループのみの問題は個人の対象外
           const body=[((last.G||{})[p.g]||{}).name||'',...per.map((x,j)=>na(j)?'':(x.ok==null?'未回答':v(x.ok))), per.filter(x=>x.ok===1).length, per.filter((x,j)=>!na(j)&&x.ok==null).length, ...(hasT?[p.T,p.TT||0,p.tot??p.T]:[p.T]), p.rank||''];
@@ -721,7 +721,7 @@ function buildRows(kind, all, PAIR){
           rows.push([x.rank,x.name,x.m,...per.flatMap((y,j)=>[md(j)==='it'?(y.tf==null?'':Math.round(y.tf*100)/100):v(y.ok),judge(y,j)]), per.filter(y=>y.ok===1).length, per.filter(y=>y.mm).length, x.T]); });
       }
       if(kind==='log'){
-        rows=[['ラウンド','回答方式','正解','学籍番号',...(PAIR?['学籍番号（2人目）']:[]),PAIR?'ペアネーム':'ニックネーム','グループ','個人の選択','個人正誤','グループ回答（本人入力）','グループ一致','グループ正誤',...(hasT?['チーム相談後の本人正誤','チーム正解人数','チーム得点（この問題）']:[])]];
+        rows=[['ラウンド','回答方式','正解','学籍番号',...(PAIR?['学籍番号（2人目）']:[]),PAIR?'氏名（ペア）':'氏名','グループ','個人の選択','個人正誤','グループ回答（本人入力）','グループ一致','グループ正誤',...(hasT?['チーム相談後の本人正誤','チーム正解人数','チーム得点（この問題）']:[])]];
         qn.forEach(i=>{ const r=all[i]; Object.keys(r.P||{}).forEach(pid=>{ const p=r.P[pid], g=(r.G||{})[p.g]||{};
           rows.push([i+1,modeName(r.mode||'ig'),r.ans.join(','),p.sid,...(PAIR?[p.sid2||'']:[]),p.n,g.name||'',(r.mode||'ig')==='g'?'':(p.ch||'未回答'),v(p.ok),(r.mode||'ig')==='i'?'':(p.gch||'未回答'),r.mode==='it'?'（各自入力）':g.ok==null?'':(g.mm?'不一致':'一致'),r.mode==='it'?'':v(g.ok),
             ...(hasT?(r.mode==='it'?[v(p.tok),g.tc==null?'':`${g.tc}/${g.m}`,p.tp||0]:['','','']):[])]); }); });
@@ -952,7 +952,7 @@ async function anExcel(A){
   // 4. 学生別 設問正答率
   ws=wb.addWorksheet('学生別 設問正答率',{views:[{state:'frozen',xSplit:2,ySplit:3,showGridLines:false}]});
   title(ws,'学生別 設問ごとの正答率','学籍番号ごとに選択した全実施回を合算（1回のみなら 100%＝正解／0%＝不正解）。空欄は未出題');
-  const sH=[['学籍番号',12],['ニックネーム',16],['参加回数',8],['全体正答率',10,PCT],['平均得点率',10,PCT],['平均偏差値',9,D1],['注意係数（平均）',10,DEC],['S-P判定（最新回）',30],['最新回の順位',10],
+  const sH=[['学籍番号',12],['氏名',16],['参加回数',8],['全体正答率',10,PCT],['平均得点率',10,PCT],['平均偏差値',9,D1],['注意係数（平均）',10,DEC],['S-P判定（最新回）',30],['最新回の順位',10],
     ...items.map(I=>[I.short,6,PCT])];
   r=table(ws,3,sH,students.map(S=>[S.sid,S.names.join('／'),S.runs.length,S.rate,S.avgRate,S.dev,S.cs,`${S.sps}（${AN_SPS_TXT[S.sps]}）`,`${S.lastRank} / ${S.lastN}`,
     ...items.map((I,ii)=>{ const o=S.it[ii]; return o?o.c/o.n:null; })]));
@@ -962,7 +962,7 @@ async function anExcel(A){
   // 4b. 要注意学生 設問別正答率
   ws=wb.addWorksheet('要注意学生',{views:[{state:'frozen',xSplit:2,ySplit:3,showGridLines:false}]});
   title(ws,'要注意学生の設問ごとの正答率','対象：S-P判定 B′（学習不足・不安定）または 全体正答率40%未満。最下行は全体の正答率（比較用）');
-  const nH=[['学籍番号',12],['ニックネーム',16],['抽出理由',22,null,true],['参加回数',8],['全体正答率',10,PCT],['注意係数（平均）',10,DEC],['S-P判定（最新回）',30],['特に低い設問',26,null,true],
+  const nH=[['学籍番号',12],['氏名',16],['抽出理由',22,null,true],['参加回数',8],['全体正答率',10,PCT],['注意係数（平均）',10,DEC],['S-P判定（最新回）',30],['特に低い設問',26,null,true],
     ...items.map(I=>[I.short,6,PCT])];
   const nRows=A.need.map(S=>{ const rs=items.map((I,ii)=>{ const o=S.it[ii]; return o?o.c/o.n:null; });
     const low=items.filter((I,ii)=>rs[ii]!=null&&I.p!=null&&rs[ii]===0&&I.p>=.6).map(I=>I.short);   // 全体の6割以上が正解なのに不正解
@@ -991,7 +991,7 @@ async function anExcel(A){
     title(ws,`S-P表：${R.label}`,'学生を得点順（上から）、設問を正答率順（左から）に並べた正誤表。1＝正解。注意係数0.5以上は要注意');
     const jo=R.its.map((_,j)=>j).sort((a,b)=>R.studs.reduce((s,x)=>s+x.resp[b].self,0)-R.studs.reduce((s,x)=>s+x.resp[a].self,0));
     const so=[...R.studs].sort((a,b)=>b.cnt-a.cnt||b.rate-a.rate);
-    const head=[['学籍番号',12],['ニックネーム',14],['正答数',7],...jo.map(j=>[items[R.its[j].ii].short,5]),['得点率',8,PCT],['注意係数',8,DEC],['S-P判定',16]];
+    const head=[['学籍番号',12],['氏名',14],['正答数',7],...jo.map(j=>[items[R.its[j].ii].short,5]),['得点率',8,PCT],['注意係数',8,DEC],['S-P判定',16]];
     const rows=so.map(s=>[s.sid+(s.sid2?' / '+s.sid2:''),s.n,s.cnt,...jo.map(j=>s.resp[j].self),s.rate,s.cs,`${s.sps}（${AN_SPS_TXT[s.sps]}）`]);
     const nr=R.studs.length;
     rows.push(['正答者数','','',...jo.map(j=>R.studs.reduce((s,x)=>s+x.resp[j].self,0)),null,null,'']);
@@ -1011,7 +1011,7 @@ async function anExcel(A){
   const raw=[];
   RUNS.forEach(R=>R.studs.forEach(s=>R.its.forEach((it,j)=>{ const x=s.resp[j]; const I=items[it.ii];
     raw.push([fmtDT(R.at),R.cls,s.sid,s.sid2,s.n,s.g,I.short,modeName(it.mode),it.pt,I.ans.join(','),it.mode==='g'?'':(x.ch||'未回答'),x.iok,x.gok,x.self,x.rt]); })));
-  table(ws,1,[['実施日時',17],['クラス名',14],['学籍番号',12],['学籍番号（ペア2人目）',12],['ニックネーム',14],['グループ',12],['設問',6],['回答方式',10],['配点',6],['正解',7],['個人の選択',9],['個人正誤',8],['グループ正誤',9],['本人の正誤',9],['回答時間（秒）',10,D1]],raw);
+  table(ws,1,[['実施日時',17],['クラス名',14],['学籍番号',12],['学籍番号（ペア2人目）',12],['氏名',14],['グループ',12],['設問',6],['回答方式',10],['配点',6],['正解',7],['個人の選択',9],['個人正誤',8],['グループ正誤',9],['本人の正誤',9],['回答時間（秒）',10,D1]],raw);
   ws.autoFilter={from:'A1',to:'O1'};
 
   wb.worksheets.forEach(w=>{ w.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}; });
@@ -1118,7 +1118,7 @@ async function anPptx(A){
       s.addText([{text:`${k}  `,options:{fontSize:26,bold:true,color:k==="B'"?NG:ACC}},{text:`${cnt[k]}人\n`,options:{fontSize:22,bold:true,color:INK}},{text:AN_SPS_TXT[k],options:{fontSize:11,color:SUB}}],
         {x:x+.15,y:y+.1,w:2.6,h:1.25,fontFace:F,valign:'middle'}); });
     const need=A.need.slice(0,12);
-    const hd=['学籍番号','ニックネーム','正答率','注意係数','判定'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:ACC}}}));
+    const hd=['学籍番号','氏名','正答率','注意係数','判定'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:ACC}}}));
     s.addText('支援を検討したい学生（B′ または 正答率40%未満）',{x:6.7,y:1.35,w:6.2,h:.35,fontFace:F,fontSize:13,bold:true,color:ACC});
     s.addTable([hd,...(need.length?need.map(x=>[x.sid,anShort(x.names.join('／'),10),pc(x.rate),f2(x.cs),x.sps]):[[{text:'該当なし',options:{colspan:5,color:SUB}}]])],
       {x:6.7,y:1.75,w:6.2,colW:[1.4,1.9,1,1,.9],fontFace:F,fontSize:11,color:INK,border:{type:'solid',color:'E5E3F0',pt:.5},rowH:.36,autoPage:false});
@@ -1220,6 +1220,8 @@ const Auth = {
   async init(){
     if(Store.fb){
       this.a = firebase.auth();
+      // ログインはタブごとに保持する（同じパソコンの別タブで学生ログインしても、教員のログインが外れないように）
+      try{ await this.a.setPersistence(firebase.auth.Auth.Persistence.SESSION); }catch(e){}
       await new Promise(r=>{ const u=this.a.onAuthStateChanged(x=>{ this.user=x?{uid:x.uid,email:x.email}:null; u(); r(); }); });
       if(this.user) await this.relink();
     } else { try{ this.user = JSON.parse(sessionStorage.getItem('demo_user')||'null'); }catch(e){ this.user=null; } }
@@ -1608,11 +1610,11 @@ async function Student(){
     const meta = await Store.get(`rooms/${R}/meta`).catch(()=>null);
     if(!meta) return askRoom('ルームが見つかりません');
     PAIR = !!meta.pair; TITLE = meta.title||''; RUNID = meta.runId||'';
-    if(me.R===R && me.sid===ACC.sid && me.nick && !!me.pair===PAIR) return enter();
+    if(me.R===R && me.sid===ACC.sid && me.nick && !!me.pair===PAIR){ if(!PAIR) me.nick=ACC.name||ACC.sid; return enter(); }
     renderJoin();
   }
 
-  // ① 学籍番号・ニックネームの登録
+  // ① 参加（氏名は名簿の本名を使う）
   function renderJoin(){
     view='join';
     let av = me.av || AVATARS[Math.floor(Math.random()*AVATARS.length)];
@@ -1621,16 +1623,16 @@ async function Student(){
         ${PAIR?`<div class="pairnote">👫 2人で1台のスマホを使います</div>
         <div class="who"><span>👤</span><div><b>${esc(ACC.name||ACC.sid)}</b><small>1人目：学籍番号 ${esc(ACC.sid)}（ログイン中）</small></div></div><input type="hidden" id="sid" value="${esc(ACC.sid)}">
         <label>学籍番号（2人目）<small style="font-weight:500">　※1人の場合は空欄</small></label><input class="f" id="sid2" autocomplete="off" value="${esc(me.sid2)}">
-        <label>ペアネーム</label><input class="f" id="nk" maxlength="12" autocomplete="off" value="${esc(me.nick)}">`
+`
         :`<div class="who"><span>👤</span><div><b>${esc(ACC.name||ACC.sid)}</b><small>学籍番号 ${esc(ACC.sid)}（ログイン中）</small></div></div><input type="hidden" id="sid" value="${esc(ACC.sid)}">
-        <label>ニックネーム</label><input class="f" id="nk" maxlength="12" autocomplete="off" value="${esc(me.nick)}">`}
+`}
         <div class="lbl">アバター</div><div class="avs" id="avs">${AVATARS.map(a=>`<button type="button" data-a="${a}" class="${a===av?'on':''}">${a}</button>`).join('')}</div>
         <button class="big" id="go">参加する！</button><div class="msg" id="msg"></div>
       </div></div>`;
     $('#avs').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; av=b.dataset.a; $('#avs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); };
     $('#go').onclick=()=>{
-      const sid=$('#sid').value.trim(), nick=$('#nk').value.trim(), sid2=PAIR?($('#sid2').value.trim()):'';
-      if(!sid||!nick){ $('#msg').textContent=PAIR?'学籍番号（1人目）とペアネームを入れてね':'学籍番号とニックネームを入れてね'; return; }
+      const sid=$('#sid').value.trim(), sid2=PAIR?pwNorm($('#sid2').value).trim():'', nm=ACC.name||ACC.sid, nick=PAIR&&sid2?`${nm}・${sid2}`:nm;
+      if(!sid){ $('#msg').textContent='ログインし直してください'; return; }
       if(sid2 && sid2===sid){ $('#msg').textContent='2人目の学籍番号が1人目と同じです'; return; }
       me={R,sid,sid2,nick,av,pair:PAIR}; lsSet('quiz_me',me,!Store.fb);
       enter();
@@ -1686,7 +1688,7 @@ async function Student(){
       ${myG()?`<p style="margin-top:18px;font-weight:800">グループ「${esc(gname())}」</p>
       <div class="mates">${ms.map(m=>`<span class="mate">${esc(m.av)} ${esc(m.n)}</span>`).join('')}</div>`:''}
       ${me.sid2?`<p style="opacity:.7;font-size:14px">学籍番号 ${esc(me.sid)} ・ ${esc(me.sid2)}</p>`:''}
-      ${st.phase==='lobby'?`<button class="link" id="chg">${PAIR?'ペア相手・ペアネーム':'ニックネーム'}を変更する</button>`:''}</div>`;
+      ${st.phase==='lobby'?`<button class="link" id="chg">${PAIR?'ペア相手':'アバター'}を変更する</button>`:''}</div>`;
     const c=$('#chg'); if(c) c.onclick=()=>{ subs.forEach(u=>u()); subs=[]; view='join'; renderJoin(); };
   }
 
@@ -1697,7 +1699,7 @@ async function Student(){
         <div class="lbl">グループ名を登録（だれが入力してもOK）</div>
         <div class="gopt" id="ngw"><span class="dot" style="background:#ccc"></span><input id="ng" maxlength="14" placeholder="＋ 新しいグループ名" autocomplete="off"><button type="button" class="regbtn" id="ngb">登録</button></div>
         <div class="msg" id="msg" style="margin:6px 0 10px"></div>
-        <div class="lbl">自分のグループをタップ（2〜${MAX_MEMBERS}人）</div>
+        <div class="lbl">自分のグループをタップ（1〜${MAX_MEMBERS}人）</div>
         <div class="glist" id="gl"></div>
         <div class="gnote" id="gnote"></div>
       </div></div>`;
@@ -2135,7 +2137,7 @@ async function Teacher(){
       ${qn.map(i=>{ const x=all[i], q=qs[i]||{}, S=x.S||{}, md=x.mode||'ig', t=String(q.text||'');
         return `<tr><td class="n">${i+1}</td><td>${esc(t.slice(0,46))}${t.length>46?'…':''}</td><td>${modeName(md)}</td><td class="n">${q.pt||''}点</td><td>${(x.ans||[]).join('/')}</td>
           <td>${md==='g'?'—':bar(pc(S.cI,S.nI))+` <small>(${S.nI||0}${r.pair?'組':'人'})</small>`}</td><td>${md==='i'?'—':bar(pc(S.cG,S.nG))+` <small>(${S.nG||0}${md==='it'?'人・チーム勉強後':'組'}${S.mG?`・不一致${S.mG}`:''})</small>`}</td></tr>`; }).join('')}</table></div>
-      <div class="hsec">${r.pair?'ペア':'個人'}の順位（平均 ${avg}点）</div><div class="hwrap"><table class="htab"><tr><th>順位</th><th>学籍番号</th><th>${r.pair?'ペアネーム':'ニックネーム'}</th><th>グループ</th><th>正解数</th><th>未回答</th>${hasT?'<th>個人得点</th><th>チーム得点</th><th>合計</th>':'<th>得点</th>'}</tr>
+      <div class="hsec">${r.pair?'ペア':'個人'}の順位（平均 ${avg}点）</div><div class="hwrap"><table class="htab"><tr><th>順位</th><th>学籍番号</th><th>${r.pair?'氏名（ペア）':'氏名'}</th><th>グループ</th><th>正解数</th><th>未回答</th>${hasT?'<th>個人得点</th><th>チーム得点</th><th>合計</th>':'<th>得点</th>'}</tr>
       ${pids.map(k=>{ const p=last.P[k], per=qn.map(i=>((all[i].P||{})[k]||{})), na=j=>(all[qn[j]].mode||'ig')==='g';
         return `<tr><td class="n">${p.rank||''}</td><td>${esc(p.sid)}${p.sid2?` ・ ${esc(p.sid2)}`:''}</td><td>${esc(p.av||'')} ${esc(p.n)}</td><td>${esc(((last.G||{})[p.g]||{}).name||'')}</td>
           <td class="n">${per.filter(x=>x.ok===1).length}</td><td class="n">${per.filter((x,j)=>!na(j)&&x.ok==null).length}</td>${hasT?`<td class="n">${p.T}</td><td class="n">${p.TT||0}</td><td class="n"><b>${tot(p)}</b></td>`:`<td class="n">${p.T}</td>`}</tr>`; }).join('')}</table></div>
