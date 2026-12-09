@@ -409,6 +409,7 @@ body.playing .bgfx{opacity:1}
 .histbtn{font-size:13px}.histbtn small{font-size:11px}
 .gbh .logo{font-size:20px;margin-right:4px}.gbh .navseg{margin:0;width:320px}.gbsep{flex:1}
 .gb .gbtab{min-width:0}
+.qd{display:inline-block;margin:1px 3px 1px 0;padding:1px 5px;border-radius:6px;font-size:12px;white-space:nowrap}.qd.o{background:#dcfce7}.qd.x{background:#fee2e2}.qd small{opacity:.6;margin-left:2px}.qdc{min-width:180px}
 .tgrp{display:flex;align-items:center;gap:6px;padding:4px;border-radius:14px;background:#ffffff0d}
 .tgrp .tgl,.csvg .tgl{font-size:12px;font-weight:800;opacity:.7;padding:0 4px 0 6px}
 .tool{font-size:16px}.tool.warn{background:#f43f5e55}.tool.warn:hover{background:#f43f5e88}
@@ -1428,6 +1429,8 @@ async function writeGrades(info, qs, all, fin){
 const optsList = q => (q.opts||[]).slice(0, kindInfo(q).n).map((t,j)=>({k:KEYS[j], t}));
 // 復習の何回目か（クイズごとに古い順で数える）
 const revNth = logs => { const m=new Map(), c={}; [...logs].sort((a,b)=>a.at-b.at).forEach(l=>{ c[l.runId]=(c[l.runId]||0)+1; m.set(l, c[l.runId]); }); return m; };
+// 復習の設問ごとの結果（授業での問題番号・正誤・秒）を短く表示
+const qdTxt = l => (l.qd||[]).map(x=>`<span class="qd ${x.ok?'o':'x'}" title="第${x.qi+1}問：回答 ${x.ch||'なし'}／正解 ${x.ans} ・ ${x.s}秒">${x.qi+1}${x.ok?'⭕':'✖'}<small>${Math.round(x.s)}s</small></span>`).join('');
 const pctS = x => x==null||!isFinite(x) ? '—' : Math.round(x*100)+'%';
 const fmtD = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
@@ -1474,17 +1477,17 @@ async function Portal(acc, tab0){
       const ids=Object.keys(REV).filter(id=>G[id]).sort((a,b)=>REV[b].at-REV[a].at);   // 自分が参加して終了したクイズ
       const cnt=id=>Object.values(L).filter(l=>l.runId===id).length;
       frame(ids.length?`<div class="hint" style="margin:4px 0 12px">参加して終わったクイズを、ひとりでもう一度解けます（講義の成績は変わりません。復習の記録は毎回残ります）</div>`+ids.map(id=>{ const R=REV[id], g=G[id];
-        return `<div class="gcardS"><div class="gi"><div class="gt2">${esc(R.title)}</div><div class="gd">${fmtDT(R.at)} ・ ${(R.qs||[]).length}問${g?` ・ 本番 ${g.score}/${g.max}点`:' ・ 本番は未受験'}${cnt(id)?` ・ 復習 ${cnt(id)}回`:''}</div></div>
+        return `<div class="gcardS"><div class="gi"><div class="gt2">${esc(R.title)}</div><div class="gd">${fmtDT(R.at)} ・ ${(R.qs||[]).length}問${R.part?`（全${R.total}問中・授業で終わった問題まで）`:''}${g?` ・ 本番 ${g.score}/${g.max}点`:' ・ 本番は未受験'}${cnt(id)?` ・ 復習 ${cnt(id)}回`:''}</div></div>
           <button class="rvgo" data-go="${id}">復習する</button></div>`; }).join(''):'<div class="hint" style="margin-top:30px">復習できるクイズはまだありません（講義で参加して終了したクイズがここに出ます）</div>');
       app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>review(b.dataset.go));
     }
   }
   // 復習：1問ずつ解いて、すぐ答え合わせ
   function review(id){
-    const R=REV[id], QS=(R.qs||[]); let i=0, cor=0, score=0, max=0, sel=[], done=false; const t0=Date.now(), detail=[], picks=[];
+    const R=REV[id], QS=(R.qs||[]); let i=0, cor=0, score=0, max=0, sel=[], done=false; const t0=Date.now(), detail=[], picks=[], qlog=[]; let tq=Date.now();
     const show=()=>{
       if(i>=QS.length) return finish();
-      const q=QS[i], os=optsList(q), need=(q.ans||[]).length;
+      const q=QS[i], os=optsList(q), need=(q.ans||[]).length; tq=Date.now();
       app.innerHTML=`<div class="s-wrap"><div class="ptop"><button class="minibtn" id="quit">✕ 復習をやめる</button><span></span><span class="pill">復習 ${i+1}<small> / ${QS.length}</small></span></div>
         <div class="rvttl">${esc(R.title)}</div>
         <div class="qcard"><div class="qtext">${esc(q.text)}</div>${q.img?`<img class="qimg" src="${q.img}" alt="">`:''}</div>
@@ -1496,9 +1499,11 @@ async function Portal(acc, tab0){
       const paintSel=()=>{ app.querySelectorAll('.opt').forEach(b=>{ const on=sel.includes(b.dataset.k); b.classList.toggle('sel',on); b.classList.toggle('off',sel.length>0&&!on&&!done); }); $('#cf').disabled=done||sel.length!==need; };
       app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(done) return; const k=b.dataset.k;
         if(sel.includes(k)) sel=sel.filter(x=>x!==k); else if(need===1) sel=[k]; else if(sel.length<need) sel=[...sel,k]; paintSel(); });
-      $('#quit').onclick=()=>{ if(confirm('復習をやめますか？（記録は残りません）')) paint(); };
+      $('#quit').onclick=async()=>{ if(!confirm('復習をやめますか？（ここまで解いた問題の記録は残ります）')) return;
+        if(qlog.length){ try{ await saveRec(true); }catch(e){} } tab='review'; paint(); };
       $('#cf').onclick=()=>{ if(done) return; done=true;
         const ok=same(sel, q.ans); if(ok){ cor++; score+=q.pt||10; } max+=q.pt||10; detail.push(ok?1:0); picks.push([...sel].sort());
+        qlog.push({qi:q.qi??i, no:i+1, ch:[...sel].sort().join(''), ans:(q.ans||[]).join(''), ok:ok?1:0, pt:ok?(q.pt||10):0, s:Math.round((Date.now()-tq)/100)/10});
         app.querySelectorAll('.opt').forEach(b=>{ const k=b.dataset.k; b.classList.add('lock'); b.classList.toggle('off', !q.ans.includes(k)); if(q.ans.includes(k)) b.querySelector('.mk').textContent='✔'; });
         $('#cf').classList.add('hide');
         $('#fb').innerHTML=`<div class="judge ${ok?'good':'bad'}" style="margin:14px 0 8px;font-size:34px">${ok?'⭕ 正解！':'✖ ざんねん'}<small>正解は ${q.ans.join('・')}</small></div>
@@ -1516,9 +1521,15 @@ async function Portal(acc, tab0){
         <button class="big sec" id="bk">一覧に戻る</button></div>`;
       $('#bk').onclick=()=>{ tab='review'; paint(); };
       $('#rdl').onclick=()=>revDownload(R, QS, picks, nth, cor, score, max);
-      const rec={runId:id, title:R.title, at:Store.TS(), no:nth, cor, n:QS.length, score, max, rate:QS.length?cor/QS.length:0, sec, d:detail.join(''), ch:picks.map(x=>x.join('')).join(',')};
-      try{ await Store.set(`revlog/${KEY}/${sidKey(acc.sid)}/v${uid()}`, rec); const L2=await Store.get(`revlog/${KEY}/${sidKey(acc.sid)}`); L=L2||{}; $('#svmsg').textContent='✓ 記録しました'; }
+      try{ await saveRec(false); $('#svmsg').textContent='✓ 記録しました'; }
       catch(e){ $('#svmsg').textContent='記録できませんでした：'+authMsg(e); }
+    };
+    // 復習の記録（毎回追加。設問ごとの回答・正誤・所要時間つき。途中でやめた場合も解いた所まで残す）
+    const saveRec=async partial=>{
+      const nth=Object.values(L).filter(l=>l.runId===id).length+1, n=partial?qlog.length:QS.length;
+      const rec={runId:id, title:R.title, at:Store.TS(), no:nth, cor, n, total:QS.length, score, max, rate:n?cor/n:0, sec:Math.round((Date.now()-t0)/1000),
+        d:detail.join(''), ch:picks.map(x=>x.join('')).join(','), qd:qlog, part:!!partial};
+      await Store.set(`revlog/${KEY}/${sidKey(acc.sid)}/v${uid()}`, rec); L=(await Store.get(`revlog/${KEY}/${sidKey(acc.sid)}`))||{};
     };
     show();
   }
@@ -1976,7 +1987,7 @@ async function Student(){
     let [qq, rr]=await Promise.all([Store.get(`rooms/${R}/q`), Store.get(`rooms/${R}/res`)]);
     // 中断・再開した授業でも全問をふりかえれるよう、公開された問題（先生が最終結果を出した時点で保存）を優先
     for(let t=0; RUNID && t<6; t++){ const pr=await Store.get(`pub/${KEY}/rev/${RUNID}`).catch(()=>null);
-      if(pr&&pr.qs){ qq={}; pr.qs.forEach((q,i)=>{ qq[i]={text:q.text, img:q.img, opts:optsList(q), need:(q.ans||[]).length, pt:q.pt}; }); break; }
+      if(pr&&pr.qs){ qq={}; pr.qs.forEach((q,i)=>{ qq[q.qi??i]={text:q.text, img:q.img, opts:optsList(q), need:(q.ans||[]).length, pt:q.pt}; }); break; }
       await new Promise(r=>setTimeout(r,700)); }
     const out=[];
     for(let i=0;i<(st.total||0);i++){ const Q=(qq||{})[i], X=(rr||{})[i]; if(Q&&X) out.push({i,Q,X}); }
@@ -2713,7 +2724,8 @@ async function Teacher(){
       try{ const up={st:{phase:'paused', qi:-1, total:QS.length, needG, done:nq, endLec:!!endLec}};
         if(answering()){ up[`ans/${st.qi}`]=null; up[`tm/${st.qi}`]=null; up[`q/${st.qi}`]=null; }
         await Store.update(`rooms/${R}`, up);
-        if(meta.runId){ await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {paused:true, next:nq, pausedAt:Date.now()}); if(nq) await writeGrades(INFO, QS, res, false); }
+        if(meta.runId){ await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {paused:true, next:nq, pausedAt:Date.now()});
+          if(nq){ await writeGrades(INFO, QS, res, false); try{ await publishReview(meta.runId, meta.title, INFO.at, meta.setId, QS, Object.keys(res).filter(k=>res[k])); }catch(e){} } }
         lsSet('quiz_host', null); clearInterval(timer); subs.forEach(u=>u()); if(ansSub) ansSub(); document.removeEventListener('keydown', onKey); countdownOverlay(-9999); SND.stopBgm();
         toast(endLec?`講義を終了しました（${nq}問まで）。次回は「続きから再開」で第${nq+1}問から始められます`:'中断しました。次回は「続きから再開」から始められます'); busy=false; editor();
       }catch(e){ busy=false; toast('エラー：'+authMsg(e)); }
@@ -2745,14 +2757,17 @@ async function Teacher(){
       const rr=await Store.get(`${BANK}/runres/${rid}`); if(!rr||!rr.res) continue;
       const qs=rr.full||rr.qs||[];
       await writeGrades({title:r.title, setId, runId:rid, at:r.at, cls:r.cls, total:r.total}, qs, rr.res, !!r.fin);
-      if(r.fin) await publishReview(rid, r.title, r.at, setId, qs);
+      await publishReview(rid, r.title, r.at, setId, qs, r.fin?null:Object.keys(rr.res).filter(k=>rr.res[k]));
       await Store.set(`${BANK}/gsync/${rid}`, true);
     } }
   }
-  async function publishReview(runId, title, at, setId, qs){
-    const cur=(sets[setId]||{}).qs||[];
-    await Store.set(`pub/${KEY}/rev/${runId}`, {title, at, setId, qs:qs.map(q=>{ const m=cur.find(c=>c.text===q.text)||{};
-      return {text:q.text||'', img:q.img||m.img||'', opts:q.opts||[], ans:q.ans||[], exp:q.exp||m.exp||'', pt:q.pt||10, kind:q.kind||kindOf(q)}; })});
+  // 復習用に公開：授業で答え合わせが済んだ問題だけ（done＝済んだ問題番号。省略時は全問）
+  async function publishReview(runId, title, at, setId, qs, done){
+    const cur=(sets[setId]||{}).qs||[], ok=done?new Set(done.map(Number)):null;
+    const list=qs.map((q,i)=>({q,i})).filter(x=>!ok||ok.has(x.i));
+    if(!list.length) return;
+    await Store.set(`pub/${KEY}/rev/${runId}`, {title, at, setId, total:qs.length, part:!!ok&&list.length<qs.length, qs:list.map(({q,i})=>{ const m=cur.find(c=>c.text===q.text)||{};
+      return {qi:i, text:q.text||'', img:q.img||m.img||'', opts:q.opts||[], ans:q.ans||[], exp:q.exp||m.exp||'', pt:q.pt||10, kind:q.kind||kindOf(q)}; })});
   }
   async function gradebook(tab){
     if(tab) gbTab=tab;
@@ -2820,8 +2835,8 @@ async function Teacher(){
       ${gs.map(g=>`<tr><td>${fmtDT(g.at)}</td><td>${esc(g.title)}${g.fin?'':' <small class="tagp">途中</small>'}</td><td class="n"><b>${g.score}</b>/${g.max}</td><td class="n">${pctS(g.max?g.score/g.max:null)}</td><td class="n">${pctS(g.rate)}</td>
         <td class="n">${g.T}</td><td class="n">${g.TT||(g.GT!=null?`<small>G ${g.GT}</small>`:'')}</td><td class="n">${g.rank?`${g.rank}/${g.nP}`:''}</td><td class="n" title="${esc(g.rts||'')}">${g.rtAvg!=null?g.rtAvg+'秒':'—'}</td></tr>`).join('')||'<tr><td colspan="9">なし</td></tr>'}</table></div>
       <div class="hsec">復習の記録（${s.logs.length}回）</div>
-      <div class="hwrap"><table class="htab"><tr><th>日時</th><th>クイズ</th><th>回</th><th>正解</th><th>得点</th><th>所要時間</th></tr>
-      ${s.logs.map(l=>`<tr><td>${fmtDT(l.at)}</td><td>${esc(l.title)}</td><td class="n">${revNth(s.logs).get(l)}回目</td><td class="n">${l.cor}/${l.n}</td><td class="n">${l.score}/${l.max}</td><td class="n">${l.sec?Math.round(l.sec/60*10)/10+'分':''}</td></tr>`).join('')||'<tr><td colspan="6">まだ復習していません</td></tr>'}</table></div>
+      <div class="hwrap"><table class="htab"><tr><th>日時</th><th>クイズ</th><th>回</th><th>正解</th><th>得点</th><th>所要時間</th><th>設問ごと</th></tr>
+      ${s.logs.map(l=>`<tr><td>${fmtDT(l.at)}</td><td>${esc(l.title)}</td><td class="n">${revNth(s.logs).get(l)}回目</td><td class="n">${l.cor}/${l.n}</td><td class="n">${l.score}/${l.max}</td><td class="n">${l.sec?Math.round(l.sec/60*10)/10+'分':''}</td><td class="qdc">${l.part?'<span class="tagp">途中まで</span> ':''}${qdTxt(l)}</td></tr>`).join('')||'<tr><td colspan="7">まだ復習していません</td></tr>'}</table></div>
       <div class="row" style="margin-top:14px"><button class="big" id="dx">閉じる</button></div></div>`;
     document.body.appendChild(md);
     md.querySelector('#dx').onclick=()=>md.remove(); md.onclick=e=>{ if(e.target===md) md.remove(); };
@@ -2844,6 +2859,9 @@ async function Teacher(){
     const lg=[]; D.studs.forEach(s=>{ const nth=revNth(s.logs); s.logs.forEach(l=>lg.push([s.sid,s.name,fmtDT(l.at),l.title,nth.get(l),l.cor,l.n,l.rate,l.score,l.max,l.sec??null,l.sec?Math.round(l.sec/6)/10:null, ((s.g[l.runId]||{}).score)??null])); });
     lg.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ja',{numeric:true})||String(a[2]).localeCompare(String(b[2])));
     sheet('復習記録', ['学籍番号','氏名','日時','クイズ','何回目','正解数','問題数','正答率','得点','満点','所要時間（秒）','所要時間（分）','講義での素点'], lg, [12,14,16,26,7,7,7,8,7,7,9,9,9], [null,null,null,null,null,null,null,'0%']);
+    const lq=[]; D.studs.forEach(s=>{ const nth=revNth(s.logs); s.logs.forEach(l=>(l.qd||[]).forEach(x=>lq.push([s.sid,s.name,fmtDT(l.at),l.title,nth.get(l),l.part?'途中まで':'完了',x.no,x.qi+1,x.ch||'',x.ans||'',x.ok?'正解':'不正解',x.pt??null,x.s??null]))); });
+    lq.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ja',{numeric:true})||String(a[2]).localeCompare(String(b[2]))||a[6]-b[6]);
+    sheet('復習記録（設問ごと）', ['学籍番号','氏名','日時','クイズ','何回目','状態','復習での順番','授業での問題番号','回答','正解','正誤','得点','所要時間（秒）'], lq, [12,14,16,26,7,8,8,9,7,7,7,6,9], []);
     const buf=await wb.xlsx.writeBuffer(), d=new Date(), p=n=>String(n).padStart(2,'0');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download=`成績一覧_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
@@ -2904,9 +2922,9 @@ async function Teacher(){
     all.sort((a,b)=>b.at-a.at);
     const rows=all.filter(x=>!gbQ||(x.sid+' '+x.name+' '+x.title).toLowerCase().includes(gbQ.toLowerCase()));
     m.innerHTML=`<div class="gbbar"><input class="gbq" id="gbq" placeholder="学籍番号・氏名・クイズ名で絞り込み" value="${esc(gbQ)}"><span class="gbinfo">復習 <b>${all.length}</b>回（${new Set(all.map(x=>x.sid)).size}人）</span></div>
-      <div class="gbwrap"><table class="gbtab"><thead><tr><th>日時</th><th>学籍番号</th><th>氏名</th><th>クイズ</th><th>回</th><th>正解</th><th>正答率</th><th>得点</th><th>講義での素点</th><th>所要時間</th></tr></thead><tbody>
-      ${rows.map(l=>`<tr><td>${fmtDT(l.at)}</td><td>${esc(l.sid)}</td><td>${esc(l.name)}</td><td>${esc(l.title)}</td><td class="n">${l.nth}回目</td><td class="n">${l.cor}/${l.n}</td><td class="n"><span class="rt" style="${rtCol(l.rate)}">${pctS(l.rate)}</span></td> <td class="n">${l.score}/${l.max}</td><td class="n">${l.lec??'—'}</td><td class="n">${l.sec?Math.floor(l.sec/60)+'分'+(l.sec%60)+'秒':''}</td></tr>`).join('')
-        ||'<tr><td colspan="10" class="mut">まだ復習の記録はありません</td></tr>'}</tbody></table></div>`;
+      <div class="gbwrap"><table class="gbtab"><thead><tr><th>日時</th><th>学籍番号</th><th>氏名</th><th>クイズ</th><th>回</th><th>正解</th><th>正答率</th><th>得点</th><th>講義での素点</th><th>所要時間</th><th>設問ごと（授業の問題番号・正誤・秒）</th></tr></thead><tbody>
+      ${rows.map(l=>`<tr><td>${fmtDT(l.at)}</td><td>${esc(l.sid)}</td><td>${esc(l.name)}</td><td>${esc(l.title)}</td><td class="n">${l.nth}回目</td><td class="n">${l.cor}/${l.n}</td><td class="n"><span class="rt" style="${rtCol(l.rate)}">${pctS(l.rate)}</span></td> <td class="n">${l.score}/${l.max}</td><td class="n">${l.lec??'—'}</td><td class="n">${l.sec?Math.floor(l.sec/60)+'分'+(l.sec%60)+'秒':''}</td><td class="qdc">${l.part?'<span class="tagp">途中まで</span> ':''}${qdTxt(l)}</td></tr>`).join('')
+        ||'<tr><td colspan="11" class="mut">まだ復習の記録はありません</td></tr>'}</tbody></table></div>`;
     const q=$('#gbq'); q.oninput=()=>{ gbQ=q.value; const pos=q.selectionStart; gbReviews(m,D); const q2=$('#gbq'); q2.focus(); q2.setSelectionRange(pos,pos); };
   }
 
