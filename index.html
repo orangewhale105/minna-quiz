@@ -384,6 +384,7 @@ body.playing .bgfx{opacity:1}
 .rvdist span{display:flex;align-items:center;gap:.5vw;background:#ffffff14;border-radius:12px;padding:.6vh .9vw;font-weight:800;font-size:clamp(13px,1.15vw,20px);opacity:.75}
 .rvdist span.c{opacity:1;outline:3px solid var(--ok)}
 .rvdist i{font-style:normal;border-radius:8px;padding:.2vh .6vw}
+.nextbtn.stopbtn{margin-left:auto;background:#ffe1e1;color:#9f1239;box-shadow:0 6px 0 #e5a3ad}.nextbtn.stopbtn+.nextbtn{margin-left:1vw}
 .nextbtn.backbtn{margin-left:0;background:#e2dcff;color:#2a2160;box-shadow:0 6px 0 #9d93d6}
 
 .rates div{background:#ffffff14;border-radius:16px;padding:1vh 1.4vw;font-size:clamp(16px,1.5vw,28px);font-weight:700}
@@ -1744,7 +1745,7 @@ async function Student(){
     else if(st.phase==='reveal'||st.phase==='rank') v='res:'+sentKey()+':'+(res[st.qi]?1:0);
     else v='wait';
     if(v!==view){ view=v;
-      if(v==='paused') app.innerHTML=`<div class="s-wrap wait"><div class="emo">⏸</div><h2>クイズは中断しました</h2><p>次回の授業で、続きから再開します。<br>先生が新しいルーム番号を表示したら、もう一度参加してね。</p><button class="link" onclick="location.href=BASE_URL">ホームに戻る</button></div>`;
+      if(v==='paused') app.innerHTML=st.endLec?`<div class="s-wrap wait"><div class="emo">🏁</div><h2>今日のクイズはここまで！</h2><p>おつかれさまでした。<br>続きは次回の授業で、先生が新しいルーム番号を表示したら参加してね。</p><button class="link" onclick="location.href=BASE_URL">ホームに戻る</button></div>`:`<div class="s-wrap wait"><div class="emo">⏸</div><h2>クイズは中断しました</h2><p>次回の授業で、続きから再開します。<br>先生が新しいルーム番号を表示したら、もう一度参加してね。</p><button class="link" onclick="location.href=BASE_URL">ホームに戻る</button></div>`;
       else if(v==='wait') renderWait(); else if(v==='groups') renderGroups(); else if(v.startsWith('q:')) renderQ(); else if(v.startsWith('final')) renderFinal(); else if(st.phase==='rank') renderRankS(); else renderRes();
     } else if(v==='wait' && soft) renderWait();
     else if(v==='groups') paintGroups();
@@ -2367,6 +2368,7 @@ async function Teacher(){
         <div class="tgrp" id="gTime"><span class="tgl">時間</span><button class="tool" id="bExt">＋15秒</button><button class="tool" id="bExt60">＋1分</button><button class="tool warn" id="bClose">⏹ 回答締切</button></div>
         <div class="tgrp"><button class="tool" id="bSnd">${SND.on?'🔊 音あり':'🔇 音なし'}</button><button class="tool" id="bCsv" title="この授業の成績をCSVで保存">⬇ 成績CSV</button></div>
         <div class="tgrp"><button class="tool" id="bPause" title="ここまでを保存して中断（次回、続きから再開）">⏸ 中断</button><button class="tool" id="bEnd">🏠 エディタへ</button></div>
+        <button class="nextbtn stopbtn hide" id="bStop" title="クイズをここで終了します。次回はエディタの「続きから再開」で次の問題から始められます">⏹ ここで講義終了</button>
         <button class="nextbtn" id="next">スタート ▶</button>
       </footer></div>`;
     const main=$('#main'), next=$('#next');
@@ -2403,6 +2405,7 @@ async function Teacher(){
       $('#gTime').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bBack').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bPause').classList.toggle('hide', st.phase==='final'||st.phase==='paused');
+      $('#bStop').classList.toggle('hide', !(st.phase==='rank' && st.qi+1<QS.length));
       document.body.classList.toggle('playing', st.phase==='indiv'||st.phase==='group');
       const v=[st.phase, st.qi, (st.phase==='reveal'||st.phase==='rank'||st.phase==='final')&&res[st.qi]?1:0].join(':');
       if(v!==view){ view=v;
@@ -2701,18 +2704,21 @@ async function Teacher(){
     };
     $('#bCsv').onclick=()=>{ csv('indiv'); if(needG) setTimeout(()=>csv('group'),500); setTimeout(()=>csv('log'),1000); };
     // ⏸ 中断：答え合わせが済んだところまでを保存し、次回「続きから再開」
-    $('#bPause').onclick=async()=>{ if(busy||st.phase==='final') return;
+    const doPause=async(ask, endLec)=>{ if(busy||st.phase==='final') return;
       const nq=Object.keys(res).filter(k=>res[k]).length;
-      if(!confirm(`授業を中断します。\n答え合わせが済んだ ${nq} 問までの成績を保存し、次回はエディタの「続きから再開」で第${nq+1}問から始められます。`)) return;
+      if(ask && !confirm(`授業を中断します。\n答え合わせが済んだ ${nq} 問までの成績を保存し、次回はエディタの「続きから再開」で第${nq+1}問から始められます。`)) return;
       busy=true;
-      try{ const up={st:{phase:'paused', qi:-1, total:QS.length, needG}};
+      try{ const up={st:{phase:'paused', qi:-1, total:QS.length, needG, done:nq, endLec:!!endLec}};
         if(answering()){ up[`ans/${st.qi}`]=null; up[`tm/${st.qi}`]=null; up[`q/${st.qi}`]=null; }
         await Store.update(`rooms/${R}`, up);
         if(meta.runId){ await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {paused:true, next:nq, pausedAt:Date.now()}); if(nq) await writeGrades(INFO, QS, res, false); }
         lsSet('quiz_host', null); clearInterval(timer); subs.forEach(u=>u()); if(ansSub) ansSub(); document.removeEventListener('keydown', onKey); countdownOverlay(-9999); SND.stopBgm();
-        toast('中断しました。次回は「続きから再開」から始められます'); busy=false; editor();
+        toast(endLec?`講義を終了しました（${nq}問まで）。次回は「続きから再開」で第${nq+1}問から始められます`:'中断しました。次回は「続きから再開」から始められます'); busy=false; editor();
       }catch(e){ busy=false; toast('エラー：'+authMsg(e)); }
     };
+    $('#bPause').onclick=()=>doPause(true, false);
+    // ⏹ ここで講義終了（ランキング画面）：ここまでを保存して終了。次回は続きの問題から再開
+    $('#bStop').onclick=()=>doPause(false, true);
     $('#bEnd').onclick=()=>{
       if(st.phase!=='final' && !confirm('エディタに戻ります。授業は「授業に戻る」から再開できます。')) return;
       if(st.phase==='final') lsSet('quiz_host', null);
