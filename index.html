@@ -144,6 +144,7 @@ body.playing .bgfx{opacity:1}
 .rank b{font-size:48px;color:var(--gold);margin:0 4px}
 .mv{font-size:16px;font-weight:800;margin-left:6px}
 .mv.up{color:#8ff0b0}.mv.dn{color:#ffb0bf}
+.rkcards{display:grid;gap:12px;margin:6px 0 10px}.rkcards .sc .v{font-size:38px}.rkcards .rank b{font-size:30px}
 .srtitle{text-align:center;font-size:21px;font-weight:800;margin:14px 0 10px;animation:pop .5s}
 .srlist{display:flex;flex-direction:column;gap:7px}
 .srow{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:10px 12px;font-weight:800;animation:rise .45s both}
@@ -1006,6 +1007,17 @@ async function anExcel(A){
     ws.getCell(e+1,1).font={name:FONT,size:9,color:{argb:'FF666666'}};
   });
 
+  // 6b. 設問ごとの時間の記録（延長・実際に解答へ進んだ秒数）
+  ws=wb.addWorksheet('設問の時間記録',{views:[{state:'frozen',ySplit:1}]});
+  const tRows=[];
+  RUNS.forEach(R=>R.its.forEach(it=>{ const t=it.x.tim||{}, I=items[it.ii], ts=R.studs.map(s=>s.resp[R.its.indexOf(it)].rt).filter(v=>v!=null);
+    tRows.push([fmtDT(R.at),R.cls,`R${it.qi+1}`,I.short,I.text,modeName(it.mode),t.il??null,t.ix??null,t.ia??null,t.ip??null,t.gl??null,t.gx??null,t.ga??null,t.gp??null,ts.length?anMean(ts):null]); }));
+  table(ws,1,[['実施日時',17],['クラス名',14],['ラウンド',8],['設問',6],['問題',34,null,true],['回答方式',12],['個人：設定時間（秒）',11],['個人：延長（秒）',10],['個人：回答受付（秒）',11],['個人：解答に進むまで（秒）',12],
+    ['チーム：設定時間（秒）',11],['チーム：延長（秒）',10],['チーム：回答受付（秒）',11],['チーム：解答に進むまで（秒）',12],['個人の平均回答時間（秒）',12,D1]],tRows);
+  ws.autoFilter={from:'A1',to:'O1'};
+  ws.getCell(tRows.length+3,1).value='回答受付＝問題が始まってから締め切り（または先生が次へ進めた時点）までの秒数。解答に進むまで＝問題が始まってから先生が次の画面へ進めるまでの秒数。延長＝先生が延長ボタンで追加した合計秒数。この機能を入れる前に実施した回は空欄です。';
+  ws.getCell(tRows.length+3,1).font={name:FONT,size:9,color:{argb:'FF666666'}};
+
   // 7. 回答データ
   ws=wb.addWorksheet('回答データ',{views:[{state:'frozen',ySplit:1}]});
   const raw=[];
@@ -1835,8 +1847,8 @@ async function Student(){
         <div class="sc"><div class="l">👥 チーム得点${gg?`<small style="display:block;opacity:.8">${esc(gname())}</small>`:''}</div><div class="v">${TT}<small>点</small></div>${fin?'':`<div class="d">+${m?(m.tp||0):0}</div>
           <div class="j">${md==='it'?(gg&&gg.tc!=null?`チームの正解 ${gg.tc} / ${gg.m} 人`:'チーム回答なし'):'この問題はチーム得点なし'}</div>`}</div></div>
       <div class="sc tot"><div class="l">合計（個人＋チーム）</div><div class="v">${tot}<small>点</small></div></div>
-      <div class="rank">${fin?'最終':''}個人順位<b>${m?m.rank:'-'}</b>位 / ${r.nP||'-'}人</div>
-      <div class="rank" style="margin-top:2px">${fin?'最終':''}チーム順位<b>${gg?gg.rank:'-'}</b>位 / ${r.nG}チーム</div>`;
+      ${fin?`<div class="rank">最終個人順位<b>${m?m.rank:'-'}</b>位 / ${r.nP||'-'}人</div>
+      <div class="rank" style="margin-top:2px">最終チーム順位<b>${gg?gg.rank:'-'}</b>位 / ${r.nG}チーム</div>`:''}`;
   }
   function groupLine(gg){
     if(!gg || gg.ok==null) return 'グループ回答なし';
@@ -1866,7 +1878,7 @@ async function Student(){
         ${useG?`<div class="sc"><div class="l">👥 ${esc(gname())}</div><div class="v">${gg?gg.T:0}<small>点</small></div><div class="d">+${gg?gg.pt:0}</div>
           <div class="j">${md==='i'?'この問題は個人のみ':groupLine(gg)}</div></div>`:''}
       </div>
-      <div class="rank">${useG?'グループ順位':(PAIR?'ペアの順位':'あなたの順位')}<b>${rk?rk.rank:'-'}</b>位 / ${useG?r.nG:(r.nP||'-')+'人'}${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</div>`}
+`}
       <div class="hint">このあとランキング発表！</div></div>`;
     if(ok && navigator.vibrate) navigator.vibrate([40,60,40]);
   }
@@ -1879,21 +1891,20 @@ async function Student(){
         <span class="pt">${val(x)}<small>点</small></span><span class="mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span></div>`; };
     return `<div class="srlist">${top.map(row).join('')}${!top.includes(mine)&&src[mine]?`<div class="srgap">⋮</div>${row(mine,top.length)}`:''}</div>`;
   }
+  // ランキング発表（学生の端末）：自分のチームと自分だけを表示（ほかの学生の名前は出さない）
   function renderRankS(){
     const r=res[st.qi]; if(!r) return renderRes();
-    const useG=r.needG!==false, src=useG?(r.G||{}):(r.P||{}), mine=useG?myG():pid;
-    if(r.hasT){
-      app.innerHTML=`<div class="s-wrap"><div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span></div>
-        <div class="srtitle">🏁 ROUND ${st.qi+1} 終了時点のランキング</div>
-        <div class="rvh" style="margin-top:6px">👥 チーム得点</div>${rankListS(r.G||{}, true, myG(), x=>x.T, 'チーム')}
-        <div class="rvh">👤 個人（個人＋チームの合計）</div>${rankListS(r.P||{}, false, pid, x=>x.tot??x.T)}
-        <div class="hint">${st.qi+1>=st.total?'最終結果を待ってね':'次のラウンドを待ってね'}</div></div>`;
-      return;
-    }
+    const useG=r.needG!==false, m=(r.P||{})[pid], gg=useG?(r.G||{})[myG()]:null;
+    const mv=x=>{ const d=x&&x.prev?x.prev-x.rank:0; return d>0?`<span class="mv up">▲${d}</span>`:d<0?`<span class="mv dn">▼${-d}</span>`:''; };
+    const card=(icon,label,x,val,n,unit)=>`<div class="sc rk1"><div class="l">${icon} ${label}</div>
+      <div class="v">${x?val(x):0}<small>点</small></div><div class="rank" style="margin:6px 0 0">${x?`<b>${x.rank}</b>位 / ${n}${unit}`:'順位なし'}${mv(x)}</div></div>`;
     app.innerHTML=`<div class="s-wrap"><div class="topbar"><span class="pill">ROUND ${st.qi+1}<small> / ${st.total}</small></span></div>
-      <div class="srtitle">🏁 ROUND ${st.qi+1} 終了時点の${useG?'グループ':(PAIR?'ペア':'個人')}ランキング</div>
-      ${rankListS(src, useG, mine, x=>x.T)}
-      ${src[mine]?'':`<div class="hint">${useG?'グループに未所属のため順位はありません':'この回の順位はありません'}</div>`}
+      <div class="srtitle">🏁 ROUND ${st.qi+1} 終了時点のランキング</div>
+      <div class="rkcards">
+        ${useG?card('👥', `${r.hasT?'チーム':'グループ'}「${esc(gname()||'未所属')}」`, gg, x=>x.T, r.nG, r.hasT?'チーム':'グループ'):''}
+        ${card(esc(me.av), PAIR?'あなたのペア':`あなた（${esc(me.nick||'')}）`, m, x=>r.hasT?(x.tot??x.T):x.T, r.nP||'-', PAIR?'組':'人')}
+      </div>
+      ${r.hasT&&m?`<div class="hint">個人 ${m.T}点 ＋ チーム ${m.TT||0}点</div>`:''}
       <div class="hint">${st.qi+1>=st.total?'最終結果を待ってね':'次のラウンドを待ってね'}</div></div>`;
   }
 
@@ -2501,10 +2512,11 @@ async function Teacher(){
     async function startQ(qi){
       const q=QS[qi], m=modeOf(q), pub={text:q.text, img:q.img||'', opts:optsOf(q), need:q.ans.length, pt:ptOf(q), mode:m};
       const first=m==='g'?'group':'indiv', lim=m==='g'?q.tg:q.ti, s=Store.now()+3600, e=s+lim*1000;
-      await Store.update(`rooms/${R}`, {[`q/${qi}`]:pub, st:{phase:first, qi, startAt:s, endAt:e, limit:lim, total:QS.length, needG, mode:m, cd:true}, [`tm/${qi}/${m==='g'?'ge':'ie'}`]:e, [`tm/${qi}/${m==='g'?'gs':'is'}`]:s});
+      await Store.update(`rooms/${R}`, {[`q/${qi}`]:pub, st:{phase:first, qi, startAt:s, endAt:e, limit:lim, total:QS.length, needG, mode:m, cd:true}, [`tm/${qi}/${m==='g'?'ge':'ie'}`]:e, [`tm/${qi}/${m==='g'?'gs':'is'}`]:s, [`tm/${qi}/${m==='g'?'gl':'il'}`]:lim});
     }
     async function revealNow(){
       const a=(await Store.get(`rooms/${R}/ans/${st.qi}`))||{}, t=(await Store.get(`rooms/${R}/tm/${st.qi}`))||{};
+      const pk=st.phase==='group'?'gp':'ip'; t[pk]=Store.now(); try{ await Store.set(`rooms/${R}/tm/${st.qi}/${pk}`, t[pk]); }catch(e){}
       const r=compute(st.qi,a,t);
       await Store.update(`rooms/${R}`, {[`res/${st.qi}`]:r, st:{...st, phase:'reveal'}});
       if(meta.runId){   // 実施履歴にも保存
@@ -2530,7 +2542,7 @@ async function Teacher(){
           if(none && !confirm(`グループ未所属の学生が ${none} 人います。始めますか？（あとからグループを選べます）`)){ busy=false; next.disabled=false; return; }
           await startQ(START); }
         else if(st.phase==='indiv' && (modeOf(q)==='ig'||modeOf(q)==='it')){ const s=Store.now()+1800, e=s+q.tg*1000;
-          await Store.update(`rooms/${R}`, {st:{...st, phase:'group', startAt:s, endAt:e, limit:q.tg, cd:false}, [`tm/${st.qi}/ge`]:e, [`tm/${st.qi}/gs`]:s}); }
+          await Store.update(`rooms/${R}`, {st:{...st, phase:'group', startAt:s, endAt:e, limit:q.tg, cd:false}, [`tm/${st.qi}/ge`]:e, [`tm/${st.qi}/gs`]:s, [`tm/${st.qi}/gl`]:q.tg, [`tm/${st.qi}/ip`]:Store.now()}); }
         else if(st.phase==='indiv' || st.phase==='group') await revealNow();
         else if(st.phase==='reveal') await Store.update(`rooms/${R}/st`, {phase:'rank'});
         else if(st.phase==='rank'){ if(st.qi+1<QS.length) await startQ(st.qi+1); else { await Store.update(`rooms/${R}/st`, {phase:'final'});
@@ -2580,7 +2592,11 @@ async function Teacher(){
       pord.forEach((k,i)=>{ P[k].rank = i>0 && P[pord[i-1]].tot===P[k].tot ? P[pord[i-1]].rank : i+1; });
       const dist=recs=>{ const d={}; let n=0,c=0,l=0; Object.values(recs).forEach(r=>{ n++; if(same(r.ch,key)) c++; r.ch.forEach(k=>d[k]=(d[k]||0)+1); }); return {d,n,c}; };
       const di=dist(I), dg=dist(md==='it'?Gd:gdist);
-      return {ans:key, mode:md, needG, hasT, exp:String(q.exp||'').trim(), P, G, nG:Object.keys(G).length, nP:pord.length,
+      // 時間の記録（秒）：設定時間・延長・回答を受け付けた時間・解答に進むまでの時間
+      const sec=(a,b)=>a&&b&&isFinite(b)?Math.max(0,Math.round((b-a)/100)/10):null;
+      const tim={il:T.il??(md==='g'?null:q.ti), ix:T.ix||0, ia:md==='g'?null:sec(T.is, Math.min(T.ie||Infinity, T.ip||Infinity)), ip:sec(T.is,T.ip),
+        gl:md==='i'?null:(T.gl??q.tg), gx:T.gx||0, ga:md==='i'?null:sec(T.gs, Math.min(T.ge||Infinity, T.gp||Infinity)), gp:sec(T.gs,T.gp)};
+      return {ans:key, mode:md, needG, hasT, tim, exp:String(q.exp||'').trim(), P, G, nG:Object.keys(G).length, nP:pord.length,
         S:{dI:di.d, nI:di.n, cI:di.c, dG:dg.d, nG:dg.n+Object.values(G).filter(x=>x.mm).length, cG:dg.c, mG:Object.values(G).filter(x=>x.mm).length, lI:Object.values(P).filter(x=>x.late&&x.ok!=null).length, lG:Object.values(G).filter(x=>x.late&&x.ok!=null).length}};
     }
 
@@ -2618,8 +2634,8 @@ async function Teacher(){
     document.addEventListener('keydown', onKey);
     $('#bSnd').onclick=()=>{ SND.init(); SND.on=!SND.on; $('#bSnd').textContent=SND.on?'🔊 音あり':'🔇 音なし'; if(!SND.on) SND.stopBgm(); };
     const extend=async sec=>{ if(!(st.phase==='indiv'||st.phase==='group')) return;
-      const e=Math.max(st.endAt, Store.now())+sec*1000, key=st.phase==='indiv'?'ie':'ge';
-      await Store.update(`rooms/${R}`, {'st/endAt':e, 'st/limit':st.limit+sec, [`tm/${st.qi}/${key}`]:e}); toast(sec>=60?`${sec/60}分延長しました`:`${sec}秒延長しました`); };
+      const e=Math.max(st.endAt, Store.now())+sec*1000, key=st.phase==='indiv'?'ie':'ge', q=QS[st.qi], base=st.phase==='indiv'?q.ti:q.tg;
+      await Store.update(`rooms/${R}`, {'st/endAt':e, 'st/limit':st.limit+sec, [`tm/${st.qi}/${key}`]:e, [`tm/${st.qi}/${key==='ie'?'ix':'gx'}`]:Math.max(0,st.limit+sec-base)}); toast(sec>=60?`${sec/60}分延長しました`:`${sec}秒延長しました`); };
     $('#bExt').onclick=()=>extend(15);
     $('#bExt60').onclick=()=>extend(60);
     $('#bClose').onclick=async()=>{ if(!answering()) return;
