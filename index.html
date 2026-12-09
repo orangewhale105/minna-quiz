@@ -1192,9 +1192,12 @@ const Store = {
   },
   now(){ return Date.now() + this.off; },
   TS(){ return this.fb ? firebase.database.ServerValue.TIMESTAMP : Date.now(); },
-  set(p,v){ if(this.fb) return this.db.ref(p).set(v); Local.put(p,v); Local.save(); return Promise.resolve(); },
-  update(p,o){ if(this.fb) return this.db.ref(p).update(o); for(const k in o) Local.put(p+'/'+k,o[k]); Local.save(); return Promise.resolve(); },
-  async get(p){ if(this.fb) return (await this.db.ref(p).once('value')).val(); const v=Local.at(p); return v==null?null:clone(v); },
+  // 「権限がありません」になったら、ログイン情報をデータベースに渡し直して1回だけやり直す
+  async retry(fn){ try{ return await fn(); }catch(e){ if(!/PERMISSION_DENIED|permission/i.test(((e&&e.code)||'')+((e&&e.message)||'')) || !firebase.auth().currentUser) throw e;
+    await Auth.relink(); return await fn(); } },
+  set(p,v){ if(this.fb) return this.retry(()=>this.db.ref(p).set(v)); Local.put(p,v); Local.save(); return Promise.resolve(); },
+  update(p,o){ if(this.fb) return this.retry(()=>this.db.ref(p).update(o)); for(const k in o) Local.put(p+'/'+k,o[k]); Local.save(); return Promise.resolve(); },
+  async get(p){ if(this.fb) return this.retry(async()=>(await this.db.ref(p).once('value')).val()); const v=Local.at(p); return v==null?null:clone(v); },
   on(p,cb){
     if(this.fb){ const r=this.db.ref(p), h=s=>cb(s.val()); r.on('value',h); return ()=>r.off('value',h); }
     const l={p,cb,j:undefined}; Local.ls.push(l); setTimeout(()=>Local.fire(),0);
@@ -1255,7 +1258,8 @@ const authMsg = e => { const c=(e&&e.code)||'';
   if(/email-already-in-use/.test(c)) return 'すでに登録されています';
   if(/invalid-email/.test(c)) return 'メールアドレスの形式が正しくありません';
   if(/network/.test(c)) return '通信できませんでした';
-  if(/PERMISSION_DENIED|permission/i.test(c+(e&&e.message||''))) return '権限がありません';
+  if(/PERMISSION_DENIED|permission/i.test(c+(e&&e.message||''))){ let who=''; try{ const u=Store.fb&&firebase.auth().currentUser; who=u?(isStudentMail(u.email)?'学生としてログイン中':u.email):'ログインしていません'; }catch(x){}
+    return '権限がありません'+(who?`（${who}）`:''); }
   return ((e&&e.message)||'エラーが発生しました')+(c?`（${c}）`:''); };
 async function isAdmin(u){ u=u||Auth.user; if(!u || isStudentMail(u.email)) return false; return !!(await Store.get(`admins/${KEY}/${u.uid}`)); }
 
