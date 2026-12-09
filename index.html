@@ -1202,7 +1202,7 @@ const Store = {
 
 /* ---------- ログイン（Firebase Authentication／デモは端末内で模擬） ---------- */
 const KEY = safeKey(TEACHER_KEY);
-const sidKey = sid => safeKey(String(sid).trim());
+const sidKey = sid => safeKey(String(sid).replace(/[！-～]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ').trim());
 // 学生アカウントのメールアドレス（実在しない内部用。パスワードリセットのたびに番号が変わる）
 const sidMail = (sid, gen) => {
   const s = String(sid).trim().toLowerCase(), enc = /^[a-z0-9_-]+$/.test(s) ? s : 'x' + [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -1350,8 +1350,13 @@ async function studentRegister(sid, gen){
       let u;
       try{ u=await Auth.signUp(sidMail(sid,gen), p1); }
       catch(e){ if(/already-in-use/.test(e.code||'')) u=await Auth.signIn(sidMail(sid,gen), p1); else throw e; }
-      try{ await Store.set(`acct/${KEY}/${sidKey(sid)}/uid`, u.uid); }
-      catch(e){ await Auth.dropNew(); throw '名簿にない学籍番号か、すでに登録済みです。先生に確認してください'; }
+      let saved=false, lastErr=null;
+      for(let t=0; t<5 && !saved; t++){
+        try{ await Store.set(`acct/${KEY}/${sidKey(sid)}/uid`, u.uid); saved=true; }
+        catch(e){ lastErr=e; if(Store.fb && Auth.a.currentUser) await Auth.a.currentUser.getIdToken(true).catch(()=>{}); await new Promise(r=>setTimeout(r,500+t*400)); }
+      }
+      if(!saved){ await Auth.dropNew();
+        throw `学籍番号「${sid}」が先生の名簿に見つかりませんでした。番号に間違いがないか確認し、先生に名簿への登録を頼んでください。`; }
       lsSet('quiz_lastsid', sid, !Store.fb); out=await myAccount();
     });
   return out;
@@ -2683,6 +2688,8 @@ async function Teacher(){
   async function gbLoad(){
     const [G,RO,AC,LG,TM,TO]=await Promise.all([`grades/${KEY}`,`roster/${KEY}`,`acct/${KEY}`,`revlog/${KEY}`,`${BANK}/teams`,`${BANK}/teamOf`].map(p=>Store.get(p)));
     const D={G:G||{}, RO:RO||{}, AC:AC||{}, LG:LG||{}, TM:TM||{}, TO:TO||{}};
+    const fix={}; Object.keys(D.RO).forEach(k=>{ const r=D.RO[k]||{}, nk=sidKey(r.sid||k); if(nk!==k){ fix[k]=null; fix[nk]={sid:pwNorm(r.sid||k).trim(), name:r.name||''}; } });
+    if(Object.keys(fix).length){ try{ await Store.update(`roster/${KEY}`, fix); Object.keys(fix).forEach(k=>{ if(fix[k]) D.RO[k]=fix[k]; else delete D.RO[k]; }); }catch(e){} }
     const tests={}; Object.values(D.G).forEach(byRun=>Object.values(byRun||{}).forEach(g=>{ if(!tests[g.runId]) tests[g.runId]={runId:g.runId, title:g.title, at:g.at, setId:g.setId, fin:g.fin}; else if(g.fin) tests[g.runId].fin=true; }));
     D.tests=Object.values(tests).sort((a,b)=>a.at-b.at);
     D.tests.forEach(t=>{ const r=(runlog[t.setId]||{})[t.runId]; t.cls=r&&r.cls||''; });
@@ -2770,7 +2777,7 @@ async function Teacher(){
         <td>${ac.uid?'<span class="ok">✓ 登録済み</span>':'<span class="mut">未登録</span>'}</td><td><select class="ri" data-f="team">${tOpts(r.k)}</select></td>
         <td class="act">${ac.uid?'<button data-a="reset">🔑 パスワードをリセット</button>':''}<button data-a="del" title="名簿から削除">🗑</button></td></tr>`; }).join('')}
       <tr class="ghost"><td><input class="ri" id="nsid" placeholder="＋ 学籍番号"></td><td><input class="ri" id="nname" placeholder="氏名"></td><td colspan="3" class="mut">入力して Enter で追加</td></tr></tbody></table></div>`;
-    const add=async()=>{ const sid=$('#nsid').value.trim(), name=$('#nname').value.trim(); if(!sid || gbAdding===sid) return; gbAdding=sid; setTimeout(()=>{ if(gbAdding===sid) gbAdding=false; },1500);
+    const add=async()=>{ const sid=pwNorm($('#nsid').value).trim(), name=$('#nname').value.trim(); if(!sid || gbAdding===sid) return; gbAdding=sid; setTimeout(()=>{ if(gbAdding===sid) gbAdding=false; },1500);
       if(D.RO[sidKey(sid)]) return toast('その学籍番号はすでに名簿にあります');
       await Store.set(`roster/${KEY}/${sidKey(sid)}`, {sid, name}); toast(`${sid} を追加しました`); await gradebook('roster'); const n=$('#nsid'); if(n) n.focus(); };
     $('#nsid').onkeydown=$('#nname').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.target.id==='nsid') $('#nname').focus(); else add(); } };
@@ -2786,7 +2793,7 @@ async function Teacher(){
     });
     $('#rtpl').onclick=()=>download('名簿_ひな形.csv', '﻿'+toCSV([['学籍番号','氏名'],['24001','沖縄 太郎'],['24002','琉球 花子']]), 'text/csv;charset=utf-8');
     $('#rimp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
-      const rows=parseCSV(decodeText(await f.arrayBuffer())).filter(r=>r.some(x=>String(x).trim()));
+      const rows=parseCSV(decodeText(await f.arrayBuffer())).filter(r=>r.some(x=>String(x).trim())).map(r=>[pwNorm(r[0]), r[1]]);
       if(rows.length && /学籍|番号|id/i.test(rows[0][0])) rows.shift();
       const up={}; let n=0; rows.forEach(r=>{ const sid=z2h(String(r[0]||'')).trim(), name=String(r[1]||'').trim(); if(!sid) return; up[sidKey(sid)]={sid, name}; n++; });
       if(!n) return toast('取り込める行がありませんでした');
