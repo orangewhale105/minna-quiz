@@ -299,6 +299,8 @@ body.playing .bgfx{opacity:1}
 .qrbox .code small{display:block;font-size:1.6vh;letter-spacing:0;color:var(--sub)}
 .lobby-r{flex:1;min-width:0;display:flex;flex-direction:column;height:100%;padding:3vh 0}
 .lobby-r .l1{font-size:clamp(28px,3.4vw,60px);font-weight:800}
+.attchip{border:0;border-radius:99px;padding:3px 10px;font-weight:800;font-size:13px;background:#ffffff26;color:#fff;cursor:pointer;margin-left:6px}.attchip.bad{background:#fca5a5;color:#7f1d1d}
+.attl{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.attl span{background:#f1effa;border-radius:8px;padding:3px 8px;font-size:14px;display:flex;flex-direction:column}.attl small{font-size:11px;color:var(--sub)}
 .lobby-r .url{font-size:clamp(22px,2.6vw,46px);font-weight:800;opacity:1;word-break:break-all;margin:.8vh 0 1.8vh;letter-spacing:.01em;font-family:ui-monospace,Menlo,Consolas,monospace;background:#ffffff1f;padding:.5vh .8vw;border-radius:10px}
 .joined{font-size:clamp(20px,2vw,36px);font-weight:700;margin-bottom:1.4vh}
 .joined b{font-size:1.8em;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -394,8 +396,8 @@ body.playing .bgfx{opacity:1}
 .rlist{position:relative;flex:1;margin:0 4vw}
 /* --- UI見直し：共通 --- */
 :focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
-.navseg{display:flex;gap:4px;background:#ffffff14;border-radius:12px;padding:4px;margin:0 0 14px}
-.navseg button{flex:1;border:0;border-radius:9px;padding:9px 6px;font-weight:800;font-size:14px;background:transparent;color:#d9d4ff;white-space:nowrap}
+.navseg{display:flex;flex-direction:column;gap:3px;background:#ffffff14;border-radius:12px;padding:4px;margin:0 0 14px}
+.navseg button{flex:1;border:0;border-radius:9px;padding:8px 10px;text-align:left;font-weight:800;font-size:14px;background:transparent;color:#d9d4ff;white-space:nowrap}
 .navseg button.on{background:var(--gold);color:#3a2600;cursor:default}
 .navseg button:not(.on):hover{background:#ffffff1f;color:#fff}
 .side-h{font-size:12px;font-weight:800;letter-spacing:.06em;color:#b7b0e6;margin:18px 2px 6px}
@@ -407,7 +409,7 @@ body.playing .bgfx{opacity:1}
 .side-acc button{flex:1;background:transparent;border:1px solid #ffffff2e;color:#d9d4ff;border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700}
 .side-acc button:hover{background:#ffffff14;color:#fff}
 .histbtn{font-size:13px}.histbtn small{font-size:11px}
-.gbh .logo{font-size:20px;margin-right:4px}.gbh .navseg{margin:0;width:320px}.gbsep{flex:1}
+.gbh .logo{font-size:20px;margin-right:4px}.gbh .navseg{margin:0;flex-direction:row;width:auto}.gbh .navseg button{text-align:center}.gbsep{flex:1}
 .gb .gbtab{min-width:0}
 .qd{display:inline-block;margin:1px 3px 1px 0;padding:1px 5px;border-radius:6px;font-size:12px;white-space:nowrap}.qd.o{background:#dcfce7}.qd.x{background:#fee2e2}.qd small{opacity:.6;margin-left:2px}.qdc{min-width:180px}
 .tgrp{display:flex;align-items:center;gap:6px;padding:4px;border-radius:14px;background:#ffffff0d}
@@ -429,6 +431,8 @@ body.playing .bgfx{opacity:1}
 .mnote{font-size:13px;color:var(--sub);line-height:1.55;margin:-6px 0 12px}
 .modal .card.wide{max-width:900px;max-height:90vh;overflow:auto}
 .homebtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:20px 14px;font-size:24px;margin-top:14px}.homebtn span{font-size:40px;line-height:1.1}.homebtn small{font-size:13px;font-weight:700;opacity:.8}
+.homebtn.sec3{background:#16a34a;color:#fff;box-shadow:0 5px 0 #0f6b32}.homebtn.formbtn{background:#fff;color:#7a2e00;border:3px solid #f59e0b;box-shadow:0 5px 0 #f59e0b;animation:pulse 1.6s infinite}
+.glist{display:flex;flex-direction:column;gap:8px}.gpick{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:3px solid;border-radius:14px;padding:10px 12px;font-size:17px;color:var(--ink)}.gpick small{font-size:12px;color:var(--sub);margin-top:2px}.gpick.on{box-shadow:0 0 0 4px #ffd34d}
 .homebtn.sec2{background:#7c6cf0;color:#fff;box-shadow:0 5px 0 #4b3bc0}
 .homesub{display:flex;justify-content:center;gap:10px;margin-top:22px}
 .big.sec{background:#ffffff1f;color:#fff;box-shadow:none;border:2px solid #ffffff40;margin-top:12px}
@@ -468,11 +472,23 @@ body.playing .bgfx{opacity:1}
 .gbtab td.avg{background:#fff7db;font-weight:800}.gbtab th.avg{background:#7a5200}
 .gbtab .rt{display:inline-block;border-radius:6px;padding:0 5px;font-size:12px}
 .gbtab .lnk{border:0;background:none;color:#3a2690;font-weight:800;text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.clschips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.clschips button{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:800;background:#fff;color:var(--ink);font-size:13px}.clschips button.on{background:#3a2690;color:#fff;border-color:#3a2690}.clschips button small{opacity:.65;margin-left:3px}.clschips button.danger{background:#fee2e2;color:#b91c1c;border-color:#fecaca;margin-left:auto}
+.abs{background:#fee2e2;color:#b91c1c;border-radius:6px;padding:1px 6px;font-weight:800;font-size:12px}.lt{color:#c2410c;font-weight:700}
 .gbtab.rost td{white-space:normal}.gbtab .ri{border:1px solid transparent;border-radius:8px;padding:5px 8px;font-size:14px;background:transparent;width:100%;min-width:120px;font-family:inherit;color:var(--ink)}
 .gbtab .ri:hover,.gbtab .ri:focus{border-color:var(--line);background:#fff;font-size:14px;outline:none}
 .gbtab tr.ghost td{background:#faf9ff}.gbtab .act{white-space:nowrap;text-align:right}.gbtab .act button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;margin-left:4px;cursor:pointer}
 .gbtab .ok{color:#15803d;font-weight:700}.mut{color:#9a96b5}
 .gbnote{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
+.gset .gsh{display:flex;align-items:center;gap:8px;font-size:17px}.gset .tag{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px}.gset .tag.ok{background:#dcfce7;color:#15803d}.gset .tag.wip{background:#ffedd5;color:#c2410c}
+.gset .gsm{font-size:13px;color:var(--sub);margin:6px 0 8px;line-height:1.6}.gset .gsb{display:flex;gap:8px}.gset .gsb button{border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-weight:700;background:#fff}
+.clspick{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px;max-height:40vh;overflow:auto}.clspick label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;margin:0}.clspick input{width:18px;height:18px}
+.fsubj{font-weight:900;font-size:18px}.fcnt{font-size:14px;margin-left:auto}.fcnt .bad{color:#b91c1c;font-weight:800}
+.gbbar button:disabled{opacity:.45;cursor:not-allowed}
+.fswrap{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}@media(max-width:900px){.fswrap{grid-template-columns:1fr}}
+.fnone{background:#fff;border:2px solid #fca5a5;border-radius:14px;padding:10px 12px;position:sticky;top:8px}.fnone.ok{border-color:#86efac}
+.fnh{font-weight:900;color:#b91c1c;margin-bottom:6px}.fnone.ok .fnh{color:#15803d}
+.fnr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #fecaca}.fnr span{flex:1;display:flex;flex-direction:column}.fnr small{color:var(--sub);font-size:12px}.fnr select{max-width:130px;border:1px solid var(--line);border-radius:8px;padding:4px}
+.tmm .un{border:0;background:transparent;color:#b91c1c;font-weight:900;margin-left:4px;cursor:pointer}.tmm small{color:var(--sub);font-size:11px}
 .tmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .tmcard{background:#fff;border-radius:14px;border-left:8px solid;padding:10px 12px;box-shadow:0 2px 8px #0000000f}
 .tmcard .ri{font-weight:800;font-size:16px;border:1px solid transparent;border-radius:8px;padding:4px 6px;width:100%;font-family:inherit;color:var(--ink)}.tmcard .ri:focus{border-color:var(--line);outline:none;font-size:16px}
@@ -742,6 +758,8 @@ function saveRows(kind, all, pair, title, when){
   a.download=`${name}_${title}_${stamp}.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
 const fmtDT = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+var LATE_GRACE_MS = 60000;   // 第1問の開始からこの時間より後に参加したら遅刻
+const fmtT = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 /* ================= 結果分析（項目分析・S-P表・信頼性係数） → Excel / PowerPoint ================= */
 const AN_LIBS = { xl:'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', pp:'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js' };
@@ -1397,7 +1415,7 @@ async function myAccount(){
   const ac=await Store.get(`acct/${KEY}/${sidKey(sid)}`).catch(()=>null);
   if(!ac || ac.uid!==u.uid) return null;
   const r=await Store.get(`roster/${KEY}/${sidKey(sid)}`).catch(()=>null);
-  return {sid, name:(r&&r.name)||'', uid:u.uid};
+  return {sid, name:(r&&r.name)||'', cls:(r&&r.cls)||'', uid:u.uid};
 }
 
 /* ---------- 成績の記録（素点・正答率） ---------- */
@@ -1416,9 +1434,14 @@ function gradeRecs(info, qs, all, fin){
     const g=(last.G||{})[p.g]||{};
     const rec={title:info.title||'', setId:info.setId||'', runId:info.runId, at:info.at||0, cls:info.cls||'', n:qn.length, total:info.total||qs.length,
       cor, np, rate:np?cor/np:0, score:p.tot??p.T??0, max, T:p.T||0, TT:p.TT||0, GT:g.T??null, team:g.name||'', rank:p.rank||null, nP, pair:!!p.sid2, fin:!!fin,
-      rtAvg, rtSum, rts:qn.map((i,j)=>`R${i+1}:${rts[j]==null?'-':rts[j]}`).join(' ')};
+      rtAvg, rtSum, rts:qn.map((i,j)=>`R${i+1}:${rts[j]==null?'-':rts[j]}`).join(' '),
+      joinAt:p.ja||null, late:p.late||0, subj:info.subj||''};
     [p.sid,p.sid2].filter(Boolean).forEach(s=>{ out[sidKey(s)]={...rec, sid:String(s)}; });
   });
+  // 参加クラスの名簿にいて一度も参加しなかった学生＝欠席（0点。正答率の平均には入れない）
+  (info.absent||[]).forEach(r=>{ if(out[r.k]) return;
+    out[r.k]={title:info.title||'', setId:info.setId||'', runId:info.runId, at:info.at||0, cls:info.cls||'', n:qn.length, total:info.total||qs.length,
+      cor:0, np:0, rate:0, score:0, max, T:0, TT:0, GT:null, team:'', rank:null, nP, pair:false, fin:!!fin, absent:true, sid:String(r.sid), subj:info.subj||''}; });
   return out;
 }
 async function writeGrades(info, qs, all, fin){
@@ -1460,14 +1483,14 @@ async function Portal(acc, tab0){
   function paint(){
     if(tab==='grades'){
       const rs=runs(), sel=rs.filter(r=>pick.has(r.runId));
-      const avgS=sel.length?r1(sel.reduce((s,r)=>s+r.score,0)/sel.length):null, avgR=sel.length?sel.reduce((s,r)=>s+r.rate,0)/sel.length:null;
+      const avgS=sel.length?r1(sel.reduce((s,r)=>s+r.score,0)/sel.length):null, selR=sel.filter(r=>!r.absent), avgR=selR.length?selR.reduce((s,r)=>s+r.rate,0)/selR.length:null;
       const logs=Object.values(L).sort((a,b)=>b.at-a.at);
       frame(rs.length?`<div class="avgbox"><div>選択した <b>${sel.length}</b> 件の平均</div><div class="av2"><span>素点<b>${avgS??'—'}</b>点</span><span>正答率<b>${pctS(avgR)}</b></span></div>
           <div class="avbtn"><button id="all">すべて選択</button><button id="none">選択を外す</button></div></div>
         ${rs.map(r=>`<label class="gcardS ${pick.has(r.runId)?'on':''}"><input type="checkbox" data-r="${r.runId}" ${pick.has(r.runId)?'checked':''}>
-          <div class="gi"><div class="gt2">${esc(r.title)}${r.fin?'':' <span class="tagp">途中</span>'}</div><div class="gd">${fmtDT(r.at)}${r.cls?' ・ '+esc(r.cls):''} ・ ${r.n}問${r.rtAvg!=null?` ・ 平均解答時間 ${r.rtAvg}秒`:''}</div>
+          <div class="gi"><div class="gt2">${esc(r.title)}${r.fin?'':' <span class="tagp">途中</span>'}${r.absent?' <span class="abs">欠席</span>':''}${r.late?` <span class="tagp">遅刻${r.late}分</span>`:''}</div><div class="gd">${fmtDT(r.at)}${r.cls?' ・ '+esc(r.cls):''} ・ ${r.n}問${r.rtAvg!=null?` ・ 平均解答時間 ${r.rtAvg}秒`:''}</div>
           ${r.TT?`<div class="gd">個人 ${r.T}点 ＋ チーム ${r.TT}点</div>`:''}</div>
-          <div class="gs"><b>${r.score}</b><small>/${r.max}点</small><div>正答率 ${pctS(r.rate)}</div></div></label>`).join('')}
+          <div class="gs"><b>${r.score}</b><small>/${r.max}点</small><div>${r.absent?'欠席':'正答率 '+pctS(r.rate)}</div></div></label>`).join('')}
         <div class="rvh">📘 復習の記録（${logs.length}回）</div>
         ${logs.length?(nthL=>logs.slice(0,30).map(l=>`<div class="lgrow"><span>${fmtDT(l.at)}</span><span class="t">${esc(l.title)}（${nthL.get(l)}回目）</span><b>${l.cor}/${l.n}問</b></div>`).join(''))(revNth(logs)):'<div class="hint">まだ復習していません</div>'}`
         :'<div class="hint" style="margin-top:30px">まだ成績がありません</div>');
@@ -1646,7 +1669,7 @@ async function Student(){
   const sentKey = () => `${R}:${st.qi}:${st.phase}:${st.startAt||0}`;   // 出題ごとに別キー（前の回答を持ち越さない）
   let sent = lsGet('quiz_sent',!Store.fb) || {};
   const myG = () => (pl[pid]||{}).g || '';
-  let PAIR = false, TITLE = '', ACC = null, RUNID = '';
+  let PAIR = false, TITLE = '', ACC = null, RUNID = '', GSETR = false;
 
   // 学生の入口（このアドレスは変わりません）：ログイン → 「講義に参加」か「復習クイズ」を選ぶ
   async function askRoom(msg){
@@ -1666,16 +1689,53 @@ async function Student(){
     $('#li').onclick=go; $('#tlogin').onclick=teacherLogin;
     go();
   }
+  // ホーム：講義に参加・成績確認・復習の3つ。自分のクラスでグループ登録を受付中なら、その案内も出す
+  let homeOff=null;
   function homePage(){
+    if(homeOff){ homeOff(); homeOff=null; }
     app.innerHTML=`<div class="s-wrap">${logo()}
-      <div class="who" style="margin:6px 0 18px;color:var(--ink)"><span>👤</span><div><b>${esc(ACC.name||ACC.sid)}</b><small>学籍番号 ${esc(ACC.sid)}（ログイン中）</small></div></div>
+      <div class="who" style="margin:6px 0 14px;color:var(--ink)"><span>👤</span><div><b>${esc(ACC.name||ACC.sid)}</b><small>${ACC.cls?esc(ACC.cls)+' ・ ':''}学籍番号 ${esc(ACC.sid)}（ログイン中）</small></div></div>
+      <div id="hForm"></div>
       <button class="big homebtn" id="hLec"><span>🎮</span>講義に参加<small>先生が出しているクイズに参加します</small></button>
-      <button class="big homebtn sec2" id="hRev"><span>📘</span>復習クイズ<small>終わったクイズをもう一度解きます</small></button>
-      <div class="homesub"><button class="minibtn" id="hGr">📊 成績を見る</button><button class="minibtn" id="hOut">ログアウト</button></div></div>`;
-    $('#hLec').onclick=()=>roomPage();
-    $('#hRev').onclick=()=>Portal(ACC,'review');
-    $('#hGr').onclick=()=>Portal(ACC,'grades');
-    $('#hOut').onclick=async()=>{ await Auth.signOut(); ACC=null; loginPage(); };
+      <button class="big homebtn sec3" id="hGr"><span>📊</span>成績確認<small>これまでの講義のクイズの成績を見ます</small></button>
+      <button class="big homebtn sec2" id="hRev"><span>📘</span>復習<small>終わったクイズをもう一度解きます</small></button>
+      <div class="homesub"><button class="minibtn" id="hOut">ログアウト</button></div></div>`;
+    $('#hLec').onclick=()=>{ if(homeOff){ homeOff(); homeOff=null; } roomPage(); };
+    $('#hRev').onclick=()=>{ if(homeOff){ homeOff(); homeOff=null; } Portal(ACC,'review'); };
+    $('#hGr').onclick=()=>{ if(homeOff){ homeOff(); homeOff=null; } Portal(ACC,'grades'); };
+    $('#hOut').onclick=async()=>{ if(homeOff){ homeOff(); homeOff=null; } await Auth.signOut(); ACC=null; loginPage(); };
+    homeOff=Store.on(`pub/${KEY}/form`, v=>{ const box=$('#hForm'); if(!box) return; const F=v||{};
+      const mine=Object.keys(F).filter(id=>F[id]&&F[id].open&&(!ACC.cls||(F[id].classes||[]).includes(ACC.cls)));
+      box.innerHTML=mine.map(id=>`<button class="big homebtn formbtn" data-f="${id}"><span>👥</span>グループ登録：${esc(F[id].subj)}<small>先生がグループ登録を受け付けています。タップして参加！</small></button>`).join('');
+      box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ if(homeOff){ homeOff(); homeOff=null; } studentForm(b.dataset.f, F[b.dataset.f]); });
+    });
+  }
+  // 学生のグループ登録画面（講義のグループ登録と同じ操作。教員の画面とリアルタイムで連動）
+  function studentForm(id, F){
+    const R2=F.R, me2='p'+sidKey(ACC.sid); let gr2={}, pl2={}, open=!!F.open; const offs=[];
+    const stop=()=>offs.forEach(u=>u());
+    const paint=()=>{
+      const gids=Object.keys(gr2).sort((a,b)=>(gr2[a].c||0)-(gr2[b].c||0)), my=(pl2[me2]||{}).g, myOk=my&&gr2[my];
+      app.innerHTML=`<div class="s-wrap"><div class="ptop"><button class="minibtn" id="bk">← ホーム</button><span></span></div>
+        <div class="srtitle" style="margin-top:4px">👥 グループ登録</div><div class="hint" style="margin:0 0 8px">${esc(F.subj)}</div>
+        ${myOk?`<div class="sc" style="border:3px solid ${GCOL[(gr2[my].c||0)%GCOL.length]};margin-bottom:10px"><div class="l">あなたのグループ</div><div class="v" style="font-size:28px">${esc(gr2[my].name)}</div></div>`
+          :`<div class="hint" style="background:#fff3cd;color:#7a4b00;border-radius:12px;padding:10px;opacity:1;margin-bottom:10px">まだグループに入っていません。下から選ぶか、新しく作ってください。</div>`}
+        ${open?'':'<div class="hint">受付は終了しました。変更したいときは先生に伝えてください。</div>'}
+        <div class="glist">${gids.map(g=>{ const ms=Object.keys(pl2).filter(k=>pl2[k].g===g);
+          return `<button class="gpick ${g===my?'on':''}" data-g="${g}" ${open?'':'disabled'} style="border-color:${GCOL[(gr2[g].c||0)%GCOL.length]}"><b>${esc(gr2[g].name)}</b><small>${ms.map(k=>esc(pl2[k].n||'')).join('、')||'まだ誰もいません'}</small></button>`; }).join('')}</div>
+        ${open?`<div class="card" style="margin-top:10px"><label>新しいグループを作る</label><input class="f" id="gnm" maxlength="12" autocomplete="off" placeholder="グループ名"><button class="big" id="gmk">作って入る</button></div>`:''}
+        <button class="big sec" id="bk2" style="margin-top:12px">🏠 ホームに戻る</button></div>`;
+      $('#bk').onclick=$('#bk2').onclick=()=>{ stop(); homePage(); };
+      const join=g=>Store.update(`rooms/${R2}/pl/${me2}`, {sid:ACC.sid, n:ACC.name||ACC.sid, av:'👤', g, cls:ACC.cls||''}).catch(e=>toast('登録できませんでした：'+authMsg(e)));
+      app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>join(b.dataset.g));
+      const mk=$('#gmk'); if(mk) mk.onclick=async()=>{ const nm=$('#gnm').value.trim(); if(!nm) return toast('グループ名を入れてね');
+        if(gids.some(g=>gr2[g].name===nm)) return toast('同じ名前のグループがあります。そのグループを選んでね');
+        const used=new Set(gids.map(g=>gr2[g].c||0)); let c=0; while(used.has(c)) c++; const g='g'+uid();
+        try{ await Store.set(`rooms/${R2}/gr/${g}`, {name:nm, c}); await join(g); }catch(e){ toast('作れませんでした：'+authMsg(e)); } };
+    };
+    offs.push(Store.on(`rooms/${R2}/gr`, v=>{ gr2=v||{}; paint(); }));
+    offs.push(Store.on(`rooms/${R2}/pl`, v=>{ pl2=v||{}; paint(); }));
+    offs.push(Store.on(`pub/${KEY}/form/${id}/open`, v=>{ open=!!v; paint(); }));
   }
   function roomPage(msg){
     app.innerHTML=`<div class="s-wrap"><div class="ptop"><button class="minibtn" id="bk">← もどる</button><span></span></div>${logo()}
@@ -1694,7 +1754,8 @@ async function Student(){
     if(!/^\d{4}$/.test(R)) return homePage();
     const meta = await Store.get(`rooms/${R}/meta`).catch(()=>null);
     if(!meta) return askRoom('ルームが見つかりません');
-    PAIR = !!meta.pair; TITLE = meta.title||''; RUNID = meta.runId||'';
+    if(meta.form){ toast('この番号はグループ登録用です。ホームの「👥 グループ登録」から参加してね'); return homePage(); }
+    PAIR = !!meta.pair; TITLE = meta.title||''; RUNID = meta.runId||''; GSETR = !!meta.gset;
     if(me.R===R && me.sid===ACC.sid && me.nick && !!me.pair===PAIR){ if(!PAIR) me.nick=ACC.name||ACC.sid; return enter(); }
     renderJoin();
   }
@@ -1761,7 +1822,7 @@ async function Student(){
       if(v==='paused') app.innerHTML=st.endLec?`<div class="s-wrap wait"><div class="emo">🏁</div><h2>今日のクイズはここまで！</h2><p>おつかれさまでした。<br>続きは次回の授業で、先生が新しいルーム番号を表示したら参加してね。</p><button class="link" onclick="location.href=BASE_URL">ホームに戻る</button></div>`:`<div class="s-wrap wait"><div class="emo">⏸</div><h2>クイズは中断しました</h2><p>次回の授業で、続きから再開します。<br>先生が新しいルーム番号を表示したら、もう一度参加してね。</p><button class="link" onclick="location.href=BASE_URL">ホームに戻る</button></div>`;
       else if(v==='wait') renderWait(); else if(v==='groups') renderGroups(); else if(v.startsWith('q:')) renderQ(); else if(v.startsWith('final')) renderFinal(); else if(st.phase==='rank') renderRankS(); else renderRes();
     } else if(v==='wait' && soft) renderWait();
-    else if(v==='groups') paintGroups();
+    else if(v==='groups'){ if(!GSETR) paintGroups(); }
     else if(v.startsWith('q:')) paint();
   }
 
@@ -1779,6 +1840,11 @@ async function Student(){
 
   // ② グループ名の登録 と ③ 所属グループの選択（同じ画面）
   function renderGroups(){
+    if(GSETR){   // 登録済みグループで行う授業：自分で選ばず、先生の割り付けを待つ
+      app.innerHTML=`<div class="s-wrap wait"><div class="emo">⚠️</div><h2>グループが登録されていません</h2>
+        <p>この授業のグループに、あなたはまだ登録されていません。<br>先生がグループに割り付けるまで、そのまま待ってね。</p><div class="hint">割り付けられると自動で始まります</div></div>`;
+      return;
+    }
     app.innerHTML=`<div class="s-wrap"><div class="s-logo logo">グループを<b>えらぼう</b></div>
       <div class="card">
         <div class="lbl">グループ名を登録（だれが入力してもOK）</div>
@@ -2034,7 +2100,9 @@ async function Student(){
   function renderFinal(){
     const r=res[st.qi]; if(!r) return renderRes();
     app.innerHTML=`<div class="s-wrap wait"><div class="emo">🏆</div><h2>おつかれさま！</h2><div class="srtitle" style="margin-top:14px">最終結果</div>${rankCards(r,true)}
-      <div id="rv"><div class="hint">ふりかえりを読み込み中…</div></div></div>`;
+      <div id="rv"><div class="hint">ふりかえりを読み込み中…</div></div>
+      <button class="big sec" id="goHome" style="margin-top:14px">🏠 ホームに戻る</button></div>`;
+    $('#goHome').onclick=()=>{ location.href=BASE_URL; };
     paintReview();
   }
 
@@ -2326,19 +2394,36 @@ async function Teacher(){
     const s=sets[cur], er=validate(s);
     if(er.length){ $('#err').textContent=er.slice(0,3).join(' ／ ')+(er.length>3?` ほか${er.length-3}件`:''); return; }
     SND.init();
+    const lec=lecOf(s), pair=lec==='pair', runMode=pair?'i':lec, needG=s.qs.some(q=>(runMode||q.mode||'ig')!=='i');
+    const pick=await pickLecture(needG); if(!pick) return;
     let R;
     R=await pickRoom();
-    const lec=lecOf(s), pair=lec==='pair', runMode=pair?'i':lec, needG=s.qs.some(q=>(runMode||q.mode||'ig')!=='i');
     const runId='r'+uid(), at=Date.now();
-    await Store.set(`rooms/${R}`, {meta:{title:s.title, total:s.qs.length, runMode, pair, lec, needG, runId, setId:cur, at, start:0, k:KEY, created:Store.TS()}, st:{phase:'lobby', qi:-1, total:s.qs.length, needG}});
+    await Store.set(`rooms/${R}`, {meta:{title:s.title, total:s.qs.length, runMode, pair, lec, needG, runId, setId:cur, at, start:0, k:KEY, created:Store.TS(), gset:pick.gset||'', classes:pick.classes||[], subj:pick.subj||''}, st:{phase:'lobby', qi:-1, total:s.qs.length, needG}});
     // 実施履歴（ルーム番号が再利用されても残るよう、別の場所に保存）
     await Store.set(`${BANK}/runres/${runId}/full`, s.qs);   // 中断・再開でも同じ問題で続けられるよう、問題をそのまま保存
-    await Store.set(`${BANK}/runlog/${cur}/${runId}`, {at, R, title:s.title, total:s.qs.length, lec, pair, needG, nP:0, nH:0, done:0, fin:false});
+    await Store.set(`${BANK}/runlog/${cur}/${runId}`, {at, R, title:s.title, total:s.qs.length, lec, pair, needG, nP:0, nH:0, done:0, fin:false, gset:pick.gset||'', classes:pick.classes||[], subj:pick.subj||''});
     await Store.set(`${BANK}/runres/${runId}/qs`, s.qs.map(q=>({text:q.text, opts:q.opts, ans:q.ans, kind:q.kind||kindOf(q), mode:(runMode||q.mode||'ig'), pt:q.pt||10})));
     lsSet('quiz_host', {R, set:cur});
     classroom(R, cur);
   }
 
+  // 授業を始める前に：グループで解く問題があれば登録済みのグループを選ぶ（なければクラスを選ぶ＝欠席確認用）
+  async function pickLecture(needG){
+    const GS=(await Store.get(`${BANK}/gsets`).catch(()=>null))||{}, ids=Object.keys(GS).filter(id=>GS[id].done).sort((a,b)=>(GS[b].doneAt||0)-(GS[a].doneAt||0));
+    const classes=clsList(await rosterAll());
+    if(needG){
+      if(!ids.length){ alert('このクイズにはグループで解く問題があります。\n先に「👥 グループ登録」でグループを登録してください。'); return null; }
+      const r=await htmlModal('使うグループを選ぶ', `<div class="clspick">${ids.map((id,i)=>`<label><input type="radio" name="gs" value="${id}" ${i?'':'checked'}> <span><b>${esc(GS[id].subj)}</b><br><small class="mut">${(GS[id].classes||[]).map(esc).join('・')} ・ ${Object.keys(GS[id].teams||{}).length}グループ</small></span></label>`).join('')}</div>`,
+        'このグループで始める', '登録済みのグループで授業を行います。グループ未登録の学生が参加したら、割り付ける画面が出ます。');
+      if(!r) return null; const id=(r.el.querySelector('input:checked')||{}).value; r.close(); if(!id) return null;
+      return {gset:id, classes:GS[id].classes||[], subj:GS[id].subj};
+    }
+    if(!classes.length) return {classes:[]};
+    const cl=await pickClasses('参加するクラスを選ぶ', classes, [], '欠席者の確認に使います（2つまで）。選ばなくても始められます。');
+    if(cl===null) return null;
+    return {classes:cl};
+  }
   // 空いているルーム番号（12時間以上前の自分のルームは再利用）
   async function pickRoom(){ let R;
     for(let i=0;i<30;i++){ R=String(1000+Math.floor(Math.random()*9000)); const m=await Store.get(`rooms/${R}/meta`).catch(()=>({})); if(!m || (m.k===KEY && Store.now()-(m.created||0)>12*3600e3)) break; }
@@ -2349,7 +2434,7 @@ async function Teacher(){
     if(!rr.full){ return toast('この授業の問題が保存されていないため再開できません'); }
     SND.init();
     const R=await pickRoom(), pair=!!run.pair, lec=run.lec||'', runMode=pair?'i':lec, qs=rr.full, needG=qs.some(q=>(runMode||q.mode||'ig')!=='i');
-    await Store.set(`rooms/${R}`, {meta:{title:run.title, total:qs.length, runMode, pair, lec, needG, runId:run.id, setId:cur, at:run.at, start:run.next||0, resumed:true, k:KEY, created:Store.TS()},
+    await Store.set(`rooms/${R}`, {meta:{title:run.title, total:qs.length, runMode, pair, lec, needG, runId:run.id, setId:cur, at:run.at, start:run.next||0, resumed:true, k:KEY, created:Store.TS(), gset:run.gset||'', classes:run.classes||[], subj:run.subj||''},
       st:{phase:'lobby', qi:-1, total:qs.length, needG}, res:rr.res||{}});
     await Store.update(`${BANK}/runlog/${cur}/${run.id}`, {paused:false, R, parts:(run.parts||1)+1});
     lsSet('quiz_host', {R, set:cur}); classroom(R, cur);
@@ -2364,7 +2449,13 @@ async function Teacher(){
     const meta = meta0; if(!meta){ lsSet('quiz_host',null); return editor(); }
     const START = meta.start||0, INFO = {title:meta.title, setId:meta.setId, runId:meta.runId, at:meta.at||Date.now(), total:QS.length};
     // 一度登録したチームは、教員がリセット・変更するまで引き継ぐ
-    let TEAMS=(await Store.get(`${BANK}/teams`))||{}, TOF=(await Store.get(`${BANK}/teamOf`))||{};
+    // グループ：授業開始時に選んだ登録済みグループ（meta.gset）を使う。古い授業の再開では以前のチームを使う
+    const GSET = meta.gset || '', GSD = GSET ? ((await Store.get(`${BANK}/gsets/${GSET}`).catch(()=>null))||{}) : null;
+    let TEAMS = GSD ? (GSD.teams||{}) : ((await Store.get(`${BANK}/teams`))||{}), TOF = GSD ? (GSD.of||{}) : ((await Store.get(`${BANK}/teamOf`))||{});
+    // 欠席・遅刻：参加クラスの名簿と、参加した時刻
+    const CLS = meta.classes||[], ROS = CLS.length ? (await rosterAll().catch(()=>[])).filter(r=>CLS.includes(r.cls)) : [];
+    let JA = {}, Q1 = meta.q1||0, asking=false; const asked=new Set();
+    INFO.subj = meta.subj||''; Object.defineProperty(INFO, 'absent', {get:()=>ROS.length?attend().absent:[]});
     const runMode = meta.runMode||'', modeOf = q => runMode || q.mode || 'ig';
     const needG = QS.some(q=>modeOf(q)!=='i');
     const hasT = QS.some(q=>modeOf(q)==='it');   // 個人＋チーム の問題を含む
@@ -2390,10 +2481,21 @@ async function Teacher(){
       Store.on(`rooms/${R}/pl`, v=>{ pl=v||{}; syncTeams(); render(true); }),
       Store.on(`rooms/${R}/gr`, v=>{ gr=v||{}; syncTeams(); render(true); }),
       Store.on(`rooms/${R}/res`, v=>{ res=v||{}; render(); }),
-      Store.on(`rooms/${R}/tm`, v=>{ tm=v||{}; })
+      Store.on(`rooms/${R}/tm`, v=>{ tm=v||{}; }),
+      Store.on(`rooms/${R}/ja`, v=>{ JA=v||{}; })
     ];
     function syncTeams(){
+      // 参加した時刻を記録（はじめて来たときだけ）
+      const upJ={}; Object.keys(pl).forEach(k=>{ if(!JA[k]){ JA[k]=Store.now(); upJ[k]=JA[k]; } }); if(Object.keys(upJ).length) Store.update(`rooms/${R}/ja`, upJ).catch(()=>{});
       if(!needG) return;
+      if(GSD){   // 登録済みグループ：自動で割り付け。未登録の学生は教員が割り付ける
+        const upR={};
+        Object.keys(pl).forEach(k=>{ const p=pl[k]; if(p.g && gr[p.g]) return; const tg=TOF[sidKey(p.sid||'')]||(p.sid2&&TOF[sidKey(p.sid2)]);
+          if(tg && TEAMS[tg]){ if(!gr[tg]) upR[`gr/${tg}`]={name:TEAMS[tg].name, c:TEAMS[tg].c||0}; upR[`pl/${k}/g`]=tg; } });
+        if(Object.keys(upR).length) Store.update(`rooms/${R}`, upR).catch(()=>{});
+        else askAssign();
+        return;
+      }
       const upR={}, upB={};
       Object.keys(pl).forEach(k=>{ const p=pl[k], sk=sidKey(p.sid||'');
         if(!p.g){ const tg=TOF[sk]; if(tg && TEAMS[tg]){ if(!gr[tg]) upR[`gr/${tg}`]={name:TEAMS[tg].name, c:TEAMS[tg].c||0}; upR[`pl/${k}/g`]=tg; } }
@@ -2401,6 +2503,37 @@ async function Teacher(){
           if(!TEAMS[p.g]){ TEAMS[p.g]={name:gr[p.g].name, c:gr[p.g].c||0}; upB[`teams/${p.g}`]=TEAMS[p.g]; } } });
       if(Object.keys(upR).length) Store.update(`rooms/${R}`, upR).catch(()=>{});
       if(Object.keys(upB).length) Store.update(BANK, upB).catch(()=>{});
+    }
+    // グループ未登録の学生が参加したら、教員が割り付ける画面を出す
+    async function askAssign(){
+      if(asking || !GSD) return;
+      const ks=Object.keys(pl).filter(k=>!(pl[k].g&&gr[pl[k].g]) && !asked.has(k)); if(!ks.length) return;
+      asking=true; ks.forEach(k=>asked.add(k));
+      const tids=Object.keys(TEAMS).sort((a,b)=>(TEAMS[a].c||0)-(TEAMS[b].c||0));
+      const r=await htmlModal('⚠ グループ未登録の学生が参加しました', `<div class="clspick">${ks.map(k=>`<label style="justify-content:space-between"><span><b>${esc(pl[k].n||pl[k].sid)}</b><br><small class="mut">学籍番号 ${esc(pl[k].sid)}</small></span>
+          <select data-k="${k}" style="max-width:55%;border:1px solid var(--line);border-radius:8px;padding:6px"><option value="">割付先を選ぶ…</option>${tids.map(t=>`<option value="${t}">${esc(TEAMS[t].name)}</option>`).join('')}</select></label>`).join('')}</div>`,
+        '割り付ける', `「${esc(GSD.subj||'')}」のグループに登録されていません。どのグループに入れるか選んでください（グループ登録にも保存されます）。`);
+      if(r){ const up={}, upG={}, upF={};
+        r.el.querySelectorAll('select[data-k]').forEach(sel=>{ const k=sel.dataset.k, t=sel.value; if(!t) return; const p=pl[k];
+          up[`pl/${k}/g`]=t; if(!gr[t]) up[`gr/${t}`]={name:TEAMS[t].name, c:TEAMS[t].c||0};
+          [p.sid,p.sid2].filter(Boolean).forEach(x=>{ TOF[sidKey(x)]=t; upG[`of/${sidKey(x)}`]=t; });
+          upF[`pl/p${sidKey(p.sid)}`]={sid:p.sid, n:p.n||p.sid, av:'👤', g:t, cls:(ROS.find(x=>x.sid===p.sid)||{}).cls||'', by:'teacher'}; });
+        r.close();
+        try{ if(Object.keys(up).length) await Store.update(`rooms/${R}`, up); if(Object.keys(upG).length) await Store.update(`${BANK}/gsets/${GSET}`, upG);
+          if(GSD.R && Object.keys(upF).length) await Store.update(`rooms/${GSD.R}`, upF).catch(()=>{}); toast('割り付けました'); }catch(e){ toast('割り付けできませんでした：'+authMsg(e)); }
+        ks.forEach(k=>{ if(!up[`pl/${k}/g`]) asked.delete(k); });
+      } else toast('未割付の学生は、画面上の「未所属」から割り付けられます');
+      asking=false;
+    }
+    const attend = () => { const here=new Set(); Object.values(pl).forEach(p=>[p.sid,p.sid2].filter(Boolean).forEach(x=>here.add(sidKey(x))));
+      const absent=ROS.filter(r=>!here.has(r.k)), late=Object.keys(pl).filter(k=>Q1 && JA[k] && JA[k]>Q1+LATE_GRACE_MS).map(k=>({k, n:pl[k].n||pl[k].sid, sid:pl[k].sid, at:JA[k], min:Math.max(1,Math.ceil((JA[k]-Q1)/60000))}));
+      return {absent, late}; };
+    function showAttend(){
+      const {absent, late}=attend();
+      htmlModal('出欠の状況', `<div class="mnote">参加クラス：${CLS.map(esc).join('・')||'（選択なし）'} ・ 名簿 ${ROS.length}人</div>
+        <div class="fnh" style="margin-top:6px">欠席（未参加） ${absent.length}人</div><div class="attl">${absent.map(r=>`<span>${esc(r.name||r.sid)}<small>${esc(r.cls)} ${esc(r.sid)}</small></span>`).join('')||'<span class="mut">なし</span>'}</div>
+        <div class="fnh" style="margin-top:10px;color:#c2410c">遅刻（第1問の開始から1分より後に参加） ${late.length}人</div><div class="attl">${late.map(x=>`<span>${esc(x.n)}<small>${esc(x.sid)} ・ ${fmtT(x.at)}（${x.min}分後）</small></span>`).join('')||'<span class="mut">なし</span>'}</div>`, '閉じる')
+        .then(r=>r&&r.close());
     }
     function watchAns(){ if(st.qi<0||st.qi===ansQi) return; ansQi=st.qi; if(ansSub) ansSub(); ansSub=Store.on(`rooms/${R}/ans/${st.qi}`, v=>{ ans=v||{}; render(true); }); }
 
@@ -2413,7 +2546,12 @@ async function Teacher(){
 
     function render(soft){
       const who = PAIR ? `参加 ${Object.keys(pl).length}組（${headcount()}人）` : `参加 ${Object.keys(pl).length}人`;
-      $('#info').textContent= needG ? `${who} ・ ${groupIds().length}グループ` : `${who} ・ 全問 ${PAIR?'ペア':'個人'}`;
+      const at=attend(), noneG=GSD?Object.keys(pl).filter(k=>!(pl[k].g&&gr[pl[k].g])).length:0;
+      $('#info').innerHTML= esc(needG ? `${who} ・ ${groupIds().length}グループ` : `${who} ・ 全問 ${PAIR?'ペア':'個人'}`)
+        + (ROS.length?` <button class="attchip ${at.absent.length?'bad':''}" id="bAtt">欠席 ${at.absent.length}${at.late.length?` ・ 遅刻 ${at.late.length}`:''}</button>`:'')
+        + (noneG?` <button class="attchip bad" id="bNoG">未所属 ${noneG}</button>`:'');
+      if($('#bAtt')) $('#bAtt').onclick=showAttend;
+      if($('#bNoG')) $('#bNoG').onclick=()=>{ asked.clear(); askAssign(); };
       next.textContent=label(); next.classList.toggle('hide', st.phase==='final');
       $('#gTime').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bBack').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
@@ -2575,6 +2713,7 @@ async function Teacher(){
     async function startQ(qi){
       const q=QS[qi], m=modeOf(q), pub={text:q.text, img:q.img||'', opts:optsOf(q), need:q.ans.length, pt:ptOf(q), mode:m};
       const first=m==='g'?'group':'indiv', lim=m==='g'?q.tg:q.ti, s=Store.now()+3600, e=s+lim*1000;
+      if(!Q1){ Q1=s; meta.q1=s; Store.set(`rooms/${R}/meta/q1`, s).catch(()=>{}); }
       await Store.update(`rooms/${R}`, {[`q/${qi}`]:pub, st:{phase:first, qi, startAt:s, endAt:e, limit:lim, total:QS.length, needG, mode:m, cd:true}, [`tm/${qi}/${m==='g'?'ge':'ie'}`]:e, [`tm/${qi}/${m==='g'?'gs':'is'}`]:s, [`tm/${qi}/${m==='g'?'gl':'il'}`]:lim});
     }
     async function revealNow(){
@@ -2600,7 +2739,8 @@ async function Teacher(){
         allDone=false;
         if(st.phase==='lobby'){ if(!Object.keys(pl).length && !confirm(needG?'まだ誰も参加していません。グループ登録に進みますか？':'まだ誰も参加していません。始めますか？')){ busy=false; next.disabled=false; return; }
           const ks=Object.keys(pl), allIn=ks.length && ks.every(k=>pl[k].g && gr[pl[k].g]);   // 前回のチームで全員そろっていれば登録画面を省略
-          if(needG && !allIn) await Store.update(`rooms/${R}/st`, {phase:'groups'}); else await startQ(START); }
+          if(needG && !allIn && !GSD) await Store.update(`rooms/${R}/st`, {phase:'groups'});
+          else { if(GSD){ const none=ks.filter(k=>!(pl[k].g&&gr[pl[k].g])).length; if(none && !confirm(`グループ未所属の学生が ${none} 人います。このまま始めますか？（上の「未所属」から割り付けできます）`)){ busy=false; next.disabled=false; return; } } await startQ(START); } }
         else if(st.phase==='groups'){ const none=Object.keys(pl).filter(k=>!pl[k].g||!gr[pl[k].g]).length;
           if(none && !confirm(`グループ未所属の学生が ${none} 人います。始めますか？（あとからグループを選べます）`)){ busy=false; next.disabled=false; return; }
           await startQ(START); }
@@ -2626,7 +2766,7 @@ async function Teacher(){
         const info=pl[pid]||(prev.P||{})[pid]||{}, j=judge(I[pid]), pp=(prev.P||{})[pid];
         const rt=I[pid]&&T.is&&typeof I[pid].t==='number'?Math.max(0,r1((I[pid].t-T.is)/1000)):null;   // 回答時間（秒）
         const tj=md==='it'?judge(Gd[pid]):null;   // 個人＋チーム：本人のチーム相談後の回答
-        P[pid]={...j, rt, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', tok:tj?tj.ok:null, T:r1((pp?pp.T:0)+j.pt), TT:pp?(pp.TT||0):0, tp:0, in:(pl[pid]||I[pid])?1:0, n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
+        P[pid]={...j, rt, ch:I[pid]?I[pid].ch.join(','):'', gch:Gd[pid]?Gd[pid].ch.join(','):'', tok:tj?tj.ok:null, T:r1((pp?pp.T:0)+j.pt), TT:pp?(pp.TT||0):0, tp:0, in:(pl[pid]||I[pid])?1:0, ja:JA[pid]||(pp&&pp.ja)||null, late:JA[pid]?(Q1&&JA[pid]>Q1+LATE_GRACE_MS?Math.max(1,Math.ceil((JA[pid]-Q1)/60000)):0):((pp&&pp.late)||0), n:info.n||'', sid:info.sid||'', sid2:info.sid2||'', av:info.av||'', g:info.g||''};
       });
       const G={}, gdist=[];
       new Set([...Object.keys(gr), ...Object.keys(prev.G||{})]).forEach(g=>{
@@ -2743,8 +2883,132 @@ async function Teacher(){
 
 
   /* ---------------- 共通ナビ ---------------- */
-  function navSeg(cur){ return `<nav class="navseg"><button data-nav="edit" class="${cur==='edit'?'on':''}">📝 問題エディタ</button><button data-nav="gb" class="${cur==='gb'?'on':''}">📒 成績管理</button></nav>`; }
-  function bindNav(){ app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('on')) return; b.dataset.nav==='gb'?gradebook('grades'):editor(); }); }
+  function navSeg(cur){ return `<nav class="navseg"><button data-nav="edit" class="${cur==='edit'?'on':''}">📝 問題エディタ</button><button data-nav="grp" class="${cur==='grp'?'on':''}">👥 グループ登録</button><button data-nav="gb" class="${cur==='gb'?'on':''}">📒 成績管理</button></nav>`; }
+  function bindNav(){ app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('on')&&b.dataset.nav!=='grp') return; const n=b.dataset.nav; n==='gb'?gradebook('grades'):n==='grp'?groupsHome():editor(); }); }
+
+  /* ---------------- グループ登録（科目ごと・最大2クラス） ---------------- */
+  // banks/{KEY}/gsets/{id} = {subj, classes, R(編成用ルーム), done, teams:{t:{name,c}}, of:{学籍キー:t}}
+  // 学生には pub/{KEY}/form/{id} = {subj, classes, R, open} で知らせる（ログイン後のホーム画面に表示）
+  let grpOff=[];
+  const grpStop=()=>{ grpOff.forEach(u=>u()); grpOff=[]; };
+  async function rosterAll(){ const RO=(await Store.get(`roster/${KEY}`))||{}; return Object.keys(RO).map(k=>({k, sid:RO[k].sid||k, name:RO[k].name||'', cls:RO[k].cls||''})); }
+  const clsList = ros => [...new Set(ros.map(r=>r.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja',{numeric:true}));
+  // 選択式のダイアログ（中身はHTML。OKで要素を返す）
+  function htmlModal(title, body, okText, note){
+    return new Promise(res=>{
+      const m=document.createElement('div'); m.className='modal';
+      m.innerHTML=`<div class="card"><h3>${esc(title)}</h3>${note?`<div class="mnote">${note}</div>`:''}${body}
+        <div class="msg" id="mm" style="margin:4px 0 10px"></div><div class="row">${okText==='閉じる'?'':'<button class="sub" id="mc">キャンセル</button>'}<button class="big" id="mo">${esc(okText||'OK')}</button></div></div>`;
+      document.body.appendChild(m);
+      const mc=m.querySelector('#mc'); if(mc) mc.onclick=()=>{ m.remove(); res(null); };
+      m.querySelector('#mo').onclick=()=>res({el:m, close:()=>m.remove(), msg:t=>{ m.querySelector('#mm').textContent=t||''; }});
+    });
+  }
+  async function pickClasses(title, classes, sel, note){
+    while(true){
+      const r=await htmlModal(title, `<div class="clspick">${classes.map(c=>`<label><input type="checkbox" value="${esc(c)}" ${sel.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')||'<div class="mut">名簿にクラスがありません（成績管理 → 名簿・クラス で登録）</div>'}</div>`, '決定', note);
+      if(!r) return null;
+      const v=[...r.el.querySelectorAll('input:checked')].map(x=>x.value);
+      if(v.length>2){ r.msg('クラスは2つまで選べます'); r.close(); sel=v.slice(0,2); continue; }
+      r.close(); return v;
+    }
+  }
+  async function groupsHome(){
+    grpStop(); document.body.classList.remove('playing'); SND.stopBgm();
+    app.innerHTML=`<div class="gb"><header class="gbh"><div class="logo">みんなで<b>クイズ</b></div>${navSeg('grp')}<span class="gbsep"></span></header>
+      <main class="gbm" id="gbm"><div class="hint" style="padding:30px">読み込み中…</div></main></div>`;
+    bindNav();
+    const m=$('#gbm');
+    let GS; try{ GS=(await Store.get(`${BANK}/gsets`))||{}; }catch(e){ m.innerHTML=`<div class="hint" style="padding:30px">読み込めませんでした：${esc(authMsg(e))}</div>`; return; }
+    const ids=Object.keys(GS).sort((a,b)=>(GS[b].at||0)-(GS[a].at||0));
+    m.innerHTML=`<div class="gbbar"><button class="pri" id="gnew">＋ 新しいグループ登録</button>
+        <span class="gbinfo">科目名とクラス（2つまで）を選ぶと、そのクラスの学生のスマホにグループ登録の画面が出ます。登録したグループは授業を始めるときに選びます。</span></div>
+      <div class="tmgrid">${ids.map(id=>{ const g=GS[id], nT=Object.keys(g.teams||{}).length, nM=Object.keys(g.of||{}).length;
+        return `<div class="tmcard gset" style="border-color:${g.done?'#2a9d63':'#e8951c'}"><div class="gsh"><b>${esc(g.subj)}</b><span class="tag ${g.done?'ok':'wip'}">${g.done?'✓ 登録済み':'編成中'}</span></div>
+          <div class="gsm">クラス：${(g.classes||[]).map(esc).join('・')||'—'}<br>${g.done?`グループ ${nT} ・ ${nM}人`:'学生が登録中'}${g.doneAt?` ・ ${fmtDT(g.doneAt)}`:''}</div>
+          <div class="gsb"><button data-o="${id}">${g.done?'✏ 開いて編集':'▶ 編成画面を開く'}</button><button class="tdel" data-d="${id}">削除</button></div></div>`; }).join('')
+        ||'<div class="hint" style="padding:20px">まだグループ登録がありません。「＋ 新しいグループ登録」から作ります。</div>'}</div>`;
+    $('#gnew').onclick=newGroupSet;
+    m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>formScreen(b.dataset.o));
+    m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.d; if(!confirm(`「${GS[id].subj}」のグループ登録を削除しますか？`)) return;
+      await Store.set(`${BANK}/gsets/${id}`, null); await Store.set(`pub/${KEY}/form/${id}`, null).catch(()=>{}); toast('削除しました'); groupsHome(); });
+  }
+  async function newGroupSet(){
+    const ros=await rosterAll(), classes=clsList(ros);
+    const r=await htmlModal('新しいグループ登録', `<label>科目名</label><input class="f" id="gsj" autocomplete="off" placeholder="例：理学療法概論Ⅱ">
+      <label>クラス（2つまで）</label><div class="clspick">${classes.map(c=>`<label><input type="checkbox" value="${esc(c)}"> ${esc(c)} <small class="mut">${ros.filter(x=>x.cls===c).length}人</small></label>`).join('')||'<div class="mut">名簿にクラスがありません。先に 成績管理 → 名簿・クラス で「クラス,学籍番号,氏名」を取り込んでください。</div>'}</div>`, '登録して編成を始める');
+    if(!r) return;
+    r.el.querySelector('#gsj').focus();
+    while(true){
+      const subj=r.el.querySelector('#gsj').value.trim(), cl=[...r.el.querySelectorAll('.clspick input:checked')].map(x=>x.value);
+      if(!subj) r.msg('科目名を入れてください'); else if(!cl.length) r.msg('クラスを選んでください'); else if(cl.length>2) r.msg('クラスは2つまでです');
+      else break;
+      const again=await new Promise(res=>{ r.el.querySelector('#mo').onclick=()=>res(true); r.el.querySelector('#mc').onclick=()=>res(false); });
+      if(!again){ r.close(); return; }
+    }
+    const subj=r.el.querySelector('#gsj').value.trim(), classes2=[...r.el.querySelectorAll('.clspick input:checked')].map(x=>x.value); r.close();
+    const id='gs'+uid(), R=await pickRoom(), at=Date.now();
+    await Store.set(`rooms/${R}`, {meta:{k:KEY, form:id, title:subj, classes:classes2, created:Store.TS()}, st:{phase:'form'}});
+    await Store.set(`${BANK}/gsets/${id}`, {subj, classes:classes2, R, at, done:false});
+    await Store.set(`pub/${KEY}/form/${id}`, {subj, classes:classes2, R, open:true, at});
+    formScreen(id);
+  }
+  // グループ編成画面（リアルタイム）。名簿にいて未所属の学生を赤で表示し、教員が割り付けもできる
+  async function formScreen(id){
+    grpStop();
+    const G=await Store.get(`${BANK}/gsets/${id}`); if(!G) return groupsHome();
+    let R=G.R, meta=R?await Store.get(`rooms/${R}/meta`).catch(()=>null):null;
+    if(!meta || meta.form!==id){   // 編成用のルームがなくなっていたら作り直す（登録済みの内容から復元）
+      R=await pickRoom(); const pl={}, gr={};
+      Object.keys(G.teams||{}).forEach(t=>gr[t]=G.teams[t]);
+      const ros0=await rosterAll(); Object.keys(G.of||{}).forEach(sk=>{ const r=ros0.find(x=>x.k===sk)||{sid:sk,name:''}; pl['p'+sk]={sid:r.sid, n:r.name||r.sid, av:'👤', g:G.of[sk], cls:r.cls||''}; });
+      await Store.set(`rooms/${R}`, {meta:{k:KEY, form:id, title:G.subj, classes:G.classes||[], created:Store.TS()}, st:{phase:'form'}, gr, pl});
+      await Store.update(`${BANK}/gsets/${id}`, {R}); await Store.update(`pub/${KEY}/form/${id}`, {subj:G.subj, classes:G.classes||[], R, open:!G.done, at:G.at||Date.now()});
+    }
+    const ros=(await rosterAll()).filter(r=>(G.classes||[]).includes(r.cls)).sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'ja',{numeric:true})||String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
+    let pl={}, gr={}, pub=(await Store.get(`pub/${KEY}/form/${id}`).catch(()=>null))||{};
+    app.innerHTML=`<div class="gb"><header class="gbh"><div class="logo">みんなで<b>クイズ</b></div>${navSeg('grp')}<span class="gbsep"></span></header>
+      <main class="gbm fs" id="gbm"></main></div>`;
+    bindNav();
+    const m=$('#gbm');
+    const gids=()=>Object.keys(gr).sort((a,b)=>(gr[a].c||0)-(gr[b].c||0));
+    const gOf=sk=>{ const p=pl['p'+sk]; return p&&p.g&&gr[p.g]?p.g:''; };
+    const paint=()=>{
+      const none=ros.filter(r=>!gOf(r.k)), joinedOther=Object.keys(pl).filter(k=>pl[k].g&&gr[pl[k].g]&&!ros.some(r=>'p'+r.k===k));
+      const opts=`<option value="">割付先を選ぶ…</option>`+gids().map(g=>`<option value="${g}">${esc(gr[g].name)}</option>`).join('');
+      m.innerHTML=`<div class="gbbar"><button id="fback">← 一覧へ</button><span class="fsubj">👥 ${esc(G.subj)}</span><span class="gbinfo">クラス：${(G.classes||[]).map(esc).join('・')}</span>
+          <span class="fcnt">名簿 <b>${ros.length}</b>人 ・ 所属済み <b>${ros.length-none.length}</b>人 ・ <span class="${none.length?'bad':''}">未所属 <b>${none.length}</b>人</span></span>
+          <button id="fadd">＋ グループを作る</button><button id="fopen">${pub.open?'⏸ 学生の受付を止める':'▶ 学生の受付を再開'}</button>
+          <button class="pri" id="freg" ${none.length||!gids().length?'disabled':''} title="${none.length?'全員がグループに入ると登録できます':''}">✅ このグループで登録</button></div>
+        <div class="gbnote" style="margin:0 0 10px">${pub.open?'学生はログイン後のホーム画面の「👥 グループ登録」から、グループを作るか選んで参加します。この画面はリアルタイムで更新されます。':'学生の受付は止まっています（教員による割り付けはできます）。'}${G.done?' ・ <b>登録済み</b>（変更したら、もう一度「このグループで登録」を押してください）':''}</div>
+        <div class="fswrap"><div class="tmgrid">${gids().map(g=>{ const ms=Object.keys(pl).filter(k=>pl[k].g===g);
+            return `<div class="tmcard" style="border-color:${GCOL[(gr[g].c||0)%GCOL.length]}"><input class="ri tn" data-g="${g}" value="${esc(gr[g].name)}">
+              <div class="tmm">${ms.map(k=>`<span>${esc(pl[k].n||pl[k].sid)}<small> ${esc(pl[k].sid)}</small><button class="un" data-u="${k}" title="グループから外す">×</button></span>`).join('')||'<span class="mut">メンバーなし</span>'}</div>
+              ${ms.length?'':`<button class="tdel" data-gd="${g}">このグループを削除</button>`}</div>`; }).join('')||'<div class="hint" style="padding:16px">まだグループがありません。学生が作るのを待つか「＋ グループを作る」を押してください。</div>'}</div>
+          <div class="fnone ${none.length?'':'ok'}"><div class="fnh">${none.length?`⚠ 未所属 ${none.length}人`:'✓ 全員がグループに入りました'}</div>
+            ${none.map(r=>`<div class="fnr"><span><b>${esc(r.name||r.sid)}</b><small>${esc(r.cls)} ・ ${esc(r.sid)}${pl['p'+r.k]?'':' ・ 未参加'}</small></span><select data-a="${r.k}">${opts}</select></div>`).join('')}
+            ${joinedOther.length?`<div class="mut" style="margin-top:8px;font-size:12px">名簿の対象クラス以外の参加：${joinedOther.map(k=>esc(pl[k].n||pl[k].sid)).join('、')}</div>`:''}</div></div>`;
+      $('#fback').onclick=groupsHome;
+      $('#fadd').onclick=async()=>{ const r=await formModal('グループを作る',[{label:'グループ名', value:`グループ${gids().length+1}`}],'作る'); if(!r) return; r.close();
+        const nm=(r.v[0]||'').trim()||`グループ${gids().length+1}`; const used=new Set(gids().map(g=>gr[g].c||0)); let c=0; while(used.has(c)) c++;
+        await Store.set(`rooms/${R}/gr/g${uid()}`, {name:nm, c}); };
+      $('#fopen').onclick=async()=>{ pub.open=!pub.open; await Store.update(`pub/${KEY}/form/${id}`, {open:pub.open}); paint(); };
+      $('#freg').onclick=async()=>{
+        const teams={}, of={}; gids().forEach(g=>{ if(Object.keys(pl).some(k=>pl[k].g===g)) teams[g]={name:gr[g].name, c:gr[g].c||0}; });
+        Object.keys(pl).forEach(k=>{ const p=pl[k]; if(p.g&&teams[p.g]){ [p.sid,p.sid2].filter(Boolean).forEach(x=>of[sidKey(x)]=p.g); } });
+        await Store.update(`${BANK}/gsets/${id}`, {teams, of, done:true, doneAt:Date.now()}); G.done=true; G.teams=teams; G.of=of;
+        pub.open=false; await Store.update(`pub/${KEY}/form/${id}`, {open:false, done:true});
+        toast(`「${G.subj}」のグループを登録しました（${Object.keys(teams).length}グループ）`); paint(); };
+      m.querySelectorAll('.tn').forEach(i=>i.onchange=()=>Store.update(`rooms/${R}/gr/${i.dataset.g}`, {name:i.value.trim()||'グループ'}));
+      m.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>Store.set(`rooms/${R}/gr/${b.dataset.gd}`, null));
+      m.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>Store.update(`rooms/${R}/pl/${b.dataset.u}`, {g:''}));
+      m.querySelectorAll('select[data-a]').forEach(sel=>sel.onchange=async()=>{ if(!sel.value) return; const r=ros.find(x=>x.k===sel.dataset.a);
+        await Store.update(`rooms/${R}/pl/p${r.k}`, {sid:r.sid, n:r.name||r.sid, av:(pl['p'+r.k]||{}).av||'👤', g:sel.value, cls:r.cls, by:'teacher'}); });
+    };
+    grpOff.push(Store.on(`rooms/${R}/pl`, v=>{ pl=v||{}; if($('#gbm')===m) paint(); }));
+    grpOff.push(Store.on(`rooms/${R}/gr`, v=>{ gr=v||{}; if($('#gbm')===m) paint(); }));
+    paint();
+  }
 
   /* ---------------- 成績管理（教員） ---------------- */
   let gbTab='grades', gbPick=null, gbQ='', gbSeq=0, gbAdding=false;
@@ -2770,10 +3034,10 @@ async function Teacher(){
       return {qi:i, text:q.text||'', img:q.img||m.img||'', opts:q.opts||[], ans:q.ans||[], exp:q.exp||m.exp||'', pt:q.pt||10, kind:q.kind||kindOf(q)}; })});
   }
   async function gradebook(tab){
-    if(tab) gbTab=tab;
+    if(tab) gbTab=tab; if(gbTab==='teams') gbTab='grades'; grpStop();
     document.body.classList.remove('playing'); SND.stopBgm();
     app.innerHTML=`<div class="gb"><header class="gbh"><div class="logo">みんなで<b>クイズ</b></div>${navSeg('gb')}<span class="gbsep"></span>
-      <nav class="gbtabs">${[['grades','📊 成績一覧'],['roster','👤 名簿・アカウント'],['teams','👥 チーム'],['reviews','📘 復習記録']].map(([k,t])=>`<button data-t="${k}" class="${gbTab===k?'on':''}">${t}</button>`).join('')}</nav></header>
+      <nav class="gbtabs">${[['grades','📊 成績一覧'],['roster','👤 名簿・クラス'],['reviews','📘 復習記録']].map(([k,t])=>`<button data-t="${k}" class="${gbTab===k?'on':''}">${t}</button>`).join('')}</nav></header>
       <main class="gbm" id="gbm"><div class="hint" style="padding:30px">読み込み中…</div></main></div>`;
     bindNav();
     app.querySelectorAll('.gbtabs button').forEach(b=>b.onclick=()=>gradebook(b.dataset.t));
@@ -2786,7 +3050,7 @@ async function Teacher(){
   async function gbLoad(){
     const [G,RO,AC,LG,TM,TO]=await Promise.all([`grades/${KEY}`,`roster/${KEY}`,`acct/${KEY}`,`revlog/${KEY}`,`${BANK}/teams`,`${BANK}/teamOf`].map(p=>Store.get(p)));
     const D={G:G||{}, RO:RO||{}, AC:AC||{}, LG:LG||{}, TM:TM||{}, TO:TO||{}};
-    const fix={}; Object.keys(D.RO).forEach(k=>{ const r=D.RO[k]||{}, nk=sidKey(r.sid||k); if(nk!==k){ fix[k]=null; fix[nk]={sid:pwNorm(r.sid||k).trim(), name:r.name||''}; } });
+    const fix={}; Object.keys(D.RO).forEach(k=>{ const r=D.RO[k]||{}, nk=sidKey(r.sid||k); if(nk!==k){ fix[k]=null; fix[nk]={sid:pwNorm(r.sid||k).trim(), name:r.name||'', cls:r.cls||''}; } });
     if(Object.keys(fix).length){ try{ await Store.update(`roster/${KEY}`, fix); Object.keys(fix).forEach(k=>{ if(fix[k]) D.RO[k]=fix[k]; else delete D.RO[k]; }); }catch(e){} }
     const tests={}; Object.values(D.G).forEach(byRun=>Object.values(byRun||{}).forEach(g=>{ if(!tests[g.runId]) tests[g.runId]={runId:g.runId, title:g.title, at:g.at, setId:g.setId, fin:g.fin}; else if(g.fin) tests[g.runId].fin=true; }));
     D.tests=Object.values(tests).sort((a,b)=>a.at-b.at);
@@ -2798,7 +3062,8 @@ async function Teacher(){
   }
   const gbFilter = s => !gbQ || (s.sid+' '+s.name).toLowerCase().includes(gbQ.toLowerCase());
   function gbAvg(s, picked){ const gs=picked.map(t=>s.g[t.runId]).filter(Boolean);
-    return {n:gs.length, sc:gs.length?r1(gs.reduce((a,g)=>a+g.score,0)/gs.length):null, rt:gs.length?gs.reduce((a,g)=>a+g.rate,0)/gs.length:null,
+    const gr=gs.filter(g=>!g.absent);   // 欠席は素点0点で平均に入れ、正答率の平均には入れない
+    return {n:gs.length, sc:gs.length?r1(gs.reduce((a,g)=>a+g.score,0)/gs.length):null, rt:gr.length?gr.reduce((a,g)=>a+g.rate,0)/gr.length:null,
       pr:gs.length?gs.reduce((a,g)=>a+(g.max?g.score/g.max:0),0)/gs.length:null}; }
 
   function gbGrades(m, D){
@@ -2815,7 +3080,7 @@ async function Teacher(){
         <tbody>${rows.map(s=>{ const a=gbAvg(s,picked);
           return `<tr><td class="st"><button class="lnk" data-s="${s.k}">${esc(s.sid)}</button></td><td class="st2">${esc(s.name)||'<span class="mut">（名簿外）</span>'}</td><td class="n">${a.n}</td>
             <td class="n avg">${a.sc??'—'}</td><td class="n avg">${pctS(a.rt)}</td><td class="n">${s.logs.length||''}</td>
-            ${D.tests.map(t=>{ const g=s.g[t.runId]; return `<td class="n ${gbPick.has(t.runId)?'':'off'}">${g?`<b>${g.score}</b><small>/${g.max}</small><br><span class="rt" style="${rtCol(g.rate)}">${pctS(g.rate)}</span>`:'<span class="mut">—</span>'}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
+            ${D.tests.map(t=>{ const g=s.g[t.runId]; return `<td class="n ${gbPick.has(t.runId)?'':'off'}">${g?(g.absent?`<span class="abs">欠席</span><br><small>0/${g.max}</small>`:`<b>${g.score}</b><small>/${g.max}</small><br><span class="rt" style="${rtCol(g.rate)}">${pctS(g.rate)}</span>${g.late?`<br><small class="lt">遅刻${g.late}分</small>`:''}`):'<span class="mut">—</span>'}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
         <div class="gbnote">素点＝得点の合計（個人＋チームの問題は合算。欠席した問題は0点）。正答率＝参加した問題のうち本人が正解した割合（欠席した問題は計算に入れません）。セルは「素点／満点」と正答率。学籍番号を押すと個人の詳細と復習記録を表示します。</div>`
       :'<div class="hint" style="padding:30px">まだ成績がありません。授業で答え合わせをすると、自動で記録されます。</div>'}`;
     const q=$('#gbq'); q.oninput=()=>{ gbQ=q.value; const pos=q.selectionStart; gbGrades(m,D); const q2=$('#gbq'); q2.focus(); q2.setSelectionRange(pos,pos); };
@@ -2832,7 +3097,7 @@ async function Teacher(){
     md.innerHTML=`<div class="card wide"><h3>${esc(s.sid)}　${esc(s.name)}</h3>
       <div class="hsec">試験の成績（${gs.length}件）</div>
       <div class="hwrap"><table class="htab"><tr><th>実施日時</th><th>クイズ</th><th>素点</th><th>得点率</th><th>正答率</th><th>個人</th><th>チーム</th><th>順位</th><th>平均解答時間</th></tr>
-      ${gs.map(g=>`<tr><td>${fmtDT(g.at)}</td><td>${esc(g.title)}${g.fin?'':' <small class="tagp">途中</small>'}</td><td class="n"><b>${g.score}</b>/${g.max}</td><td class="n">${pctS(g.max?g.score/g.max:null)}</td><td class="n">${pctS(g.rate)}</td>
+      ${gs.map(g=>`<tr><td>${fmtDT(g.at)}</td><td>${esc(g.title)}${g.fin?'':' <small class="tagp">途中</small>'}${g.absent?' <span class="abs">欠席</span>':''}${g.late?` <small class="lt">遅刻${g.late}分（${fmtT(g.joinAt)}参加）</small>`:''}</td><td class="n"><b>${g.score}</b>/${g.max}</td><td class="n">${pctS(g.max?g.score/g.max:null)}</td><td class="n">${g.absent?'—':pctS(g.rate)}</td>
         <td class="n">${g.T}</td><td class="n">${g.TT||(g.GT!=null?`<small>G ${g.GT}</small>`:'')}</td><td class="n">${g.rank?`${g.rank}/${g.nP}`:''}</td><td class="n" title="${esc(g.rts||'')}">${g.rtAvg!=null?g.rtAvg+'秒':'—'}</td></tr>`).join('')||'<tr><td colspan="9">なし</td></tr>'}</table></div>
       <div class="hsec">復習の記録（${s.logs.length}回）</div>
       <div class="hwrap"><table class="htab"><tr><th>日時</th><th>クイズ</th><th>回</th><th>正解</th><th>得点</th><th>所要時間</th><th>設問ごと</th></tr>
@@ -2853,9 +3118,9 @@ async function Teacher(){
     const head=['学籍番号','氏名','受験数（選択中）','平均素点','平均正答率','平均得点率','復習回数',...picked.flatMap(t=>[`${fmtD(t.at)} ${t.title}\n素点`,'満点','正答率'])];
     sheet('成績一覧', head, studs.map(s=>{ const a=gbAvg(s,picked); return [s.sid, s.name, a.n, a.sc, a.rt, a.pr, s.logs.length, ...picked.flatMap(t=>{ const g=s.g[t.runId]; return g?[g.score,g.max,g.rate]:[null,null,null]; })]; }),
       [12,14,9,9,10,10,8,...picked.flatMap(()=>[12,6,8])], [null,null,null,'0.0','0%','0%',null,...picked.flatMap(()=>[null,null,'0%'])]);
-    const all=[]; D.studs.forEach(s=>Object.values(s.g).forEach(g=>all.push([s.sid,s.name,fmtDT(g.at),g.title,g.cls||'',g.fin?'終了':'途中',g.score,g.max,g.max?g.score/g.max:null,g.cor,g.n,g.rate,g.T,g.TT||0,g.GT,g.team,g.rank,g.nP,g.np??g.n,g.rtAvg??null,g.rtSum??null,g.rts||''])));
-    sheet('全記録', ['学籍番号','氏名','実施日時','クイズ','クラス','状態','素点','満点','得点率','正解数','問題数','正答率','個人得点','チーム得点','グループ得点','チーム','順位','人数','参加した問題数','平均解答時間（秒）','合計解答時間（秒）','設問ごとの解答時間（秒）'], all,
-      [12,14,16,26,10,7,7,7,8,7,7,8,8,8,8,10,6,6,9,10,10,40], [null,null,null,null,null,null,null,null,'0%',null,null,'0%']);
+    const all=[]; D.studs.forEach(s=>Object.values(s.g).forEach(g=>all.push([s.sid,s.name,fmtDT(g.at),g.title,g.cls||'',(g.absent?'欠席':g.fin?'終了':'途中'),g.score,g.max,g.max?g.score/g.max:null,g.cor,g.n,g.absent?null:g.rate,g.T,g.TT||0,g.GT,g.team,g.rank,g.nP,g.np??g.n,g.rtAvg??null,g.rtSum??null,g.rts||'',g.joinAt?fmtDT(g.joinAt):'',g.late||null])));
+    sheet('全記録', ['学籍番号','氏名','実施日時','クイズ','クラス','状態','素点','満点','得点率','正解数','問題数','正答率','個人得点','チーム得点','グループ得点','チーム','順位','人数','参加した問題数','平均解答時間（秒）','合計解答時間（秒）','設問ごとの解答時間（秒）','参加した時刻','遅刻（分）'], all,
+      [12,14,16,26,10,7,7,7,8,7,7,8,8,8,8,10,6,6,9,10,10,40,16,8], [null,null,null,null,null,null,null,null,'0%',null,null,'0%']);
     const lg=[]; D.studs.forEach(s=>{ const nth=revNth(s.logs); s.logs.forEach(l=>lg.push([s.sid,s.name,fmtDT(l.at),l.title,nth.get(l),l.cor,l.n,l.rate,l.score,l.max,l.sec??null,l.sec?Math.round(l.sec/6)/10:null, ((s.g[l.runId]||{}).score)??null])); });
     lg.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ja',{numeric:true})||String(a[2]).localeCompare(String(b[2])));
     sheet('復習記録', ['学籍番号','氏名','日時','クイズ','何回目','正解数','問題数','正答率','得点','満点','所要時間（秒）','所要時間（分）','講義での素点'], lg, [12,14,16,26,7,7,7,8,7,7,9,9,9], [null,null,null,null,null,null,null,'0%']);
@@ -2867,37 +3132,52 @@ async function Teacher(){
     a.download=`成績一覧_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
   }
 
+  // 名簿・クラス管理（取り込み形式：クラス,学籍番号,氏名）
+  let gbCls='';
   function gbRoster(m, D){
-    const tOpts=k=>`<option value="">（なし）</option>`+Object.keys(D.TM).sort((a,b)=>(D.TM[a].c||0)-(D.TM[b].c||0)).map(t=>`<option value="${t}" ${D.TO[k]===t?'selected':''}>${esc(D.TM[t].name)}</option>`).join('');
-    const ros=Object.keys(D.RO).map(k=>({k,...D.RO[k]})).sort((a,b)=>String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
-    m.innerHTML=`<div class="gbbar"><label class="btnlike">📥 名簿を取り込む（CSV：学籍番号,氏名）<input type="file" id="rimp" accept=".csv,.txt" hidden></label><button id="rtpl">名簿のひな形</button>
-        <span class="gbinfo">名簿 <b>${ros.length}</b>人 ・ 登録済み <b>${ros.filter(r=>(D.AC[r.k]||{}).uid).length}</b>人</span></div>
-      <div class="gbnote" style="margin:0 0 10px">学生は「学籍番号」と「自分で決めたパスワード（6文字以上）」でログインします。名簿にない学籍番号は登録できません。パスワードを忘れた学生は「リセット」を押すと、次のログイン時にパスワードを決め直せます。</div>
-      <div class="gbwrap"><table class="gbtab rost"><thead><tr><th>学籍番号</th><th>氏名</th><th>アカウント</th><th>チーム</th><th></th></tr></thead><tbody>
-      ${ros.map(r=>{ const ac=D.AC[r.k]||{}; return `<tr data-k="${r.k}"><td>${esc(r.sid)}</td><td><input class="ri" data-f="name" value="${esc(r.name)}"></td>
-        <td>${ac.uid?'<span class="ok">✓ 登録済み</span>':'<span class="mut">未登録</span>'}</td><td><select class="ri" data-f="team">${tOpts(r.k)}</select></td>
-        <td class="act">${ac.uid?'<button data-a="reset">🔑 パスワードをリセット</button>':''}<button data-a="del" title="名簿から削除">🗑</button></td></tr>`; }).join('')}
-      <tr class="ghost"><td><input class="ri" id="nsid" placeholder="＋ 学籍番号"></td><td><input class="ri" id="nname" placeholder="氏名"></td><td colspan="3" class="mut">入力して Enter で追加</td></tr></tbody></table></div>`;
-    const add=async()=>{ const sid=pwNorm($('#nsid').value).trim(), name=$('#nname').value.trim(); if(!sid || gbAdding===sid) return; gbAdding=sid; setTimeout(()=>{ if(gbAdding===sid) gbAdding=false; },1500);
+    const all=Object.keys(D.RO).map(k=>({k,...D.RO[k]})).sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'ja',{numeric:true})||String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
+    const classes=[...new Set(all.map(r=>r.cls||''))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ja',{numeric:true}));
+    if(gbCls && gbCls!=='-' && !classes.includes(gbCls)) gbCls='';
+    const ros=all.filter(r=>!gbCls || (gbCls==='-'?!r.cls:r.cls===gbCls));
+    const nNo=all.filter(r=>!r.cls).length;
+    m.innerHTML=`<div class="gbbar"><label class="btnlike">📥 名簿を取り込む（CSV：クラス,学籍番号,氏名）<input type="file" id="rimp" accept=".csv,.txt" hidden></label><button id="rtpl">名簿のひな形</button>
+        <span class="gbinfo">名簿 <b>${all.length}</b>人 ・ クラス <b>${classes.length}</b> ・ 登録済み <b>${all.filter(r=>(D.AC[r.k]||{}).uid).length}</b>人</span></div>
+      <div class="clschips"><button data-c="" class="${!gbCls?'on':''}">すべて <small>${all.length}</small></button>
+        ${classes.map(c=>`<button data-c="${esc(c)}" class="${gbCls===c?'on':''}">${esc(c)} <small>${all.filter(r=>r.cls===c).length}</small></button>`).join('')}
+        ${nNo?`<button data-c="-" class="${gbCls==='-'?'on':''}">クラスなし <small>${nNo}</small></button>`:''}
+        ${gbCls&&gbCls!=='-'?`<button class="danger" id="cdel">🗑 クラス「${esc(gbCls)}」を名簿から削除</button>`:''}</div>
+      <div class="gbnote" style="margin:0 0 10px">学生は「学籍番号」と「自分で決めたパスワード（6文字以上）」でログインします。名簿にない学籍番号は登録できません。パスワードを忘れた学生は「リセット」を押すと、次のログイン時にパスワードを決め直せます。同じ学籍番号を取り込むと、クラスと氏名が上書きされます。</div>
+      <datalist id="clsl">${classes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+      <div class="gbwrap"><table class="gbtab rost"><thead><tr><th>クラス</th><th>学籍番号</th><th>氏名</th><th>アカウント</th><th></th></tr></thead><tbody>
+      ${ros.map(r=>{ const ac=D.AC[r.k]||{}; return `<tr data-k="${r.k}"><td><input class="ri" data-f="cls" list="clsl" value="${esc(r.cls||'')}" placeholder="（なし）" style="min-width:90px"></td><td>${esc(r.sid)}</td><td><input class="ri" data-f="name" value="${esc(r.name)}"></td>
+        <td>${ac.uid?'<span class="ok">✓ 登録済み</span>':'<span class="mut">未登録</span>'}</td>
+        <td class="act">${ac.uid?'<button data-a="reset">🔑 パスワードをリセット</button>':''}<button data-a="del" title="名簿から削除">🗑 削除</button></td></tr>`; }).join('')}
+      <tr class="ghost"><td><input class="ri" id="ncls" list="clsl" placeholder="＋ クラス" value="${esc(gbCls&&gbCls!=='-'?gbCls:'')}" style="min-width:90px"></td><td><input class="ri" id="nsid" placeholder="学籍番号"></td><td><input class="ri" id="nname" placeholder="氏名"></td><td colspan="2" class="mut">入力して Enter で追加</td></tr></tbody></table></div>`;
+    m.querySelectorAll('.clschips [data-c]').forEach(b=>b.onclick=()=>{ gbCls=b.dataset.c; gbRoster(m,D); });
+    const cd=$('#cdel'); if(cd) cd.onclick=async()=>{ const ks=all.filter(r=>r.cls===gbCls); if(!confirm(`クラス「${gbCls}」の ${ks.length}人を名簿から削除しますか？（成績の記録は残ります）`)) return;
+      const up={}; ks.forEach(r=>up[r.k]=null); await Store.update(`roster/${KEY}`, up); toast('削除しました'); gbCls=''; gradebook('roster'); };
+    const add=async()=>{ const sid=pwNorm($('#nsid').value).trim(), name=$('#nname').value.trim(), cls=$('#ncls').value.trim(); if(!sid || gbAdding===sid) return; gbAdding=sid; setTimeout(()=>{ if(gbAdding===sid) gbAdding=false; },1500);
       if(D.RO[sidKey(sid)]) return toast('その学籍番号はすでに名簿にあります');
-      try{ await Store.set(`roster/${KEY}/${sidKey(sid)}`, {sid, name}); }catch(e){ gbAdding=false; return toast('名簿に追加できませんでした：'+authMsg(e)); }
+      try{ await Store.set(`roster/${KEY}/${sidKey(sid)}`, {sid, name, cls}); }catch(e){ gbAdding=false; return toast('名簿に追加できませんでした：'+authMsg(e)); }
       toast(`${sid} を追加しました`); await gradebook('roster'); const n=$('#nsid'); if(n) n.focus(); };
-    $('#nsid').onkeydown=$('#nname').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.target.id==='nsid') $('#nname').focus(); else add(); } };
+    $('#ncls').onkeydown=$('#nsid').onkeydown=$('#nname').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.target.id==='ncls') $('#nsid').focus(); else if(e.target.id==='nsid') $('#nname').focus(); else add(); } };
     $('#nname').onblur=()=>{ if($('#nsid').value.trim()&&$('#nname').value.trim()) add(); };
     m.querySelectorAll('tr[data-k]').forEach(tr=>{ const k=tr.dataset.k;
       tr.querySelector('[data-f="name"]').onchange=e=>Store.update(`roster/${KEY}/${k}`, {name:e.target.value.trim()}).then(()=>toast('保存しました'));
-      tr.querySelector('[data-f="team"]').onchange=async e=>{ await Store.set(`${BANK}/teamOf/${k}`, e.target.value||null); D.TO[k]=e.target.value||undefined; toast('チームを変更しました'); };
+      tr.querySelector('[data-f="cls"]').onchange=e=>Store.update(`roster/${KEY}/${k}`, {cls:e.target.value.trim()}).then(()=>{ D.RO[k].cls=e.target.value.trim(); toast('クラスを変更しました'); });
       const rb=tr.querySelector('[data-a="reset"]'); if(rb) rb.onclick=async()=>{ const ac=D.AC[k]||{};
         if(!confirm(`${D.RO[k].sid} ${D.RO[k].name} のパスワードをリセットしますか？\n次のログイン時に、本人が新しいパスワードを決めます。`)) return;
         await Store.set(`acct/${KEY}/${k}`, {gen:(ac.gen||0)+1}); toast('リセットしました'); gradebook('roster'); };
       tr.querySelector('[data-a="del"]').onclick=async()=>{ if(!confirm(`${D.RO[k].sid} ${D.RO[k].name} を名簿から削除しますか？（成績の記録は残ります）`)) return;
-        await Store.set(`roster/${KEY}/${k}`, null); gradebook('roster'); };
+        await Store.set(`roster/${KEY}/${k}`, null); toast('削除しました'); gradebook('roster'); };
     });
-    $('#rtpl').onclick=()=>download('名簿_ひな形.csv', '﻿'+toCSV([['学籍番号','氏名'],['24001','沖縄 太郎'],['24002','琉球 花子']]), 'text/csv;charset=utf-8');
+    $('#rtpl').onclick=()=>download('名簿_ひな形.csv', '﻿'+toCSV([['クラス','学籍番号','氏名'],['1年A','24001','沖縄 太郎'],['1年A','24002','琉球 花子'],['1年B','24051','首里 次郎']]), 'text/csv;charset=utf-8');
     $('#rimp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
-      const rows=parseCSV(decodeText(await f.arrayBuffer())).filter(r=>r.some(x=>String(x).trim())).map(r=>[pwNorm(r[0]), r[1]]);
-      if(rows.length && /学籍|番号|id/i.test(rows[0][0])) rows.shift();
-      const up={}; let n=0; rows.forEach(r=>{ const sid=z2h(String(r[0]||'')).trim(), name=String(r[1]||'').trim(); if(!sid) return; up[sidKey(sid)]={sid, name}; n++; });
+      const rows=parseCSV(decodeText(await f.arrayBuffer())).filter(r=>r.some(x=>String(x).trim()));
+      if(rows.length && /クラス|学籍|番号|氏名|class|id/i.test(rows[0].join(','))) rows.shift();
+      const three=rows.some(r=>r.length>=3 && String(r[2]||'').trim());   // 3列＝クラス,学籍番号,氏名 ／ 2列（旧形式）＝学籍番号,氏名
+      const up={}; let n=0; rows.forEach(r=>{ const [c,id,nm]=three?[r[0],r[1],r[2]]:[gbCls&&gbCls!=='-'?gbCls:'', r[0], r[1]];
+        const sid=z2h(pwNorm(String(id||''))).trim(), name=String(nm||'').trim(), cls=String(c||'').trim(); if(!sid) return; up[sidKey(sid)]={sid, name, cls}; n++; });
       if(!n) return toast('取り込める行がありませんでした');
       await Store.update(`roster/${KEY}`, up); toast(`${n}人を名簿に取り込みました`); gradebook('roster'); };
   }
