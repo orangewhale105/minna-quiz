@@ -181,7 +181,7 @@ body.playing .bgfx{opacity:1}
 .modal .sub{width:100%;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:800;background:#ecebf5;color:var(--ink)}
 
 /* ================= 教員：エディタ ================= */
-.ed{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.ed{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 58px)}
 .ed aside{background:#0f0a2bcc;padding:18px 14px;border-right:1px solid #ffffff1a}
 .ed aside .logo{font-size:22px;margin-bottom:16px}
 .setitem{display:block;width:100%;text-align:left;background:#ffffff10;border:0;color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:15px;font-weight:700}
@@ -409,7 +409,9 @@ body.playing .bgfx{opacity:1}
 .side-acc button{flex:1;background:transparent;border:1px solid #ffffff2e;color:#d9d4ff;border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700}
 .side-acc button:hover{background:#ffffff14;color:#fff}
 .histbtn{font-size:13px}.histbtn small{font-size:11px}
-.gbh .logo{font-size:20px;margin-right:4px}.gbh .navseg{margin:0;flex-direction:row;width:auto}.gbh .navseg button{text-align:center}.gbsep{flex:1}
+.gbh .logo{font-size:20px;margin-right:4px}.gbh .navseg{margin:0;flex-direction:row;width:auto;flex-wrap:wrap}.gbh .navseg button{text-align:center;padding:8px 12px}
+.topnav{position:sticky;top:0;z-index:20}.topnav .acct{display:flex;gap:6px}.topnav .acct button{border:1px solid #ffffff33;background:transparent;color:#d9d4ff;border-radius:9px;padding:7px 10px;font-weight:700}.topnav .acct button:hover{background:#ffffff1f;color:#fff}
+.gbtabs.subtabs{display:flex;gap:6px;padding:10px 18px 0;margin:0;background:transparent}.gbtabs.subtabs button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:800}.gbtabs.subtabs button.on{background:#3a2690;color:#fff;border-color:#3a2690}.gbsep{flex:1}
 .gb .gbtab{min-width:0}
 .qd{display:inline-block;margin:1px 3px 1px 0;padding:1px 5px;border-radius:6px;font-size:12px;white-space:nowrap}.qd.o{background:#dcfce7}.qd.x{background:#fee2e2}.qd small{opacity:.6;margin-left:2px}.qdc{min-width:180px}
 .tgrp{display:flex;align-items:center;gap:6px;padding:4px;border-radius:14px;background:#ffffff0d}
@@ -473,6 +475,13 @@ body.playing .bgfx{opacity:1}
 .gbtab .rt{display:inline-block;border-radius:6px;padding:0 5px;font-size:12px}
 .gbtab .lnk{border:0;background:none;color:#3a2690;font-weight:800;text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
 .clschips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.clschips button{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:800;background:#fff;color:var(--ink);font-size:13px}.clschips button.on{background:#3a2690;color:#fff;border-color:#3a2690}.clschips button small{opacity:.65;margin-left:3px}.clschips button.danger{background:#fee2e2;color:#b91c1c;border-color:#fecaca;margin-left:auto}
+.rehtag{background:#f59e0b;color:#3a2600;border-radius:8px;padding:3px 10px;font-weight:900;font-size:14px;margin-left:8px}
+.attt th.ac{min-width:54px;position:relative;font-size:12px;line-height:1.35}.attt td.ac{text-align:center;cursor:pointer}.attt td.ac:hover{background:#f1effa}
+.am{display:inline-block;min-width:24px;border-radius:6px;font-weight:900;padding:1px 4px}.am.o{color:#15803d}.am.l{background:#ffedd5;color:#c2410c}.am.x{background:#fee2e2;color:#b91c1c}
+.jd{border-radius:6px;padding:2px 7px;font-weight:800;font-size:12px;white-space:nowrap}.jd.warn{background:#ffedd5;color:#c2410c}.jd.out{background:#b91c1c;color:#fff}
+tr.rwarn td{background:#fff7ed}tr.rout td{background:#fef2f2}
+.adel{position:absolute;top:2px;right:2px;border:0;background:transparent;color:#fff9;font-weight:900;cursor:pointer;font-size:12px;padding:0 3px}.adel:hover{color:#fff}
+.gbinfo .bad{color:#b91c1c;font-weight:800}
 .abs{background:#fee2e2;color:#b91c1c;border-radius:6px;padding:1px 6px;font-weight:800;font-size:12px}.lt{color:#c2410c;font-weight:700}
 .gbtab.rost td{white-space:normal}.gbtab .ri{border:1px solid transparent;border-radius:8px;padding:5px 8px;font-size:14px;background:transparent;width:100%;min-width:120px;font-family:inherit;color:var(--ink)}
 .gbtab .ri:hover,.gbtab .ri:focus{border-color:var(--line);background:#fff;font-size:14px;outline:none}
@@ -758,7 +767,14 @@ function saveRows(kind, all, pair, title, when){
   a.download=`${name}_${title}_${stamp}.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
 const fmtDT = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-var LATE_GRACE_MS = 60000;   // 第1問の開始からこの時間より後に参加したら遅刻
+var LATE_GRACE_MS = 10*60000;   // 講義の開始から10分以上後に参加したら遅刻
+const REH_RUNS = new Set();
+// 講義時間（時限）：開始時刻で判定（開始15分前から終了時刻までをその時限とみなす）
+const PERIODS = [[1,'9:00','10:30'],[2,'10:45','12:15'],[3,'13:15','14:45'],[4,'15:00','16:30'],[5,'16:45','18:15']];
+const periodOf = t => { const d=new Date(t), m=d.getHours()*60+d.getMinutes(), mm=x=>{ const [h,mi]=x.split(':').map(Number); return h*60+mi; };
+  const p=PERIODS.find(([n,a,b])=>m>=mm(a)-15 && m<=mm(b)); return p?p[0]:0; };
+const periodTxt = n => n ? `${n}限（${PERIODS[n-1][1]}－${PERIODS[n-1][2]}）` : '時間外';
+const ymd = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
 const fmtT = t => { const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 /* ================= 結果分析（項目分析・S-P表・信頼性係数） → Excel / PowerPoint ================= */
@@ -1445,6 +1461,7 @@ function gradeRecs(info, qs, all, fin){
   return out;
 }
 async function writeGrades(info, qs, all, fin){
+  if(info.reh) return;   // リハーサルは成績を記録しない
   const g=gradeRecs(info, qs, all, fin), up={};
   Object.keys(g).forEach(k=>{ up[`${k}/${info.runId}`]=g[k]; });
   if(Object.keys(up).length) await Store.update(`grades/${KEY}`, up);
@@ -2146,10 +2163,9 @@ async function Teacher(){
     document.body.classList.remove('playing'); SND.stopBgm();
     lsSet('quiz_curset', cur);
     const host=lsGet('quiz_host');
-    app.innerHTML=`<div class="ed">
-      <aside><div class="logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div>
-        ${navSeg('edit')}
-        <div class="side-h">問題セット</div>
+    app.innerHTML=`${topHead('edit')}<div class="ed">
+      <aside>
+        <div class="side-h" style="margin-top:0">問題セット</div>
         <div id="sl"></div>
         <button class="side-btn" id="nset">＋ 新しい問題セット</button>
         <div class="side-h">選択中のセット</div>
@@ -2157,7 +2173,7 @@ async function Teacher(){
         <div class="side-h">取り込み</div>
         <div class="side-sm"><label>📥 ファイルから取り込み<input type="file" id="imp" accept=".csv,.json,.txt" hidden></label><button id="tpl">ひな形CSV</button></div>
         <div class="side-note">CSV・JSONファイルを画面にドロップしても取り込めます</div>
-        <div class="side-acc"><button id="pwc">🔑 パスワード変更</button><button id="lgo">🚪 ログアウト</button></div>
+
       </aside>
       <main>
         ${host?`<div class="resume">進行中の授業があります（ルーム ${esc(host.R)}）<button id="resume">授業に戻る</button></div>`:''}
@@ -2177,10 +2193,7 @@ async function Teacher(){
       await Store.set(`${BANK}/sets/${cur}`,null); delete sets[cur]; cur=Object.keys(sets)[0]; histView=null; editor(); };
     $('#exp').onclick=()=>download(`${sets[cur].title}.json`, JSON.stringify(sets[cur],null,1), 'application/json');
     $('#imp').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importFile(f); };
-    $('#pwc').onclick=()=>modalLoop('パスワード変更', [{label:'現在のパスワード',type:'password'},{label:'新しいパスワード（6文字以上）',type:'password'},{label:'新しいパスワード（確認）',type:'password'}], '変更する', '',
-      async v=>{ if(v[1].length<6) throw 'パスワードは6文字以上にしてください'; if(v[1]!==v[2]) throw '確認用のパスワードが一致しません'; await Auth.changePw(v[0], v[1]); toast('パスワードを変更しました'); });
     bindNav();
-    $('#lgo').onclick=async()=>{ try{ sessionStorage.removeItem('quiz_teacher'); }catch(e){} await Auth.signOut(); location.href=BASE_URL; };
     $('#tpl').onclick=()=>download('クイズ取り込み_ひな形.csv', '\ufeff'+toCSV(TEMPLATE_ROWS), 'text/csv;charset=utf-8');
     const mainEl=document.querySelector('.ed main');
     mainEl.ondragover=e=>{ if(e.dataTransfer.types.includes('Files') && !e.target.closest('.imgz')){ e.preventDefault(); mainEl.classList.add('drop'); } };
@@ -2399,30 +2412,42 @@ async function Teacher(){
     let R;
     R=await pickRoom();
     const runId='r'+uid(), at=Date.now();
-    await Store.set(`rooms/${R}`, {meta:{title:s.title, total:s.qs.length, runMode, pair, lec, needG, runId, setId:cur, at, start:0, k:KEY, created:Store.TS(), gset:pick.gset||'', classes:pick.classes||[], subj:pick.subj||''}, st:{phase:'lobby', qi:-1, total:s.qs.length, needG}});
+    const att=await makeAtt(pick, s.title, runId, R);
+    await Store.set(`rooms/${R}`, {meta:{title:s.title, total:s.qs.length, runMode, pair, lec, needG, runId, setId:cur, at, start:0, k:KEY, created:Store.TS(), gset:pick.gset||'', classes:pick.classes||[], subj:pick.subj||'', reh:!!pick.reh, att, ls:Date.now()}, st:{phase:'lobby', qi:-1, total:s.qs.length, needG}});
     // 実施履歴（ルーム番号が再利用されても残るよう、別の場所に保存）
     await Store.set(`${BANK}/runres/${runId}/full`, s.qs);   // 中断・再開でも同じ問題で続けられるよう、問題をそのまま保存
-    await Store.set(`${BANK}/runlog/${cur}/${runId}`, {at, R, title:s.title, total:s.qs.length, lec, pair, needG, nP:0, nH:0, done:0, fin:false, gset:pick.gset||'', classes:pick.classes||[], subj:pick.subj||''});
+    await Store.set(`${BANK}/runlog/${cur}/${runId}`, {at, R, title:s.title, total:s.qs.length, lec, pair, needG, nP:0, nH:0, done:0, fin:false, gset:pick.gset||'', classes:pick.classes||[], subj:pick.subj||'', reh:!!pick.reh});
     await Store.set(`${BANK}/runres/${runId}/qs`, s.qs.map(q=>({text:q.text, opts:q.opts, ans:q.ans, kind:q.kind||kindOf(q), mode:(runMode||q.mode||'ig'), pt:q.pt||10})));
     lsSet('quiz_host', {R, set:cur});
     classroom(R, cur);
   }
 
-  // 授業を始める前に：グループで解く問題があれば登録済みのグループを選ぶ（なければクラスを選ぶ＝欠席確認用）
+  // 授業を始める前に：「講義として実施（出席を記録）」か「リハーサル」かと、使う登録グループを選ぶ
   async function pickLecture(needG){
     const GS=(await Store.get(`${BANK}/gsets`).catch(()=>null))||{}, ids=Object.keys(GS).filter(id=>GS[id].done).sort((a,b)=>(GS[b].doneAt||0)-(GS[a].doneAt||0));
-    const classes=clsList(await rosterAll());
-    if(needG){
-      if(!ids.length){ alert('このクイズにはグループで解く問題があります。\n先に「👥 グループ登録」でグループを登録してください。'); return null; }
-      const r=await htmlModal('使うグループを選ぶ', `<div class="clspick">${ids.map((id,i)=>`<label><input type="radio" name="gs" value="${id}" ${i?'':'checked'}> <span><b>${esc(GS[id].subj)}</b><br><small class="mut">${(GS[id].classes||[]).map(esc).join('・')} ・ ${Object.keys(GS[id].teams||{}).length}グループ</small></span></label>`).join('')}</div>`,
-        'このグループで始める', '登録済みのグループで授業を行います。グループ未登録の学生が参加したら、割り付ける画面が出ます。');
-      if(!r) return null; const id=(r.el.querySelector('input:checked')||{}).value; r.close(); if(!id) return null;
-      return {gset:id, classes:GS[id].classes||[], subj:GS[id].subj};
+    const now=Date.now(), pn=periodOf(now);
+    while(true){
+      const r=await htmlModal('授業を始める', `<label>実施方法</label><div class="clspick">
+          <label><input type="radio" name="how" value="lec" checked> <span><b>講義として実施</b><br><small class="mut">出席・欠席・遅刻と成績を記録します（${esc(ymd(now))} ${esc(periodTxt(pn))}）</small></span></label>
+          <label><input type="radio" name="how" value="reh"> <span><b>リハーサルとして実施</b><br><small class="mut">練習用。成績・出席・復習は記録しません</small></span></label></div>
+        <label>登録グループ（科目）</label><div class="clspick">${ids.map((id,i)=>`<label><input type="radio" name="gs" value="${id}" ${i?'':'checked'}> <span><b>${esc(GS[id].subj)}</b><br><small class="mut">${(GS[id].classes||[]).map(esc).join('・')} ・ ${Object.keys(GS[id].teams||{}).length}グループ ・ ${Object.keys(GS[id].of||{}).length}人</small></span></label>`).join('')}
+          ${ids.length?'':'<div class="mut">登録グループがありません（「👥 グループ登録」で作ります）</div>'}${!needG?`<label><input type="radio" name="gs" value="" ${ids.length?'':'checked'}> <span>グループを使わない<br><small class="mut">リハーサルのときだけ選べます</small></span></label>`:''}</div>`,
+        '始める', '出席は、選んだ登録グループのメンバーで確認します。講義の開始から10分以上後に参加した学生は遅刻になります。');
+      if(!r) return null;
+      const reh=(r.el.querySelector('input[name="how"]:checked')||{}).value==='reh', id=(r.el.querySelector('input[name="gs"]:checked')||{}).value||'';
+      if(!id && (needG || !reh)){ r.close(); alert(needG?'このクイズにはグループで解く問題があります。登録グループを選んでください（なければ先に「👥 グループ登録」で登録します）。':'講義として実施するときは、出席を確認する登録グループを選んでください。'); if(!ids.length) return null; continue; }
+      r.close();
+      return id ? {reh, gset:id, classes:GS[id].classes||[], subj:GS[id].subj} : {reh, classes:[]};
     }
-    if(!classes.length) return {classes:[]};
-    const cl=await pickClasses('参加するクラスを選ぶ', classes, [], '欠席者の確認に使います（2つまで）。選ばなくても始められます。');
-    if(cl===null) return null;
-    return {classes:cl};
+  }
+  // 出席の記録を作る（講義として実施したときだけ）。メンバーは全員「欠席」から始め、参加したら出席／遅刻にする
+  async function makeAtt(pick, title, runId, R){
+    if(pick.reh || !pick.gset) return '';
+    const GS=(await Store.get(`${BANK}/gsets/${pick.gset}`))||{}, ros=await rosterAll(), rows={};
+    ros.filter(x=>(GS.of||{})[x.k] || (GS.classes||[]).includes(x.cls)).forEach(x=>{ rows[x.k]={sid:x.sid, name:x.name, cls:x.cls, st:'欠席'}; });
+    const id='a'+uid(), t=Date.now();
+    await Store.set(`${BANK}/att/${id}`, {subj:GS.subj||pick.subj||'', gset:pick.gset, title, runId, R, date:ymd(t), period:periodOf(t), start:t, end:0, rows});
+    return id;
   }
   // 空いているルーム番号（12時間以上前の自分のルームは再利用）
   async function pickRoom(){ let R;
@@ -2434,7 +2459,8 @@ async function Teacher(){
     if(!rr.full){ return toast('この授業の問題が保存されていないため再開できません'); }
     SND.init();
     const R=await pickRoom(), pair=!!run.pair, lec=run.lec||'', runMode=pair?'i':lec, qs=rr.full, needG=qs.some(q=>(runMode||q.mode||'ig')!=='i');
-    await Store.set(`rooms/${R}`, {meta:{title:run.title, total:qs.length, runMode, pair, lec, needG, runId:run.id, setId:cur, at:run.at, start:run.next||0, resumed:true, k:KEY, created:Store.TS(), gset:run.gset||'', classes:run.classes||[], subj:run.subj||''},
+    const att=await makeAtt({reh:!!run.reh, gset:run.gset||'', subj:run.subj||''}, run.title, run.id, R);   // 再開した日の授業として出席を記録
+    await Store.set(`rooms/${R}`, {meta:{title:run.title, total:qs.length, runMode, pair, lec, needG, runId:run.id, setId:cur, at:run.at, start:run.next||0, resumed:true, k:KEY, created:Store.TS(), gset:run.gset||'', classes:run.classes||[], subj:run.subj||'', reh:!!run.reh, att, ls:Date.now()},
       st:{phase:'lobby', qi:-1, total:qs.length, needG}, res:rr.res||{}});
     await Store.update(`${BANK}/runlog/${cur}/${run.id}`, {paused:false, R, parts:(run.parts||1)+1});
     lsSet('quiz_host', {R, set:cur}); classroom(R, cur);
@@ -2447,14 +2473,22 @@ async function Teacher(){
     const QS = (meta0 && meta0.runId && await Store.get(`${BANK}/runres/${meta0.runId}/full`)) || S.qs;   // 授業開始時の問題で進める
     const ptOf = q => q.pt||10;
     const meta = meta0; if(!meta){ lsSet('quiz_host',null); return editor(); }
-    const START = meta.start||0, INFO = {title:meta.title, setId:meta.setId, runId:meta.runId, at:meta.at||Date.now(), total:QS.length};
+    const START = meta.start||0, INFO = {title:meta.title, setId:meta.setId, runId:meta.runId, at:meta.at||Date.now(), total:QS.length, reh:!!meta.reh};
+    if(meta.reh) REH_RUNS.add(meta.runId);
     // 一度登録したチームは、教員がリセット・変更するまで引き継ぐ
     // グループ：授業開始時に選んだ登録済みグループ（meta.gset）を使う。古い授業の再開では以前のチームを使う
     const GSET = meta.gset || '', GSD = GSET ? ((await Store.get(`${BANK}/gsets/${GSET}`).catch(()=>null))||{}) : null;
     let TEAMS = GSD ? (GSD.teams||{}) : ((await Store.get(`${BANK}/teams`))||{}), TOF = GSD ? (GSD.of||{}) : ((await Store.get(`${BANK}/teamOf`))||{});
     // 欠席・遅刻：参加クラスの名簿と、参加した時刻
-    const CLS = meta.classes||[], ROS = CLS.length ? (await rosterAll().catch(()=>[])).filter(r=>CLS.includes(r.cls)) : [];
-    let JA = {}, Q1 = meta.q1||0, asking=false; const asked=new Set();
+    const CLS = meta.classes||[], ROSALL = (CLS.length||GSD) ? await rosterAll().catch(()=>[]) : [], ROS = ROSALL.filter(r=>CLS.includes(r.cls) || (GSD&&(GSD.of||{})[r.k]));
+    const ATT = meta.att||'', LS = meta.ls||Date.now();   // 出席記録のID・講義の開始時刻
+    let JA = {}, Q1 = LS, asking=false, jaLoaded=false; const asked=new Set();
+    // 出席の記録：参加した学生を出席／遅刻（開始から10分以上後）にする
+    const attMark = (k, t) => { if(!ATT) return; const p=pl[k]||{}; const up={};
+      [p.sid,p.sid2].filter(Boolean).forEach(x=>{ const sk=sidKey(x), r=ROSALL.find(y=>y.k===sk)||{};
+        up[`rows/${sk}`]={sid:String(x), name:r.name||p.n||'', cls:r.cls||'', st:(t>LS+LATE_GRACE_MS)?'遅刻':'出席', ja:t}; });
+      if(Object.keys(up).length) Store.update(`${BANK}/att/${ATT}`, up).catch(()=>{}); };
+    const attEnd = () => { if(ATT) return Store.update(`${BANK}/att/${ATT}`, {end:Date.now()}).catch(()=>{}); };
     INFO.subj = meta.subj||''; Object.defineProperty(INFO, 'absent', {get:()=>ROS.length?attend().absent:[]});
     const runMode = meta.runMode||'', modeOf = q => runMode || q.mode || 'ig';
     const needG = QS.some(q=>modeOf(q)!=='i');
@@ -2465,7 +2499,7 @@ async function Teacher(){
     let allDone=false;
     let st={phase:'lobby',qi:-1}, pl={}, gr={}, ans={}, res={}, tm={}, view='', busy=false, ansSub=null, ansQi=-1, ended=false, lastTick=-1, seenPl=new Set();
     app.innerHTML=`<div class="t">
-      <header class="th"><div class="logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div><span class="room">ROOM ${R}</span><div class="info" id="info"></div></header>
+      <header class="th"><div class="logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div><span class="room">ROOM ${R}</span>${meta.reh?'<span class="rehtag">リハーサル</span>':''}<div class="info" id="info"></div></header>
       <main class="tm" id="main"></main>
       <footer class="tf">
         <button class="nextbtn backbtn" id="bBack" title="この問題を取り消して前の画面に戻ります（回答は無効）">◀ 戻る</button>
@@ -2482,11 +2516,11 @@ async function Teacher(){
       Store.on(`rooms/${R}/gr`, v=>{ gr=v||{}; syncTeams(); render(true); }),
       Store.on(`rooms/${R}/res`, v=>{ res=v||{}; render(); }),
       Store.on(`rooms/${R}/tm`, v=>{ tm=v||{}; }),
-      Store.on(`rooms/${R}/ja`, v=>{ JA=v||{}; })
+      Store.on(`rooms/${R}/ja`, v=>{ JA=v||{}; if(!jaLoaded){ jaLoaded=true; syncTeams(); } })
     ];
     function syncTeams(){
       // 参加した時刻を記録（はじめて来たときだけ）
-      const upJ={}; Object.keys(pl).forEach(k=>{ if(!JA[k]){ JA[k]=Store.now(); upJ[k]=JA[k]; } }); if(Object.keys(upJ).length) Store.update(`rooms/${R}/ja`, upJ).catch(()=>{});
+      const upJ={}; if(jaLoaded) Object.keys(pl).forEach(k=>{ if(!JA[k]){ JA[k]=Store.now(); upJ[k]=JA[k]; attMark(k, Date.now()); } }); if(Object.keys(upJ).length) Store.update(`rooms/${R}/ja`, upJ).catch(()=>{});
       if(!needG) return;
       if(GSD){   // 登録済みグループ：自動で割り付け。未登録の学生は教員が割り付ける
         const upR={};
@@ -2532,7 +2566,7 @@ async function Teacher(){
       const {absent, late}=attend();
       htmlModal('出欠の状況', `<div class="mnote">参加クラス：${CLS.map(esc).join('・')||'（選択なし）'} ・ 名簿 ${ROS.length}人</div>
         <div class="fnh" style="margin-top:6px">欠席（未参加） ${absent.length}人</div><div class="attl">${absent.map(r=>`<span>${esc(r.name||r.sid)}<small>${esc(r.cls)} ${esc(r.sid)}</small></span>`).join('')||'<span class="mut">なし</span>'}</div>
-        <div class="fnh" style="margin-top:10px;color:#c2410c">遅刻（第1問の開始から1分より後に参加） ${late.length}人</div><div class="attl">${late.map(x=>`<span>${esc(x.n)}<small>${esc(x.sid)} ・ ${fmtT(x.at)}（${x.min}分後）</small></span>`).join('')||'<span class="mut">なし</span>'}</div>`, '閉じる')
+        <div class="fnh" style="margin-top:10px;color:#c2410c">遅刻（講義の開始から10分以上後に参加） ${late.length}人</div><div class="attl">${late.map(x=>`<span>${esc(x.n)}<small>${esc(x.sid)} ・ ${fmtT(x.at)}（${x.min}分後）</small></span>`).join('')||'<span class="mut">なし</span>'}</div>`, '閉じる')
         .then(r=>r&&r.close());
     }
     function watchAns(){ if(st.qi<0||st.qi===ansQi) return; ansQi=st.qi; if(ansSub) ansSub(); ansSub=Store.on(`rooms/${R}/ans/${st.qi}`, v=>{ ans=v||{}; render(true); }); }
@@ -2713,7 +2747,6 @@ async function Teacher(){
     async function startQ(qi){
       const q=QS[qi], m=modeOf(q), pub={text:q.text, img:q.img||'', opts:optsOf(q), need:q.ans.length, pt:ptOf(q), mode:m};
       const first=m==='g'?'group':'indiv', lim=m==='g'?q.tg:q.ti, s=Store.now()+3600, e=s+lim*1000;
-      if(!Q1){ Q1=s; meta.q1=s; Store.set(`rooms/${R}/meta/q1`, s).catch(()=>{}); }
       await Store.update(`rooms/${R}`, {[`q/${qi}`]:pub, st:{phase:first, qi, startAt:s, endAt:e, limit:lim, total:QS.length, needG, mode:m, cd:true}, [`tm/${qi}/${m==='g'?'ge':'ie'}`]:e, [`tm/${qi}/${m==='g'?'gs':'is'}`]:s, [`tm/${qi}/${m==='g'?'gl':'il'}`]:lim});
     }
     async function revealNow(){
@@ -2750,6 +2783,7 @@ async function Teacher(){
         else if(st.phase==='reveal') await Store.update(`rooms/${R}/st`, {phase:'rank'});
         else if(st.phase==='rank'){ if(st.qi+1<QS.length) await startQ(st.qi+1); else { await Store.update(`rooms/${R}/st`, {phase:'final'});
           if(meta.runId){ await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {fin:true, paused:false});
+            attEnd();
             try{ await writeGrades(INFO, QS, res, true); await publishReview(meta.runId, meta.title, INFO.at, meta.setId, QS); }catch(e){ toast('成績の記録に失敗しました：'+authMsg(e)); } } } }
       }catch(e){ toast('エラー：'+(e.message||e)); }
       busy=false; next.disabled=false;
@@ -2861,7 +2895,7 @@ async function Teacher(){
       const nq=Object.keys(res).filter(k=>res[k]).length;
       if(ask && !confirm(`授業を中断します。\n答え合わせが済んだ ${nq} 問までの成績を保存し、次回はエディタの「続きから再開」で第${nq+1}問から始められます。`)) return;
       busy=true;
-      try{ const up={st:{phase:'paused', qi:-1, total:QS.length, needG, done:nq, endLec:!!endLec}};
+      try{ attEnd(); const up={st:{phase:'paused', qi:-1, total:QS.length, needG, done:nq, endLec:!!endLec}};
         if(answering()){ up[`ans/${st.qi}`]=null; up[`tm/${st.qi}`]=null; up[`q/${st.qi}`]=null; }
         await Store.update(`rooms/${R}`, up);
         if(meta.runId){ await Store.update(`${BANK}/runlog/${meta.setId}/${meta.runId}`, {paused:true, next:nq, pausedAt:Date.now()});
@@ -2883,8 +2917,18 @@ async function Teacher(){
 
 
   /* ---------------- 共通ナビ ---------------- */
-  function navSeg(cur){ return `<nav class="navseg"><button data-nav="edit" class="${cur==='edit'?'on':''}">📝 問題エディタ</button><button data-nav="grp" class="${cur==='grp'?'on':''}">👥 グループ登録</button><button data-nav="gb" class="${cur==='gb'?'on':''}">📒 成績管理</button></nav>`; }
-  function bindNav(){ app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ if(b.classList.contains('on')&&b.dataset.nav!=='grp') return; const n=b.dataset.nav; n==='gb'?gradebook('grades'):n==='grp'?groupsHome():editor(); }); }
+  // 教員の全画面共通：上部のメニュー（問題エディタ・グループ登録・名簿管理・成績管理・出席管理）
+  const NAVS=[['edit','📝 問題エディタ'],['grp','👥 グループ登録'],['ros','👤 名簿管理'],['gb','📒 成績管理'],['att','🗓 出席管理']];
+  function navSeg(cur){ return `<nav class="navseg">${NAVS.map(([k,t])=>`<button data-nav="${k}" class="${cur===k?'on':''}">${t}</button>`).join('')}</nav>`; }
+  function topHead(cur, extra){ return `<header class="gbh topnav"><div class="logo">みんなで<b>クイズ</b>${Store.fb?'':'<span class="demo">デモ</span>'}</div>${navSeg(cur)}<span class="gbsep"></span>${extra||''}
+      <span class="acct"><button id="pwc" title="パスワード変更">🔑</button><button id="lgo" title="ログアウト">🚪 ログアウト</button></span></header>`; }
+  function bindNav(){
+    app.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ const n=b.dataset.nav; grpStop();
+      ({edit:editor, grp:groupsHome, ros:()=>gradebook('roster'), gb:()=>gradebook(gbTab==='roster'?'grades':gbTab), att:attendance})[n](); });
+    const pw=$('#pwc'); if(pw) pw.onclick=()=>modalLoop('パスワード変更', [{label:'現在のパスワード',type:'password'},{label:'新しいパスワード（6文字以上）',type:'password'},{label:'新しいパスワード（確認）',type:'password'}], '変更する', '',
+      async v=>{ if(v[1].length<6) throw 'パスワードは6文字以上にしてください'; if(v[1]!==v[2]) throw '確認用のパスワードが一致しません'; await Auth.changePw(v[0], v[1]); toast('パスワードを変更しました'); });
+    const lg=$('#lgo'); if(lg) lg.onclick=async()=>{ try{ sessionStorage.removeItem('quiz_teacher'); }catch(e){} await Auth.signOut(); location.href=BASE_URL; };
+  }
 
   /* ---------------- グループ登録（科目ごと・最大2クラス） ---------------- */
   // banks/{KEY}/gsets/{id} = {subj, classes, R(編成用ルーム), done, teams:{t:{name,c}}, of:{学籍キー:t}}
@@ -2915,7 +2959,7 @@ async function Teacher(){
   }
   async function groupsHome(){
     grpStop(); document.body.classList.remove('playing'); SND.stopBgm();
-    app.innerHTML=`<div class="gb"><header class="gbh"><div class="logo">みんなで<b>クイズ</b></div>${navSeg('grp')}<span class="gbsep"></span></header>
+    app.innerHTML=`<div class="gb">${topHead('grp')}
       <main class="gbm" id="gbm"><div class="hint" style="padding:30px">読み込み中…</div></main></div>`;
     bindNav();
     const m=$('#gbm');
@@ -2967,7 +3011,7 @@ async function Teacher(){
     }
     const ros=(await rosterAll()).filter(r=>(G.classes||[]).includes(r.cls)).sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'ja',{numeric:true})||String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
     let pl={}, gr={}, pub=(await Store.get(`pub/${KEY}/form/${id}`).catch(()=>null))||{};
-    app.innerHTML=`<div class="gb"><header class="gbh"><div class="logo">みんなで<b>クイズ</b></div>${navSeg('grp')}<span class="gbsep"></span></header>
+    app.innerHTML=`<div class="gb">${topHead('grp')}
       <main class="gbm fs" id="gbm"></main></div>`;
     bindNav();
     const m=$('#gbm');
@@ -3017,7 +3061,7 @@ async function Teacher(){
     runlog=(await Store.get(`${BANK}/runlog`))||{};
     const done=(await Store.get(`${BANK}/gsync`))||{};
     for(const setId of Object.keys(runlog)){ for(const rid of Object.keys(runlog[setId]||{})){
-      const r=runlog[setId][rid]; if(done[rid] || !r || !r.done) continue;
+      const r=runlog[setId][rid]; if(done[rid] || !r || !r.done || r.reh) continue;
       const rr=await Store.get(`${BANK}/runres/${rid}`); if(!rr||!rr.res) continue;
       const qs=rr.full||rr.qs||[];
       await writeGrades({title:r.title, setId, runId:rid, at:r.at, cls:r.cls, total:r.total}, qs, rr.res, !!r.fin);
@@ -3027,17 +3071,65 @@ async function Teacher(){
   }
   // 復習用に公開：授業で答え合わせが済んだ問題だけ（done＝済んだ問題番号。省略時は全問）
   async function publishReview(runId, title, at, setId, qs, done){
+    if(Object.values(runlog||{}).some(x=>x&&x[runId]&&x[runId].reh) || REH_RUNS.has(runId)) return;   // リハーサルは復習に出さない
     const cur=(sets[setId]||{}).qs||[], ok=done?new Set(done.map(Number)):null;
     const list=qs.map((q,i)=>({q,i})).filter(x=>!ok||ok.has(x.i));
     if(!list.length) return;
     await Store.set(`pub/${KEY}/rev/${runId}`, {title, at, setId, total:qs.length, part:!!ok&&list.length<qs.length, qs:list.map(({q,i})=>{ const m=cur.find(c=>c.text===q.text)||{};
       return {qi:i, text:q.text||'', img:q.img||m.img||'', opts:q.opts||[], ans:q.ans||[], exp:q.exp||m.exp||'', pt:q.pt||10, kind:q.kind||kindOf(q)}; })});
   }
+  /* ---------------- 出席管理 ---------------- */
+  // banks/{KEY}/att/{id} = {subj, date, period, start, end, title, rows:{学籍キー:{sid,name,cls,st:'出席'|'遅刻'|'欠席', ja}}}
+  let attSubj='';
+  const ATT_WARN=3, ATT_OUT=5;   // 欠席3回で警告、5回で受験資格なし
+  const WD='日月火水木金土';
+  async function attendance(){
+    grpStop(); document.body.classList.remove('playing'); SND.stopBgm();
+    app.innerHTML=`<div class="gb">${topHead('att')}<main class="gbm" id="gbm"><div class="hint" style="padding:30px">読み込み中…</div></main></div>`;
+    bindNav();
+    const m=$('#gbm'); let A;
+    try{ A=(await Store.get(`${BANK}/att`))||{}; }catch(e){ m.innerHTML=`<div class="hint" style="padding:30px">読み込めませんでした：${esc(authMsg(e))}</div>`; return; }
+    const ids=Object.keys(A).filter(id=>A[id]&&A[id].start).sort((a,b)=>A[a].start-A[b].start);
+    const subjs=[...new Set(ids.map(id=>A[id].subj||'（科目なし）'))];
+    if(!subjs.includes(attSubj)) attSubj=subjs[subjs.length-1]||'';
+    if(!ids.length){ m.innerHTML=`<div class="hint" style="padding:30px">まだ出席の記録がありません。<br>問題エディタで授業を始めるときに「講義として実施」を選ぶと、登録グループのメンバーの出席・欠席・遅刻を記録します。</div>`; return; }
+    const ss=ids.filter(id=>(A[id].subj||'（科目なし）')===attSubj);
+    const studs={}; ss.forEach(id=>Object.entries(A[id].rows||{}).forEach(([k,r])=>{ studs[k]=studs[k]||{k, sid:r.sid, name:r.name, cls:r.cls}; if(r.name) studs[k].name=r.name; }));
+    const list=Object.values(studs).sort((a,b)=>String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
+    const cnt=k=>{ const c={出席:0,遅刻:0,欠席:0}; ss.forEach(id=>{ const r=(A[id].rows||{})[k]; if(r) c[r.st]=(c[r.st]||0)+1; }); return c; };
+    const dh=id=>{ const a=A[id], d=new Date(a.start); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})<br>${a.period?a.period+'限':'時間外'}`; };
+    const mark={出席:'<span class="am o">○</span>',遅刻:'<span class="am l">遅</span>',欠席:'<span class="am x">欠</span>'};
+    const nWarn=list.filter(x=>{ const c=cnt(x.k).欠席; return c>=ATT_WARN; }).length;
+    m.innerHTML=`<div class="gbbar"><span class="fsubj">🗓 出席管理</span>
+        <div class="clschips" style="margin:0">${subjs.map(x=>`<button data-s="${esc(x)}" class="${x===attSubj?'on':''}">${esc(x)}</button>`).join('')}</div>
+        <span class="gbsep"></span><span class="gbinfo">授業 <b>${ss.length}</b>回 ・ 学生 <b>${list.length}</b>人 ・ <span class="${nWarn?'bad':''}">欠席3回以上 <b>${nWarn}</b>人</span></span><button id="acsv">⬇ CSV</button></div>
+      <div class="gbwrap"><table class="gbtab attt"><thead><tr><th>学籍番号</th><th>氏名</th><th>クラス</th><th>出席</th><th>遅刻</th><th>欠席</th><th>判定</th>
+        ${ss.map(id=>`<th class="ac" title="${esc(A[id].title||'')}&#10;${fmtT(A[id].start)}－${A[id].end?fmtT(A[id].end):'（終了時刻なし）'}">${dh(id)}<button class="adel" data-d="${id}" title="この授業の出席記録を削除">×</button></th>`).join('')}</tr></thead><tbody>
+      ${list.map(x=>{ const c=cnt(x.k), j=c.欠席>=ATT_OUT?'<span class="jd out">受験資格なし</span>':c.欠席>=ATT_WARN?'<span class="jd warn">⚠ 警告</span>':'';
+        return `<tr class="${c.欠席>=ATT_OUT?'rout':c.欠席>=ATT_WARN?'rwarn':''}"><td>${esc(x.sid)}</td><td>${esc(x.name)}</td><td>${esc(x.cls||'')}</td><td class="n">${c.出席}</td><td class="n">${c.遅刻}</td><td class="n"><b>${c.欠席}</b></td><td>${j}</td>
+          ${ss.map(id=>{ const r=(A[id].rows||{})[x.k]; return `<td class="ac" ${r?`data-c="${id}" data-k="${x.k}" title="${r.ja?'参加 '+fmtT(r.ja):''}${r.man?'（手で変更）':''}"`:''}>${r?mark[r.st]||'':'<span class="mut">－</span>'}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
+      <div class="gbnote">○出席　遅＝遅刻（講義の開始から10分以上後に参加）　欠＝欠席。欠席${ATT_WARN}回で「⚠ 警告」、${ATT_OUT}回で「受験資格なし」と表示します。記号を押すと 出席→遅刻→欠席 の順に変更できます（公欠などの手直し用）。日付の見出しにマウスを載せると講義の開始・終了時刻が出ます。</div>
+      <div class="side-h" style="color:var(--sub);margin-top:16px">授業の記録</div>
+      <div class="gbwrap"><table class="gbtab"><thead><tr><th>日付</th><th>講義時間</th><th>開始－終了</th><th>クイズ</th><th>出席</th><th>遅刻</th><th>欠席</th></tr></thead><tbody>
+        ${ss.slice().reverse().map(id=>{ const a=A[id], rs=Object.values(a.rows||{}), n=t=>rs.filter(r=>r.st===t).length; const d=new Date(a.start);
+          return `<tr><td>${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})</td><td>${esc(periodTxt(a.period))}</td><td>${fmtT(a.start)}－${a.end?fmtT(a.end):'—'}</td><td>${esc(a.title||'')}</td><td class="n">${n('出席')}</td><td class="n">${n('遅刻')}</td><td class="n">${n('欠席')}</td></tr>`; }).join('')}</tbody></table></div>`;
+    m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ attSubj=b.dataset.s; attendance(); });
+    m.querySelectorAll('td[data-c]').forEach(td=>td.onclick=async()=>{ const id=td.dataset.c, k=td.dataset.k, r=A[id].rows[k], nx={出席:'遅刻',遅刻:'欠席',欠席:'出席'}[r.st]||'出席';
+      await Store.update(`${BANK}/att/${id}/rows/${k}`, {st:nx, man:true}); toast(`${r.name||r.sid}：${nx} に変更しました`); attendance(); });
+    m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const a=A[b.dataset.d]; if(!confirm(`${ymd(a.start)} ${periodTxt(a.period)}「${a.title||''}」の出席記録を削除しますか？`)) return;
+      await Store.set(`${BANK}/att/${b.dataset.d}`, null); toast('削除しました'); attendance(); });
+    $('#acsv').onclick=()=>{ const head=['学籍番号','氏名','クラス','出席','遅刻','欠席','判定',...ss.map(id=>`${ymd(A[id].start)} ${A[id].period?A[id].period+'限':'時間外'}`)];
+      const rows=list.map(x=>{ const c=cnt(x.k); return [x.sid,x.name,x.cls||'',c.出席,c.遅刻,c.欠席,c.欠席>=ATT_OUT?'受験資格なし':c.欠席>=ATT_WARN?'警告':'',...ss.map(id=>((A[id].rows||{})[x.k]||{}).st||'')]; });
+      const info=ss.map(id=>[`${ymd(A[id].start)} ${periodTxt(A[id].period)}`, `${fmtT(A[id].start)}－${A[id].end?fmtT(A[id].end):''}`, A[id].title||'']);
+      download(`出席_${attSubj}_${ymd(Date.now())}.csv`, '\ufeff'+toCSV([[`科目：${attSubj}`],head,...rows,[],['授業','開始－終了','クイズ'],...info]), 'text/csv;charset=utf-8'); };
+  }
+
   async function gradebook(tab){
     if(tab) gbTab=tab; if(gbTab==='teams') gbTab='grades'; grpStop();
     document.body.classList.remove('playing'); SND.stopBgm();
-    app.innerHTML=`<div class="gb"><header class="gbh"><div class="logo">みんなで<b>クイズ</b></div>${navSeg('gb')}<span class="gbsep"></span>
-      <nav class="gbtabs">${[['grades','📊 成績一覧'],['roster','👤 名簿・クラス'],['reviews','📘 復習記録']].map(([k,t])=>`<button data-t="${k}" class="${gbTab===k?'on':''}">${t}</button>`).join('')}</nav></header>
+    const isRos=gbTab==='roster';
+    app.innerHTML=`<div class="gb">${topHead(isRos?'ros':'gb')}
+      ${isRos?'':`<nav class="gbtabs subtabs">${[['grades','📊 成績一覧'],['reviews','📘 復習記録']].map(([k,t])=>`<button data-t="${k}" class="${gbTab===k?'on':''}">${t}</button>`).join('')}</nav>`}
       <main class="gbm" id="gbm"><div class="hint" style="padding:30px">読み込み中…</div></main></div>`;
     bindNav();
     app.querySelectorAll('.gbtabs button').forEach(b=>b.onclick=()=>gradebook(b.dataset.t));
