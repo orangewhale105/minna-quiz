@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>みんなでクイズ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<!-- 高速化：Firebaseの3ファイルを同時に先読み（実行は順番どおり）。フォントは表示を止めずに読み込む -->
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg1:#150e38;--bg2:#3a2690;--ink:#1d1840;--sub:#6b6790;--line:#e3e0f3;
@@ -30,24 +36,20 @@ input,textarea{font-family:inherit}
 @keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 @keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 @keyframes redpulse{0%,100%{background:#f43f5e33}50%{background:#f43f5e66}}
-
 /* 背景で漂う図形（回答中） */
 .bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:0;transition:opacity .8s}
 body.playing .bgfx{opacity:1}
 .bgfx span{position:absolute;bottom:0;font-size:40px;opacity:.10;animation:drift linear infinite}
 #app{position:relative;z-index:1}
-
 .net{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:99px;font-size:13px;z-index:50}
 .toast{position:fixed;left:50%;bottom:14vh;transform:translateX(-50%);background:#000d;padding:12px 22px;border-radius:14px;font-weight:700;z-index:60;animation:pop .3s}
 .demo{background:#ff8a3d;color:#3a1500;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;margin-left:8px;vertical-align:middle}
 .logo{font-weight:800;letter-spacing:.04em}
 .logo b{color:var(--gold)}
-
 /* ---- カウントダウン ---- */
 .cd{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:40;background:#150e38cc;pointer-events:none}
 .cd b{font-size:min(40vw,40vh);font-weight:800;color:var(--gold);text-shadow:0 10px 40px #0008;animation:zoomout 1s both}
 .cd b.go{color:#8ff0b0;font-size:min(24vw,26vh)}
-
 /* ---- 時間ゲージ ---- */
 .gauge{position:relative;height:22px;background:#ffffff1f;border-radius:99px;margin:10px 0 14px}
 .gauge .gf{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:hsl(130,70%,50%);transition:width .2s linear}
@@ -58,7 +60,6 @@ body.playing .bgfx{opacity:1}
 .gauge.late{animation:redpulse 1.2s infinite}
 .gauge.late .rn{display:none}
 .lateban{background:var(--ng);color:#fff;border-radius:14px;padding:8px 14px;font-weight:800;text-align:center;margin-bottom:10px;animation:pop .4s}
-
 /* ================= 学生 ================= */
 .s-wrap{max-width:540px;margin:0 auto;padding:12px 14px 50px}
 .s-logo{text-align:center;font-size:26px;margin:18px 0 10px}
@@ -147,15 +148,6 @@ body.playing .bgfx{opacity:1}
 .rkcards{display:grid;gap:10px;margin:6px 0 10px}.rkcards .sc{padding:12px 8px}.rkcards .sc .v{font-size:34px}.rkcards .rank b{font-size:26px}
 .srtitle{text-align:center;font-size:21px;font-weight:800;margin:14px 0 10px;animation:pop .5s}
 .srlist{display:flex;flex-direction:column;gap:7px}
-.srow{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:10px 12px;font-weight:800;animation:rise .45s both}
-.srow .rk{width:34px;text-align:center;font-size:20px}
-.srow .nm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.srow .nm i{flex:0 0 12px;height:12px;border-radius:50%}
-.srow .nm em{font-style:normal;font-size:11px;background:var(--gold);color:#3a2600;border-radius:99px;padding:2px 7px;margin-left:4px}
-.srow .pt{font-variant-numeric:tabular-nums;font-size:18px}.srow .pt small{font-size:11px;opacity:.7;margin-left:2px}
-.srow .mv{width:38px;text-align:right;font-size:13px;margin:0}
-.srow.t1{background:linear-gradient(90deg,#ffc83d55,#ffffff14)}.srow.t2{background:linear-gradient(90deg,#cfd6e655,#ffffff14)}.srow.t3{background:linear-gradient(90deg,#e39a6255,#ffffff14)}
-.srow.me{outline:3px solid var(--gold)}
 .srgap{text-align:center;opacity:.6;line-height:1}
 .rvh{font-size:18px;font-weight:800;margin:26px 0 10px;text-align:left}
 .rvq{background:#fff;color:var(--ink);border-radius:18px;padding:14px 15px;margin-bottom:12px;text-align:left}
@@ -179,7 +171,6 @@ body.playing .bgfx{opacity:1}
 .modal .row{display:flex;gap:10px;margin-top:4px}
 .modal .row button{flex:1}
 .modal .sub{width:100%;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:800;background:#ecebf5;color:var(--ink)}
-
 /* ================= 教員：エディタ ================= */
 .ed{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 58px)}
 .ed aside{background:#0f0a2bcc;padding:18px 14px;border-right:1px solid #ffffff1a}
@@ -194,7 +185,6 @@ body.playing .bgfx{opacity:1}
 .histbtn:hover,.histbtn.on{background:#ffc83d33;color:var(--gold)}
 .histbtn.none{opacity:.45}
 .hist h2{margin:0 0 12px;font-size:22px}
-.hist .back{background:#ffffff1a;border:0;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;margin-bottom:14px}
 .hcard{background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .hrun{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hrun .dt{font-weight:800;font-size:17px;min-width:150px}
@@ -263,7 +253,6 @@ body.playing .bgfx{opacity:1}
 .qhint{font-size:12px;color:var(--sub);margin-top:6px}
 .qc .qe{width:100%;min-height:52px;margin-top:10px;font-size:15px;line-height:1.5;padding:8px 12px;border:2px solid #f3e2b0;background:#fffbe9;border-radius:12px;resize:vertical;color:var(--ink)}
 .qc .qe:focus{outline:none;border-color:var(--gold)}
-.startbar{position:fixed;left:260px;right:0;bottom:0;padding:12px 28px;background:#170f3d;border-top:1px solid #ffffff22;box-shadow:0 -10px 30px #0006;display:flex;align-items:center;gap:14px;z-index:5}
 .runsel{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;flex-wrap:wrap}
 .runsel button{background:#ffffff14;border:2px solid transparent;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:800}
 .runsel button.on{background:#ffc83d33;border-color:var(--gold);color:var(--gold)}
@@ -271,11 +260,7 @@ body.playing .bgfx{opacity:1}
 .qc.md-i .tgw,.qc.md-g .tiw{display:none}
 .lecfixed .ptsel.md{opacity:.35;pointer-events:none}
 .lecfixed .mdlbl::after{content:'（実施形式で一括指定中）';font-weight:500}
-.startbar .err{color:#ffb0bf;font-weight:700;font-size:14px;flex:1}
 .startbtn{margin-left:auto;border:0;border-radius:18px;padding:16px 34px;font-size:22px;font-weight:800;color:#3a2600;background:var(--gold);box-shadow:0 6px 0 #c9921a}
-.resume{background:#2a9d6333;border:2px solid var(--D);border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;font-weight:700}
-.resume button{margin-left:auto;background:var(--D);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:800}
-
 /* ================= 教員：講義（プロジェクター） ================= */
 .t{display:grid;grid-template-rows:auto 1fr auto;height:100vh;padding:1.6vh 2.4vw;position:relative;z-index:1}
 .th{display:flex;align-items:center;gap:1.4vw}
@@ -291,7 +276,6 @@ body.playing .bgfx{opacity:1}
 .nextbtn.pulse{animation:pulse 1.1s infinite}
 .nextbtn.wait{background:#6f68a0;color:#e6e2ff;box-shadow:0 6px 0 #4b4580;animation:none}
 .nextbtn:disabled{opacity:.6}
-
 .lobby{flex:1;display:flex;align-items:center;gap:4vw;padding:0 2vw}
 .qrbox{background:#fff;padding:1.6vh;border-radius:24px;box-shadow:0 10px 40px #0006;text-align:center;color:var(--ink)}
 .qrbox img{display:block;width:34vh;height:34vh;image-rendering:pixelated}
@@ -310,7 +294,6 @@ body.playing .bgfx{opacity:1}
 .gcard .ms{display:flex;flex-wrap:wrap;gap:.4vw}
 .av{display:inline-flex;flex-direction:column;align-items:center;font-size:clamp(20px,2.2vw,38px);line-height:1;animation:pop .45s}
 .av small{font-size:clamp(9px,.75vw,13px);font-weight:700;max-width:5vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
-
 .qhead{display:flex;align-items:center;gap:1.2vw;margin:.6vh 0}
 .qno{font-size:clamp(26px,2.8vw,50px);font-weight:800}
 .qno small{font-size:.5em;opacity:.7}
@@ -343,32 +326,16 @@ body.playing .bgfx{opacity:1}
 .gcard.done .st{color:#8ff0b0}
 .live .gcard.mm{opacity:1;box-shadow:0 0 0 3px var(--ng)}
 .gcard.mm .st{color:#ffb0bf}
-
-.ropts{display:flex;flex-direction:column;gap:1vh;margin-top:1.2vh;perspective:800px;flex:0 1 auto;min-height:0;overflow:hidden}
 .ro{display:grid;grid-template-columns:7vw 1fr 34vw 5vw;align-items:center;gap:1vw;background:#ffffff12;border-radius:16px;padding:.9vh 1vw;animation:rise .4s both;transition:opacity .4s,background .4s}
 .ro.cor{background:#22c55e33;outline:3px solid var(--ok);animation:flip .6s}
 .ro.wr{opacity:.5}
-.rtile{border-radius:12px;text-align:center;font-weight:800;padding:.8vh 0;font-size:clamp(18px,1.7vw,30px)}
 .rt{font-weight:700;font-size:clamp(16px,1.5vw,28px)}
-.bars{display:flex;flex-direction:column;gap:.5vh}
 .bar{position:relative;height:2.8vh;background:#ffffff1a;border-radius:8px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:8px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .bar.i i{background:#9fb4ff}.bar.g i{background:var(--gold)}
 .bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:800;font-size:clamp(12px,1.1vw,19px);text-shadow:0 1px 3px #000a}
-.cmark{font-size:5vh;color:var(--ok);text-align:center}
 .rates{display:flex;gap:1.6vw;margin-top:auto;padding-top:1.2vh;flex-wrap:wrap}
-.revbot{display:flex;gap:1.2vw;margin-top:1.2vh;flex:0 0 auto;max-height:38vh;min-height:0}
-.tans{flex:0 0 auto;max-width:40%;background:#14532d;border:3px solid var(--ok);border-radius:18px;padding:1.2vh 1.6vw;opacity:0;overflow:auto}
-.tans.show{opacity:1;animation:pop .5s}
-.tans .h{font-size:clamp(14px,1.2vw,22px);font-weight:800;color:#8ff0b0}
-.tans .cs{display:flex;gap:.6vw;flex-wrap:wrap;margin:.6vh 0}
-.tans .cs span{border-radius:12px;padding:.5vh 1vw;font-weight:800;font-size:clamp(20px,2.1vw,40px)}
-.tans .tx{font-weight:800;font-size:clamp(16px,1.6vw,30px);line-height:1.4}
-.texp{flex:1 1 auto;background:#fffbe9;color:var(--ink);border-radius:18px;padding:1.4vh 1.6vw;border-left:8px solid var(--gold);font-size:clamp(16px,1.55vw,30px);line-height:1.55;white-space:pre-wrap;overflow:auto;min-height:0;opacity:0}
-.texp.show{animation:rise .6s both}
-.texp b{color:#7a5200;margin-right:.6em}
 .tm.hasexp .ro{padding:.5vh 1vw}
-.tm.hasexp .ropts{gap:.6vh}
 .tm.hasexp .bar{height:2.2vh}
 .rv2{flex:1;display:flex;flex-direction:column;gap:1.6vh;min-height:0;margin-top:1.6vh}
 .rvans{background:#fff;color:var(--ink);border-radius:24px;padding:2vh 2.4vw;display:flex;align-items:center;flex-wrap:wrap;gap:1vh 2vw;opacity:0;flex:0 0 auto;box-shadow:0 0 0 5px var(--ok)}
@@ -386,12 +353,9 @@ body.playing .bgfx{opacity:1}
 .rvdist span{display:flex;align-items:center;gap:.5vw;background:#ffffff14;border-radius:12px;padding:.6vh .9vw;font-weight:800;font-size:clamp(13px,1.15vw,20px);opacity:.75}
 .rvdist span.c{opacity:1;outline:3px solid var(--ok)}
 .rvdist i{font-style:normal;border-radius:8px;padding:.2vh .6vw}
-.nextbtn.stopbtn{margin-left:auto;background:#ffe1e1;color:#9f1239;box-shadow:0 6px 0 #e5a3ad}.nextbtn.stopbtn+.nextbtn{margin-left:1vw}
 .nextbtn.backbtn{margin-left:0;background:#e2dcff;color:#2a2160;box-shadow:0 6px 0 #9d93d6}
-
 .rates div{background:#ffffff14;border-radius:16px;padding:1vh 1.4vw;font-size:clamp(16px,1.5vw,28px);font-weight:700}
 .rates b{color:var(--gold);font-size:1.4em}
-
 .ptitle{text-align:center;font-size:clamp(26px,2.8vw,50px);font-weight:800;margin:.6vh 0 1.4vh}
 .rlist{position:relative;flex:1;margin:0 4vw}
 /* --- UI見直し：共通 --- */
@@ -405,13 +369,10 @@ body.playing .bgfx{opacity:1}
 .side-sm button,.side-sm label{font-size:13px;padding:9px 4px;white-space:nowrap}
 .side-sm button.danger{background:#f43f5e2e;color:#ffd0d9}
 .side-note{font-size:12px;opacity:.65;margin-top:6px;line-height:1.5}
-.side-acc{display:flex;gap:6px;margin-top:22px;padding-top:12px;border-top:1px solid #ffffff1f}
-.side-acc button{flex:1;background:transparent;border:1px solid #ffffff2e;color:#d9d4ff;border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700}
-.side-acc button:hover{background:#ffffff14;color:#fff}
 .histbtn{font-size:13px}.histbtn small{font-size:11px}
 .gbh .logo{font-size:20px;margin-right:4px}.gbh .navseg{margin:0;flex-direction:row;width:auto;flex-wrap:wrap}.gbh .navseg button{text-align:center;padding:8px 12px}
 .topnav{position:sticky;top:0;z-index:20}.topnav .acct{display:flex;gap:6px}.topnav .acct button{border:1px solid #ffffff33;background:transparent;color:#d9d4ff;border-radius:9px;padding:7px 10px;font-weight:700}.topnav .acct button:hover{background:#ffffff1f;color:#fff}
-.gbtabs.subtabs{display:flex;gap:6px;padding:10px 18px 0;margin:0;background:transparent}.gbtabs.subtabs button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:800}.gbtabs.subtabs button.on{background:#3a2690;color:#fff;border-color:#3a2690}.gbsep{flex:1}
+.gbsep{flex:1}
 .gb .gbtab{min-width:0}
 .qd{display:inline-block;margin:1px 3px 1px 0;padding:1px 5px;border-radius:6px;font-size:12px;white-space:nowrap}.qd.o{background:#dcfce7}.qd.x{background:#fee2e2}.qd small{opacity:.6;margin-left:2px}.qdc{min-width:180px}
 .tgrp{display:flex;align-items:center;gap:6px;padding:4px;border-radius:14px;background:#ffffff0d}
@@ -420,8 +381,6 @@ body.playing .bgfx{opacity:1}
 .csvg{display:inline-flex;align-items:center;gap:4px;background:#f6f5fc;border-radius:10px;padding:2px 4px;color:var(--sub)}
 .csvg button{padding:5px 9px!important}
 .hrun .meta{font-size:14px}
-.mvpt{margin-bottom:.6vh}.mvpl{display:flex;justify-content:center;gap:1.2vw;flex-wrap:wrap}
-.mvpl span{background:#ffffff14;border-radius:12px;padding:.4vh 1vw;white-space:nowrap}.mvpl small{opacity:.75;font-size:.75em}
 .who{display:flex;align-items:center;gap:10px;background:#f1effa;border-radius:12px;padding:10px 12px;margin-bottom:14px}
 .who>span{font-size:22px}.who b{display:block;font-size:17px}.who small{color:var(--sub);font-size:12px}
 .minibtn{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;min-height:38px}
@@ -431,7 +390,6 @@ body.playing .bgfx{opacity:1}
 .as1{display:flex;align-items:center;gap:8px;font-size:16px}.as1 b{flex:1}.as2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:4px;color:var(--sub)}.as2 b{color:var(--ink);font-size:16px}.as2 .cv b{color:#b91c1c}.as2 small{font-size:11px}
 .as3{margin-top:6px;font-size:13px;font-weight:700;color:#9a3412;background:#fff7ed;border-radius:8px;padding:6px 8px}.attS.out .as3{color:#fff;background:#dc2626}
 .ptop{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.ptop>span:empty{flex:1}
-.lgin{text-align:center;margin-top:12px;font-size:14px;opacity:.9}.lgin .minibtn{margin-left:6px;padding:5px 10px;min-height:0}
 .rvttl{font-weight:800;opacity:.85;margin:2px 0 8px;font-size:14px}
 /* ログイン・成績・復習 */
 .mnote{font-size:13px;color:var(--sub);line-height:1.55;margin:-6px 0 12px}
@@ -442,8 +400,6 @@ body.playing .bgfx{opacity:1}
 .homebtn.sec2{background:#7c6cf0;color:#fff;box-shadow:0 5px 0 #4b3bc0}
 .homesub{display:flex;justify-content:center;gap:10px;margin-top:22px}
 .big.sec{background:#ffffff1f;color:#fff;box-shadow:none;border:2px solid #ffffff40;margin-top:12px}
-.phead{display:flex;align-items:center;gap:10px;margin:8px 0 12px}.phead>div{flex:1}.phead b{font-size:18px;display:block}.phead small{opacity:.7}.phead .link{margin:0}
-.ptabs{display:flex;gap:8px;margin-bottom:12px}.ptabs button{flex:1;border:0;border-radius:12px;padding:10px;font-weight:800;font-size:15px;background:#ffffff1a;color:#fff}.ptabs button.on{background:var(--gold);color:#3a2600}
 .avgbox{background:linear-gradient(135deg,#ffc83d,#ffb02e);color:#3a2600;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-weight:700}
 .av2{display:flex;gap:18px;margin:4px 0 8px}.av2 b{font-size:26px;margin:0 2px 0 6px}
 .avbtn{display:flex;gap:8px}.avbtn button{border:0;border-radius:10px;padding:6px 10px;font-weight:700;background:#ffffff99;color:#3a2600;font-size:13px}
@@ -454,12 +410,8 @@ body.playing .bgfx{opacity:1}
 .tagp{display:inline-block;background:#f43f5e;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
 .lgrow{display:flex;gap:8px;font-size:13px;padding:6px 2px;border-bottom:1px solid #ffffff1a}.lgrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rvgo{border:0;border-radius:12px;padding:10px 14px;font-weight:800;background:var(--gold);color:#3a2600;white-space:nowrap}
-.side-btn.gbbtn{background:linear-gradient(135deg,#ffc83d,#ffb02e);color:#3a2600}
-.startbtn.resbtn{background:#e2dcff;color:#2a2160;box-shadow:0 6px 0 #9d93d6;margin-right:10px}
 .gb{min-height:100vh;background:#f4f3fb;color:var(--ink)}
 .gbh{position:sticky;top:0;z-index:5;background:#1e1452;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
-.gbt{font-size:20px;font-weight:800}.gbback{border:0;border-radius:10px;padding:8px 12px;font-weight:700;background:#ffffff1f;color:#fff}
-.gbtabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}.gbtabs button{border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:#ffffff14;color:#fff;font-size:14px}.gbtabs button.on{background:var(--gold);color:#3a2600}
 .gbm{padding:16px 18px 60px}
 .gbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .gbbar button,.btnlike{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;background:#fff;color:var(--ink);font-size:14px;cursor:pointer}
@@ -497,10 +449,17 @@ body.playing .bgfx{opacity:1}
 .lpsel{width:100%;max-width:560px;border:2px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;font-weight:700;background:#fff}
 .lpgo{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.lpgo .startbtn:disabled{opacity:.4;cursor:not-allowed}
 .lpgo .startbtn{margin-left:0}
+.tool.stoptool{background:#ffe1e1;color:#9f1239;border-color:#fecdd3}.tool.stoptool:hover{background:#fecdd3}
 /* 成績・出席の中の「クイズ別の結果・分析」は、ほかの記録画面と同じ明るい配色に */
 .ed.lt{background:#f4f3fb;color:var(--ink)}.ed.lt aside{background:#fff;border-right:1px solid var(--line)}.ed.lt .side-h,.ed.lt .sjh{color:var(--sub);border-color:var(--line)}
-.ed.lt .setitem{background:#f1effa;color:var(--ink)}.ed.lt .setitem.on{background:#3a2690;color:#fff}.ed.lt .histbtn{background:#f1effa;color:var(--ink)}.ed.lt .histbtn.on{background:#3a2690;color:#fff}
-.ed.lt .histbtn{display:none}.ed.lt .hist h2{color:var(--ink)}.ed.lt .hcard{border:1px solid var(--line)}
+.ed.lt .setitem{background:#f1effa;color:var(--ink)}.ed.lt .setitem.on{background:#3a2690;color:#fff}.ed.lt .histbtn.on{background:#3a2690;color:#fff}
+.ed.hp .histbtn{display:none}.ed.lt .histbtn{background:#f1effa;color:var(--ink)}
+.ed.lt .side-btn{border-color:#c9c2ee;color:var(--ink)}.ed.lt .side-sm button,.ed.lt .side-sm label{background:#f1effa;color:var(--ink)}.ed.lt .side-sm .danger{background:#fde8ec;color:#c0213f}.ed.lt .side-note{color:var(--sub)}
+.ed.lt .ehead input.title{color:var(--ink);border-bottom-color:var(--line)}.ed.lt .saved{color:var(--sub)}
+.ed.lt .pts{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.ed.lt .esubj label{color:var(--ink)}.ed.lt .esubj input{background:#fff;color:var(--ink);border-color:var(--line)}.ed.lt .esubj small{color:var(--sub)}
+.ed.lt .runsel{color:var(--sub)}.ed.lt .runsel button{background:#fff;border-color:var(--line);color:var(--ink)}.ed.lt .runsel button.on{background:#fff4d6;border-color:var(--gold);color:#7a5200}
+.ed.lt .qc{box-shadow:0 2px 10px #0000000f;border:1px solid var(--line)}.ed.lt .hist h2{color:var(--ink)}.ed.lt .hcard{border:1px solid var(--line)}
 .rehtag{background:#f59e0b;color:#3a2600;border-radius:8px;padding:3px 10px;font-weight:900;font-size:14px;margin-left:8px}
 .attt th.ac{min-width:54px;position:relative;font-size:12px;line-height:1.35}.attt td.ac{text-align:center;cursor:pointer}.attt td.ac:hover{background:#f1effa}
 .am{display:inline-block;min-width:24px;border-radius:6px;font-weight:900;padding:1px 4px}.am.o{color:#15803d}.am.l{background:#ffedd5;color:#c2410c}.am.x{background:#fee2e2;color:#b91c1c}
@@ -547,24 +506,9 @@ tr.rwarn td{background:#fff7ed}tr.rout td{background:#fef2f2}
 .rrow .pt{width:9vw;text-align:right;font-variant-numeric:tabular-nums}
 .rrow .add{width:6vw;color:var(--gold);font-size:.8em;text-align:right}
 .rrow .mv{width:4vw;text-align:center}
-
-.podium{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2vw;padding-bottom:1vh}
-.pod{width:19vw;text-align:center;opacity:0}
-.pod.show{animation:rise .7s both}
-.pod .pg{font-size:clamp(20px,2.3vw,42px);font-weight:800}
-.pod .pt{font-size:clamp(18px,1.9vw,34px);font-weight:700;color:var(--gold)}
-.pod .pm{font-size:clamp(18px,1.8vw,32px)}
-.pod .blk{margin-top:1vh;border-radius:18px 18px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:2vh;font-size:7vh;font-weight:800;color:#3a2600}
-.pod.r1 .blk{height:26vh;background:linear-gradient(var(--gold),#e0a520)}
-.pod.r2 .blk{height:18vh;background:linear-gradient(var(--silver),#a9b3c9)}
-.pod.r3 .blk{height:12vh;background:linear-gradient(var(--bronze),#bf7442)}
-.mvp{text-align:center;font-size:clamp(16px,1.6vw,28px);font-weight:800;margin-top:1vh;opacity:0}
-.mvp.show{animation:rise .6s both}
-.mvp b{color:var(--gold)}
 .finbtns{display:flex;justify-content:center;gap:1vw;margin-top:1.4vh}
 .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:45;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-
 @media (max-width:760px){
   .ed{grid-template-columns:1fr}.ed aside{border-right:0}.startbar{left:0}.qrow{grid-template-columns:1fr}
 }
@@ -644,7 +588,7 @@ const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 const BASE_URL = location.origin + location.pathname;
 const net = on => $('#net').classList.toggle('hide', !on);
 function toast(t){ const e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),3200); }
-function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('読み込みに失敗しました')); document.head.appendChild(s); }); }
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; if(/gstatic/.test(src)) s.crossOrigin='anonymous'; s.onload=res; s.onerror=()=>rej(new Error('読み込みに失敗しました')); document.head.appendChild(s); }); }
 (function bg(){ const b=$('#bgfx'); for(let i=0;i<16;i++){ const s=document.createElement('span'); s.textContent=['▲','◆','●','■','★'][i%5];
   s.style.left=(i*6.3+Math.random()*4)+'%'; s.style.color=['#e5484d','#3e63dd','#e8951c','#2a9d63','#8e4ec6'][i%5];
   s.style.fontSize=(28+Math.random()*50)+'px'; s.style.animationDuration=(12+Math.random()*14)+'s'; s.style.animationDelay=(-Math.random()*20)+'s'; b.appendChild(s);} })();
@@ -746,7 +690,6 @@ function parseQuizFile(text, name){
 }
 
 /* ---------- 教員パスワード（初期値 1234） ---------- */
-const DEFAULT_PW = '1234';
 const bankPath = () => Store.fb ? `banks/${safeKey(TEACHER_KEY)}` : 'bank';
 async function hashWith(alg, p){
   const txt='minnaquiz:'+p;
@@ -1314,7 +1257,6 @@ const Auth = {
       // ログインはタブごとに保持する（同じパソコンの別タブで学生ログインしても、教員のログインが外れないように）
       try{ await this.a.setPersistence(firebase.auth.Auth.Persistence.SESSION); }catch(e){}
       await new Promise(r=>{ const u=this.a.onAuthStateChanged(x=>{ this.user=x?{uid:x.uid,email:x.email}:null; u(); r(); }); });
-      if(this.user) await this.relink();
     } else { try{ this.user = JSON.parse(sessionStorage.getItem('demo_user')||'null'); }catch(e){ this.user=null; } }
   },
   // データベースの接続を、いまのログイン情報でつなぎ直す（権限エラーを防ぐ）
@@ -1323,14 +1265,14 @@ const Auth = {
   _demoSave(){ try{ sessionStorage.setItem('demo_user', JSON.stringify(this.user)); }catch(e){} },
   async signIn(email, pw){
     email=email.trim().toLowerCase();
-    if(Store.fb){ const c=await this.a.signInWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; await this.relink(); return this.user; }
+    if(Store.fb){ const c=await this.a.signInWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; return this.user; }
     const acc=await Store.get('demoauth/'+safeKey(email));
     if(!acc || acc.h!==await hashWith('sha256',pw)) throw {code:'auth/invalid-credential'};
     this.user={uid:acc.uid, email}; this._demoSave(); return this.user;
   },
   async signUp(email, pw){
     email=email.trim().toLowerCase();
-    if(Store.fb){ const c=await this.a.createUserWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; await this.relink(); return this.user; }
+    if(Store.fb){ const c=await this.a.createUserWithEmailAndPassword(email, pw); this.user={uid:c.user.uid, email:c.user.email}; return this.user; }
     if(await Store.get('demoauth/'+safeKey(email))) throw {code:'auth/email-already-in-use'};
     const u='u'+uid(); await Store.set('demoauth/'+safeKey(email), {uid:u, h:await hashWith('sha256',pw)});
     this.user={uid:u, email}; this._demoSave(); return this.user;
@@ -1886,7 +1828,7 @@ async function Student(){
     const ms=mates();
     app.innerHTML=`<div class="s-wrap wait"><div class="emo">${esc(me.av)}</div>
       <h2>${esc(me.nick)} さん、参加OK！</h2>
-      ${st.phase==='lobby'&&st.needG!==false?'<p>先生の合図でグループ登録が始まるよ</p>':'<p>先生のスタートを待ってね</p>'}
+      <p>先生の合図でクイズが始まるよ</p>
       ${myG()?`<p style="margin-top:18px;font-weight:800">グループ「${esc(gname())}」</p>
       <div class="mates">${ms.map(m=>`<span class="mate">${esc(m.av)} ${esc(m.n)}</span>`).join('')}</div>`:''}
       ${me.sid2?`<p style="opacity:.7;font-size:14px">学籍番号 ${esc(me.sid)} ・ ${esc(me.sid2)}</p>`:''}
@@ -2077,15 +2019,6 @@ async function Student(){
       <div class="hint">このあとランキング発表！</div></div>`;
     if(ok && navigator.vibrate) navigator.vibrate([40,60,40]);
   }
-  function rankListS(src, useG, mine, val, gword){
-    const ids=Object.keys(src).sort((a,b)=>src[a].rank-src[b].rank||val(src[b])-val(src[a])), top=ids.slice(0,10);
-    const who=useG?'あなたの'+(gword||'グループ'):(PAIR?'あなたのペア':'あなた');
-    const row=(k,i)=>{ const x=src[k], mv=x.prev?x.prev-x.rank:0;
-      return `<div class="srow ${k===mine?'me':''} ${x.rank<=3?'t'+x.rank:''}" style="animation-delay:${i*.06}s"><span class="rk">${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:x.rank}</span>
-        <span class="nm">${useG?`<i style="background:${GCOL[(x.c||0)%GCOL.length]}"></i>${esc(x.name)}`:`${esc(x.av)} ${esc(x.n)}`}${k===mine?`<em>${who}</em>`:''}</span>
-        <span class="pt">${val(x)}<small>点</small></span><span class="mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span></div>`; };
-    return `<div class="srlist">${top.map(row).join('')}${!top.includes(mine)&&src[mine]?`<div class="srgap">⋮</div>${row(mine,top.length)}`:''}</div>`;
-  }
   // ランキング（学生の端末）：左にチーム得点、右に個人得点。自分のチームと自分だけを表示（ほかの学生の名前は出さない）
   function rankCards(r, fin){
     const useG=r.needG!==false, m=(r.P||{})[pid], gg=useG?(r.G||{})[myG()]:null, pre=fin?'最終 ':'';
@@ -2202,7 +2135,7 @@ async function Teacher(){
     document.body.classList.remove('playing'); SND.stopBgm();
     lsSet('quiz_curset', cur);
     sideMode='edit'; histView=null;
-    app.innerHTML=`${topHead('quiz')}<div class="ed">
+    app.innerHTML=`${topHead('quiz')}<div class="ed lt">
       <aside>
         <div class="side-h" style="margin-top:0">クイズ一覧（科目別）</div>
         <div id="sl"></div>
@@ -2279,7 +2212,7 @@ async function Teacher(){
   // 📊 成績・出席 ＞ クイズ別の結果・分析（左：クイズ一覧、右：実施した講義ごとの結果と分析）
   async function historyPage(id){
     sideMode='hist'; document.body.classList.remove('playing');
-    app.innerHTML=`${topHead('hist')}<div class="ed lt"><aside><div class="side-h" style="margin-top:0">クイズを選ぶ（科目別）</div><div id="sl"></div></aside><main></main></div>`;
+    app.innerHTML=`${topHead('hist')}<div class="ed lt hp"><aside><div class="side-h" style="margin-top:0">クイズを選ぶ（科目別）</div><div id="sl"></div></aside><main></main></div>`;
     bindNav(); await loadRunlog(); showHistory(id||cur);
   }
   function showHistory(id){
@@ -2519,24 +2452,6 @@ async function Teacher(){
       startClass(lpSet, g?{reh:lpHow==='reh', gset:lpG, classes:g.classes||[], subj:g.subj}:{reh:lpHow==='reh', classes:[]}); };
   }
 
-  // 講義を始める前に：「講義として実施（出席を記録）」か「リハーサル」かと、使う登録グループを選ぶ
-  async function pickLecture(needG, subj){
-    const GS=(await Store.get(`${BANK}/gsets`).catch(()=>null))||{}, ids=Object.keys(GS).filter(id=>GS[id].done).sort((a,b)=>((GS[b].subj===subj)-(GS[a].subj===subj))||(GS[b].doneAt||0)-(GS[a].doneAt||0));
-    const now=Date.now(), pn=periodOf(now);
-    while(true){
-      const r=await htmlModal('講義を始める', `<label>実施方法</label><div class="clspick">
-          <label><input type="radio" name="how" value="lec" checked> <span><b>講義として実施</b><br><small class="mut">出席・欠席・遅刻と成績を記録します（${esc(ymd(now))} ${esc(periodTxt(pn))}）</small></span></label>
-          <label><input type="radio" name="how" value="reh"> <span><b>リハーサルとして実施</b><br><small class="mut">練習用。成績・出席・復習は記録しません</small></span></label></div>
-        <label>登録グループ（科目）</label><div class="clspick">${ids.map((id,i)=>`<label><input type="radio" name="gs" value="${id}" ${i?'':'checked'}> <span><b>${esc(GS[id].subj)}</b><br><small class="mut">${(GS[id].classes||[]).map(esc).join('・')} ・ ${Object.keys(GS[id].teams||{}).length}グループ ・ ${Object.keys(GS[id].of||{}).length}人</small></span></label>`).join('')}
-          ${ids.length?'':'<div class="mut">登録グループがありません（「👥 グループ登録」で作ります）</div>'}${!needG?`<label><input type="radio" name="gs" value="" ${ids.length?'':'checked'}> <span>グループを使わない<br><small class="mut">リハーサルのときだけ選べます</small></span></label>`:''}</div>`,
-        '始める', '出席は、選んだ登録グループのメンバーで確認します。講義の開始から10分以上後に参加した学生は遅刻になります。');
-      if(!r) return null;
-      const reh=(r.el.querySelector('input[name="how"]:checked')||{}).value==='reh', id=(r.el.querySelector('input[name="gs"]:checked')||{}).value||'';
-      if(!id && (needG || !reh)){ r.close(); alert(needG?'このクイズにはグループで解く問題があります。登録グループを選んでください（なければ先に「👥 グループ登録」で登録します）。':'講義として実施するときは、出席を確認する登録グループを選んでください。'); if(!ids.length) return null; continue; }
-      r.close();
-      return id ? {reh, gset:id, classes:GS[id].classes||[], subj:GS[id].subj} : {reh, classes:[]};
-    }
-  }
   // 出席の記録を作る（講義として実施したときだけ）。メンバーは全員「欠席」から始め、参加したら出席／遅刻にする
   async function makeAtt(pick, title, runId, R){
     if(pick.reh || !pick.gset) return '';
@@ -2606,7 +2521,7 @@ async function Teacher(){
         <button class="nextbtn backbtn" id="bBack" title="この問題を取り消して前の画面に戻ります（回答は無効）">◀ 戻る</button>
         <div class="tgrp" id="gTime"><span class="tgl">時間</span><button class="tool" id="bExt">＋15秒</button><button class="tool" id="bExt60">＋1分</button><button class="tool warn" id="bClose">⏹ 回答締切</button></div>
         <div class="tgrp"><button class="tool" id="bSnd">${SND.on?'🔊 音あり':'🔇 音なし'}</button><button class="tool" id="bCsv" title="この講義の成績をCSVで保存">⬇ 成績CSV</button></div>
-        <button class="nextbtn stopbtn" id="bStop" title="ここまでの成績と出席を保存して講義を終えます。残りの問題は次回「続きから再開」できます">⏹ 講義を終える</button>
+        <div class="tgrp"><button class="tool stoptool" id="bStop" title="ここまでの成績と出席を保存して講義を終えます。残りの問題は次回「続きから再開」できます">⏹ 講義を終える</button></div>
         <button class="nextbtn" id="next">スタート ▶</button>
       </footer></div>`;
     const main=$('#main'), next=$('#next');
@@ -2690,6 +2605,7 @@ async function Teacher(){
       $('#gTime').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bBack').classList.toggle('hide', !(st.phase==='indiv'||st.phase==='group'));
       $('#bStop').classList.toggle('hide', st.phase==='paused');
+      $('#bCsv').classList.toggle('hide', !Object.keys(res).some(k=>res[k]));
       document.body.classList.toggle('playing', st.phase==='indiv'||st.phase==='group');
       const v=[st.phase, st.qi, (st.phase==='reveal'||st.phase==='rank'||st.phase==='final')&&res[st.qi]?1:0].join(':');
       if(v!==view){ view=v;
@@ -3085,15 +3001,6 @@ async function Teacher(){
       m.querySelector('#mo').onclick=()=>res({el:m, close:()=>m.remove(), msg:t=>{ m.querySelector('#mm').textContent=t||''; }});
     });
   }
-  async function pickClasses(title, classes, sel, note){
-    while(true){
-      const r=await htmlModal(title, `<div class="clspick">${classes.map(c=>`<label><input type="checkbox" value="${esc(c)}" ${sel.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')||'<div class="mut">名簿にクラスがありません（成績管理 → 名簿・クラス で登録）</div>'}</div>`, '決定', note);
-      if(!r) return null;
-      const v=[...r.el.querySelectorAll('input:checked')].map(x=>x.value);
-      if(v.length>2){ r.msg('クラスは2つまで選べます'); r.close(); sel=v.slice(0,2); continue; }
-      r.close(); return v;
-    }
-  }
   async function groupsHome(){
     grpStop(); document.body.classList.remove('playing'); SND.stopBgm();
     app.innerHTML=`<div class="gb">${topHead('grp')}
@@ -3271,17 +3178,16 @@ async function Teacher(){
     try{ if(gbTab==='grades') await syncGrades(); }catch(e){ console.error(e); }
     let D; const my=++gbSeq;
     try{ D=await gbLoad(); if(my!==gbSeq || !$('#gbm')) return; }catch(e){ m.innerHTML=`<div class="hint" style="padding:30px">読み込めませんでした：${esc(authMsg(e))}</div>`; return; }
-    ({grades:gbGrades, roster:gbRoster, teams:gbTeams, reviews:gbReviews})[gbTab](m, D);
+    ({grades:gbGrades, roster:gbRoster, reviews:gbReviews})[gbTab](m, D);
   }
   async function gbLoad(){
     const [G,RO,AC,LG,TM,TO]=await Promise.all([`grades/${KEY}`,`roster/${KEY}`,`acct/${KEY}`,`revlog/${KEY}`,`${BANK}/teams`,`${BANK}/teamOf`].map(p=>Store.get(p)));
     const D={G:G||{}, RO:RO||{}, AC:AC||{}, LG:LG||{}, TM:TM||{}, TO:TO||{}};
-    const fix={}; Object.keys(D.RO).forEach(k=>{ const r=D.RO[k]||{}, nk=sidKey(r.sid||k); if(nk!==k){ fix[k]=null; fix[nk]={sid:pwNorm(r.sid||k).trim(), name:r.name||'', cls:r.cls||''}; } });
+    const fix={}; Object.keys(D.RO).forEach(k=>{ const r=D.RO[k]||{}, nk=sidKey(r.sid||k); if(nk!==k){ fix[k]=null; fix[nk]={...r, sid:pwNorm(r.sid||k).trim(), name:r.name||'', cls:r.cls||''}; } });
     if(Object.keys(fix).length){ try{ await Store.update(`roster/${KEY}`, fix); Object.keys(fix).forEach(k=>{ if(fix[k]) D.RO[k]=fix[k]; else delete D.RO[k]; }); }catch(e){} }
-    const tests={}; Object.values(D.G).forEach(byRun=>Object.values(byRun||{}).forEach(g=>{ if(!g||!g.runId) return; if(!tests[g.runId]) tests[g.runId]={runId:g.runId, title:g.title, at:g.at, setId:g.setId, fin:g.fin}; else if(g.fin) tests[g.runId].fin=true; }));
+    const tests={}; Object.values(D.G).forEach(byRun=>Object.values(byRun||{}).forEach(g=>{ if(!g||!g.runId) return; if(!tests[g.runId]) tests[g.runId]={runId:g.runId, title:g.title, at:g.at, setId:g.setId, fin:g.fin, subj:g.subj||''}; else if(g.fin) tests[g.runId].fin=true; }));
     D.tests=Object.values(tests).sort((a,b)=>a.at-b.at);
-    D.tests.forEach(t=>{ const r=(runlog[t.setId]||{})[t.runId]; t.cls=r&&r.cls||''; const g=Object.values(D.G).map(x=>(x||{})[t.runId]).find(Boolean)||{};
-      t.subj=g.subj||(r&&r.subj)||((sets[t.setId]||{}).subj)||''; });
+    D.tests.forEach(t=>{ const r=(runlog[t.setId]||{})[t.runId]; t.cls=r&&r.cls||''; t.subj=t.subj||(r&&r.subj)||((sets[t.setId]||{}).subj)||''; });
     const ids=new Set([...Object.keys(D.RO), ...Object.keys(D.G)]);
     D.studs=[...ids].map(k=>{ const g=D.G[k]||{}, any=Object.values(g)[0]||{}; return {k, sid:(D.RO[k]&&D.RO[k].sid)||any.sid||k, name:(D.RO[k]&&D.RO[k].name)||'', g, logs:Object.values(D.LG[k]||{}).sort((a,b)=>b.at-a.at)}; })
       .sort((a,b)=>String(a.sid).localeCompare(String(b.sid),'ja',{numeric:true}));
@@ -3417,20 +3323,6 @@ async function Teacher(){
       await Store.update(`roster/${KEY}`, up); toast(`${n}人を名簿に取り込みました`); gradebook('roster'); };
   }
 
-  function gbTeams(m, D){
-    const ids=Object.keys(D.TM).sort((a,b)=>(D.TM[a].c||0)-(D.TM[b].c||0));
-    const mem=t=>Object.keys(D.TO).filter(k=>D.TO[k]===t).map(k=>(D.RO[k]&&D.RO[k].name)||(D.RO[k]&&D.RO[k].sid)||k);
-    m.innerHTML=`<div class="gbbar"><span class="gbinfo">チーム <b>${ids.length}</b> ・ 一度登録したチームは、ここでリセット・変更するまで次の講義以降も引き継がれます。メンバーの変更は「名簿・アカウント」のチーム欄で行います。</span>
-      <button class="danger" id="treset">全チームをリセット</button></div>
-      <div class="tmgrid">${ids.map(t=>`<div class="tmcard" style="border-color:${GCOL[(D.TM[t].c||0)%GCOL.length]}"><input class="ri tn" data-t="${t}" value="${esc(D.TM[t].name)}">
-        <div class="tmm">${mem(t).map(n=>`<span>${esc(n)}</span>`).join('')||'<span class="mut">メンバーなし</span>'}</div><button class="tdel" data-d="${t}">このチームを削除</button></div>`).join('')
-        ||'<div class="hint" style="padding:20px">まだチームがありません。講義でグループ（チーム）を登録すると、ここに保存されます。</div>'}</div>`;
-    m.querySelectorAll('.tn').forEach(i=>i.onchange=()=>Store.update(`${BANK}/teams/${i.dataset.t}`, {name:i.value.trim()||'チーム'}).then(()=>toast('チーム名を変更しました')));
-    m.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{ const t=b.dataset.d; if(!confirm(`「${D.TM[t].name}」を削除しますか？（メンバーは未所属になります）`)) return;
-      const up={[`teams/${t}`]:null}; Object.keys(D.TO).forEach(k=>{ if(D.TO[k]===t) up[`teamOf/${k}`]=null; }); await Store.update(BANK, up); gradebook('teams'); });
-    $('#treset').onclick=async()=>{ if(!confirm('全チームをリセットしますか？\n次の講義で、学生があらためてグループ（チーム）を登録します。')) return;
-      await Store.update(BANK, {teams:null, teamOf:null}); toast('チームをリセットしました'); gradebook('teams'); };
-  }
 
   function gbReviews(m, D){
     const all=[]; D.studs.forEach(s=>{ const nth=revNth(s.logs); s.logs.forEach(l=>all.push({...l, sid:s.sid, name:s.name, nth:nth.get(l), lec:((s.g[l.runId]||{}).score)})); });
